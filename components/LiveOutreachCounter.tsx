@@ -23,7 +23,7 @@ export default function LiveOutreachCounter() {
   }, []);
 
   return (
-    <span className="live-counter" aria-label="Simulated outreaches at 100 million per month">
+    <span className="live-counter">
       {count === null ? "—" : count.toLocaleString("en-US")}
     </span>
   );

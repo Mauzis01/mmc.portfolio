@@ -1,25 +1,27 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
-// One listener drives every pointer effect on the page, so we pay for it once.
+// One pointer listener drives the page glow and the card border glow; touch devices skip it entirely.
 export default function Ambient() {
+  const spotlightRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const root = document.documentElement;
+    if (!window.matchMedia("(hover: hover)").matches) return;
     let frame = 0;
     let lastEvent: PointerEvent | null = null;
 
     function paintPointer() {
       frame = 0;
       if (!lastEvent) return;
-      root.style.setProperty("--x", `${lastEvent.clientX}px`);
-      root.style.setProperty("--y", `${lastEvent.clientY}px`);
+      const { clientX, clientY, target } = lastEvent;
+      const card = (target as Element | null)?.closest?.<HTMLElement>(".card");
+      const cardBox = card?.getBoundingClientRect(); // read layout before any writes
 
-      const card = (lastEvent.target as Element | null)?.closest?.<HTMLElement>(".card");
-      if (!card) return;
-      const box = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${lastEvent.clientX - box.left}px`);
-      card.style.setProperty("--my", `${lastEvent.clientY - box.top}px`);
+      spotlightRef.current?.style.setProperty("transform", `translate(${clientX}px, ${clientY}px)`);
+      if (!card || !cardBox) return;
+      card.style.setProperty("--mx", `${clientX - cardBox.left}px`);
+      card.style.setProperty("--my", `${clientY - cardBox.top}px`);
     }
 
     function onPointerMove(event: PointerEvent) {
@@ -34,5 +36,5 @@ export default function Ambient() {
     };
   }, []);
 
-  return <div className="spotlight" aria-hidden="true" />;
+  return <div ref={spotlightRef} className="spotlight" aria-hidden="true" />;
 }

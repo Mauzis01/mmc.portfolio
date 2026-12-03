@@ -7,7 +7,7 @@
   --line-strong: #33363d;
   --text: #edeef0;
   --muted: #8b8f98;
-  --faint: #5a5e67;
+  --faint: #80848d;
 
   --brand: #45e3c8;
   --brand-dim: rgba(69, 227, 200, 0.12);
@@ -47,15 +47,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 12px; top: 12px; z-index: 50; background: var(--brand); color: #000; padding: 8px 12px; }
 
-/* Pointer spotlight: one fixed layer that follows --x/--y set by CursorGlow. */
+/* Pointer spotlight: a fixed glow moved by transform (compositor only), placed by Ambient. */
 .spotlight {
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background: radial-gradient(600px circle at var(--x, 50%) var(--y, -20%), rgba(69, 227, 200, 0.07), transparent 60%);
+  position: fixed; left: -600px; top: -600px; width: 1200px; height: 1200px; pointer-events: none; z-index: 0;
+  background: radial-gradient(closest-side, rgba(69, 227, 200, 0.07), transparent);
+  transform: translate(-100vw, 0); will-change: transform;
 }
 main, nav, footer { position: relative; z-index: 1; }
 
 /* Nav */
-.nav { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px); background: rgba(11, 12, 14, 0.7); border-bottom: 1px solid var(--line); }
+.nav { position: sticky; top: 0; z-index: 20; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); background: rgba(11, 12, 14, 0.7); border-bottom: 1px solid var(--line); }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
 .nav-name { font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
 .nav-name::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 12px var(--brand); }

@@ -38,6 +38,7 @@ const LIMIT_MARKER_AT = 0.85;
 // Start from a mid-day frame so the first view (and the reduced-motion still) is not empty.
 const WARM_START_SECONDS = 33;
 const LONGEST_FRAME_SECONDS = 0.1;
+const MIN_FRAME_MS = 1000 / 30;
 
 function stackBoxes(count: number, first: Box, pitch: number): Box[] {
   return Array.from({ length: count }, (_, index) => ({ ...first, y: first.y + index * pitch }));
@@ -449,12 +450,13 @@ export default function SequencerViz() {
     let isOnScreen = false;
 
     const drawFrame = (now: number) => {
-      const elapsedSeconds = Math.min((now - lastFrameAt) / 1000, LONGEST_FRAME_SECONDS);
+      frameRequest = requestAnimationFrame(drawFrame);
+      if (now - lastFrameAt < MIN_FRAME_MS) return;
+      const elapsedSeconds = Math.min(Math.max(0, now - lastFrameAt) / 1000, LONGEST_FRAME_SECONDS);
       lastFrameAt = now;
       const advanced = advanceSimulation(simulationRef.current ?? createSimulation(), elapsedSeconds, Math.random);
       simulationRef.current = advanced;
       paintSimulation(elements, advanced);
-      frameRequest = requestAnimationFrame(drawFrame);
     };
 
     const runOnlyWhileVisible = () => {

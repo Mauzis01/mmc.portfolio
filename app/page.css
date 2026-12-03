@@ -1,7 +1,8 @@
 /* Hero */
 .hero { position: relative; padding: 112px 0 96px; overflow: hidden; }
+.hero > .wrap { position: relative; }
 .hero-grid {
-  position: absolute; inset: -40px 0 0; pointer-events: none;
+  position: absolute; inset: -48px -48px 0 -48px; pointer-events: none; will-change: transform;
   background-image:
     linear-gradient(var(--line) 1px, transparent 1px),
     linear-gradient(90deg, var(--line) 1px, transparent 1px);
@@ -10,19 +11,16 @@
   animation: grid-drift 20s linear infinite;
   opacity: 0.6;
 }
-@keyframes grid-drift { to { background-position: 48px 48px; } }
+@keyframes grid-drift { to { transform: translate(48px, 48px); } }
 
 .badge { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 99px; }
 .badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px var(--success); }
 
 .hero-title { font-size: clamp(48px, 8.5vw, 104px); line-height: 0.98; letter-spacing: -0.055em; font-weight: 600; margin: 28px 0 28px; }
 .hero-accent {
-  background: linear-gradient(90deg, var(--brand), var(--email), var(--linkedin), var(--voice), var(--brand));
-  background-size: 300% 100%;
+  background: linear-gradient(90deg, var(--brand), var(--email) 60%, var(--linkedin));
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: accent-flow 12s linear infinite;
 }
-@keyframes accent-flow { to { background-position: 300% 0; } }
 
 .hero-lede { font-size: 19px; color: var(--muted); max-width: 660px; }
 .hero-lede strong { color: var(--text); font-weight: 500; }
@@ -52,7 +50,6 @@
 .loop svg { width: 100%; max-width: 340px; margin: 0 auto; display: block; overflow: visible; }
 .loop-track { fill: none; stroke: var(--line-strong); stroke-dasharray: 3 5; }
 .loop-runner { transform-origin: 170px 170px; animation: spin 6s linear infinite; }
-.loop-runner circle { filter: drop-shadow(0 0 6px var(--brand)); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .loop-gauge-track { fill: none; stroke: var(--surface-2); stroke-width: 10; }
 .loop-gauge { fill: none; stroke: var(--success); stroke-width: 10; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 170px 170px; filter: drop-shadow(0 0 8px rgba(157, 218, 79, 0.4)); }
@@ -62,7 +59,7 @@
 .loop-state rect { fill: var(--bg); stroke-width: 1; }
 .loop-state text { fill: var(--text); font: 11px var(--font-mono); text-anchor: middle; }
 .loop-state { animation: state-glow 6s infinite; }
-@keyframes state-glow { 0%, 20% { filter: drop-shadow(0 0 6px rgba(69, 227, 200, 0.6)); } 30%, 100% { filter: none; } }
+@keyframes state-glow { 0%, 20% { opacity: 1; } 30%, 100% { opacity: 0.55; } }
 .loop-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font: 12px var(--font-mono); }
 .loop-legend-row { display: flex; justify-content: space-between; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
 .loop-legend-row i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; }

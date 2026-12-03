@@ -194,8 +194,13 @@ function hasArrived(packet: Packet): boolean {
 }
 
 function settleArrivedPackets(simulation: Simulation, random: () => number): Simulation {
-  const arrived = simulation.packets.filter(hasArrived);
-  if (arrived.length === 0) return simulation;
+  const arrivedPackets = simulation.packets.filter(hasArrived);
+  if (arrivedPackets.length === 0) return simulation;
+  // Count deliveries before new dispatches, or a same-frame dispatch could see a stale count and breach the limit.
+  const arrived = [
+    ...arrivedPackets.filter((packet) => packet.leg === "toChannel"),
+    ...arrivedPackets.filter((packet) => packet.leg !== "toChannel"),
+  ];
   let settled: Simulation = {
     ...simulation,
     packets: simulation.packets.filter((packet) => !hasArrived(packet)),

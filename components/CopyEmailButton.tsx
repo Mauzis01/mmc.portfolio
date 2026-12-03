@@ -1,19 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+type CopyState = "idle" | "copied" | "failed";
 
 export default function CopyEmailButton({ email }: { email: string }) {
-  const [isCopied, setIsCopied] = useState(false);
+  const [copyState, setCopyState] = useState<CopyState>("idle");
+  const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
 
   async function copyEmail() {
-    await navigator.clipboard.writeText(email);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 1500);
+    clearTimeout(resetTimer.current);
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopyState("copied");
+    } catch {
+      // Clipboard is blocked (http or denied permission): show the address so it can be copied by hand.
+      setCopyState("failed");
+    }
+    resetTimer.current = setTimeout(() => setCopyState("idle"), 2500);
   }
+
+  const labels: Record<CopyState, string> = { idle: "Copy email", copied: "Copied ✓", failed: email };
 
   return (
     <button type="button" className="btn" onClick={copyEmail}>
-      {isCopied ? "Copied ✓" : "Copy email"}
+      {labels[copyState]}
     </button>
   );
 }
