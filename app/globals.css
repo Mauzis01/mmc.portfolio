@@ -1,33 +1,14 @@
-/* Design tokens. Neutral backbone, one brand accent, one colour per outreach channel. */
+/* Colours come from the active palette (components/theme/palettes.ts), set on <html>. Only derived tokens live here. */
 :root {
-  --bg: #0b0c0e;
-  --surface: #121316;
-  --surface-2: #181a1e;
-  --line: #24262b;
-  --line-strong: #33363d;
-  --text: #edeef0;
-  --muted: #8b8f98;
-  --faint: #80848d;
-
-  --brand: #45e3c8;
-  --brand-dim: rgba(69, 227, 200, 0.12);
-
-  --email: #4da3ff;
-  --linkedin: #a78bfa;
-  --voice: #ff8fb1;
-  --dialer: #f3b94c;
-
-  --success: #9dda4f;
-  --warning: #f3b94c;
-  --error: #ff978f;
-
+  --brand-dim: color-mix(in srgb, var(--brand) 14%, transparent);
+  --brand-glow: color-mix(in srgb, var(--brand) 9%, transparent);
   --radius: 16px;
   --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; color-scheme: dark; }
+html { scroll-behavior: smooth; color-scheme: var(--scheme, dark); }
 body {
   background: var(--bg);
   color: var(--text);
@@ -38,25 +19,25 @@ body {
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
-::selection { background: var(--brand); color: #04110e; }
+::selection { background: var(--brand); color: var(--on-brand); }
 
 .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
 .mono { font-family: var(--font-mono); }
 .muted { color: var(--muted); }
 
 .skip { position: absolute; left: -999px; }
-.skip:focus { left: 12px; top: 12px; z-index: 50; background: var(--brand); color: #000; padding: 8px 12px; }
+.skip:focus { left: 12px; top: 12px; z-index: 50; background: var(--brand); color: var(--on-brand); padding: 8px 12px; }
 
 /* Pointer spotlight: a fixed glow moved by transform (compositor only), placed by Ambient. */
 .spotlight {
   position: fixed; left: -600px; top: -600px; width: 1200px; height: 1200px; pointer-events: none; z-index: 0;
-  background: radial-gradient(closest-side, rgba(69, 227, 200, 0.07), transparent);
+  background: radial-gradient(closest-side, var(--brand-glow), transparent);
   transform: translate(-100vw, 0); will-change: transform;
 }
 main, nav, footer { position: relative; z-index: 1; }
 
 /* Nav */
-.nav { position: sticky; top: 0; z-index: 20; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); background: rgba(11, 12, 14, 0.7); border-bottom: 1px solid var(--line); }
+.nav { position: sticky; top: 0; z-index: 20; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line); }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
 .nav-name { font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
 .nav-name::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 12px var(--brand); }
@@ -66,8 +47,8 @@ main, nav, footer { position: relative; z-index: 1; }
 /* Buttons and chips */
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; border: 1px solid var(--line-strong); font-size: 14px; transition: border-color .2s, background .2s; }
 .btn:hover { border-color: var(--muted); }
-.btn-primary { background: var(--brand); color: #04110e; border-color: var(--brand); font-weight: 600; }
-.btn-primary:hover { background: #6cf0d9; border-color: #6cf0d9; }
+.btn-primary { background: var(--brand); color: var(--on-brand); border-color: var(--brand); font-weight: 600; }
+.btn-primary:hover { filter: brightness(1.08); }
 .chip { display: inline-flex; align-items: center; gap: 6px; font: 12px var(--font-mono); color: var(--muted); border: 1px solid var(--line); background: var(--surface-2); border-radius: 7px; padding: 4px 9px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
@@ -83,7 +64,7 @@ section { padding: 112px 0; border-top: 1px solid var(--line); }
 }
 .card::before {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: radial-gradient(400px circle at var(--mx, -100px) var(--my, -100px), rgba(69, 227, 200, 0.5), transparent 50%);
+  background: radial-gradient(400px circle at var(--mx, -100px) var(--my, -100px), color-mix(in srgb, var(--brand) 55%, transparent), transparent 50%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
 }

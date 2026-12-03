@@ -13,6 +13,7 @@ import {
   createSimulation,
   fastForward,
   feedStatsOf,
+  type ChannelId,
   type Packet,
   type PacketLeg,
   type Simulation,
@@ -224,7 +225,7 @@ function paintChannels(elements: DiagramElements, simulation: Simulation): void 
     elements.meterFills[index].style.transform = `scaleX(${filled.toFixed(3)})`;
     elements.channelNodes[index].dataset.atLimit = String(isAtLimit);
     const count = `${sentToday}/${channel.dailyLimit}`;
-    showText(elements.meterCounts[index], isAtLimit ? `${count} · at limit` : count);
+    showText(elements.meterCounts[index], isAtLimit ? `${count} · full today` : count);
   });
   const hoursUntilReset = Math.ceil((simulation.secondsUntilNewDay / DAY_SECONDS) * 24);
   showText(elements.dayReset, `limits reset in ${String(hoursUntilReset).padStart(2, "0")}h`);
@@ -239,12 +240,13 @@ function paintWorker(elements: DiagramElements, simulation: Simulation): void {
   const waited = 1 - Math.max(0, simulation.secondsUntilNextPoll) / POLL_SECONDS;
   elements.pollBar.style.transform = `scaleX(${waited.toFixed(3)})`;
   const realSecondsUntilPoll = Math.ceil((1 - waited) * 30);
-  showText(elements.pollCountdown, `poll ${String(realSecondsUntilPoll).padStart(2, "0")}s`);
+  showText(elements.pollCountdown, `next check ${String(realSecondsUntilPoll).padStart(2, "0")}s`);
   showText(elements.roundRobin, `→ ${PERSONAS[simulation.nextPersonaIndex].organization}`);
 
   const check = simulation.lastCapacityCheck;
   if (check) {
-    showText(elements.capacityCheck, `${check.channelId} → ${check.wasDispatched ? "send" : "queue"}`);
+    const channelName = CHANNELS.find((channel) => channel.id === check.channelId)?.name ?? check.channelId;
+    showText(elements.capacityCheck, `${channelName} → ${check.wasDispatched ? "send" : "wait"}`);
     elements.capacityCheck.dataset.tone = check.wasDispatched ? check.channelId : "held";
   }
 
@@ -298,7 +300,7 @@ function PersonaNode({ personaIndex, box }: { personaIndex: number; box: Box }) 
         {persona.title}
       </text>
       <text className="sq-detail" x={box.x + 38} y={middle + 12}>
-        org · {persona.organization}
+        team · {persona.organization}
       </text>
       {channelMix.map((channelId, order) => (
         <circle
@@ -359,34 +361,34 @@ function WorkerNode({ box }: { box: Box }) {
       <circle className="sq-poll-pulse" data-sq="poll-pulse" cx={left + 4} cy={box.y + 22} r={4} />
       <circle className="sq-heartbeat" cx={left + 4} cy={box.y + 22} r={4} />
       <text className="sq-worker-name" x={left + 16} y={box.y + 26}>
-        sequencer worker
+        Sequencer
       </text>
       <text className="sq-detail" data-sq="poll-countdown" x={right} y={box.y + 26} textAnchor="end">
-        poll 30s
+        next check 30s
       </text>
       <rect className="sq-meter-track" x={left} y={box.y + 37} width={right - left} height={2} />
       <rect className="sq-poll-bar" data-sq="poll-bar" x={left} y={box.y + 37} width={right - left} height={2} />
 
       <text className="sq-detail" x={left} y={rowY(0)}>
-        round-robin
+        taking turns
       </text>
       <text className="sq-value" data-sq="round-robin" x={right} y={rowY(0)} textAnchor="end">
         → {PERSONAS[0].organization}
       </text>
       <text className="sq-detail" x={left} y={rowY(1)}>
-        capacity
+        room today?
       </text>
       <text className="sq-value sq-toned" data-sq="capacity-check" x={right} y={rowY(1)} textAnchor="end">
         checking
       </text>
       <text className="sq-detail" x={left} y={rowY(2)}>
-        look-ahead
+        plans ahead
       </text>
       <text className="sq-value" x={right} y={rowY(2)} textAnchor="end">
-        2 steps · ≥2 min
+        next 2 steps
       </text>
       <text className="sq-detail" x={left} y={rowY(3)}>
-        queued by limit
+        waiting for tomorrow
       </text>
       <text className="sq-value" data-sq="queued-count" x={right} y={rowY(3)} textAnchor="end">
         0
@@ -407,27 +409,21 @@ function WorkerNode({ box }: { box: Box }) {
 }
 
 const DIAGRAM_DESCRIPTION =
-  "Animated diagram of the Sequencer engine. Contacts from five personas - VP Sales, Head of Talent, " +
-  "Founder, RevOps Lead and CTO - flow into a sequencer worker that polls every 30 seconds, picks " +
-  "contacts round-robin across organizations and checks capacity before dispatching to four channels: " +
-  "Email, LinkedIn, AI voice and manual dialer. Each channel has a daily limit; when a channel is full, " +
-  "its steps wait in a queue. Replies flow back to the contact.";
+  "Animated diagram of Sequencer. Five kinds of people to reach - VP Sales, Head of Talent, Founder, " +
+  "RevOps Lead and CTO - flow into Sequencer, which takes turns across customer teams and checks each " +
+  "channel has room today before sending by email, LinkedIn, AI call or a rep's dialer. Each channel " +
+  "has a daily safe limit; when it is full, the next steps wait for tomorrow. Replies flow back and " +
+  "stop that person's plan.";
 
 const LEGEND: { tone: string; label: string }[] = [
   ...CHANNELS.map((channel) => ({ tone: channel.id, label: channel.name })),
   { tone: "reply", label: "Replied" },
 ];
 
-const REPLACED_TOOLS: { tone: string; job: string; tools: string[] }[] = [
-  { tone: "email", job: "Email", tools: ["Smartlead", "Instantly", "lemlist"] },
-  { tone: "linkedin", job: "LinkedIn", tools: ["HeyReach", "Expandi"] },
-  { tone: "voice", job: "Dialer / voice", tools: ["Orum", "Aircall"] },
-  { tone: "engine", job: "Sequencing", tools: ["Outreach", "Apollo"] },
-];
+export type SequencerFocus = ChannelId | "reply";
 
-const REPLACED_TOOL_COUNT = REPLACED_TOOLS.reduce((count, group) => count + group.tools.length, 0);
-
-export default function SequencerViz() {
+/** `focus` dims everything except one channel (or the replies) so a caption can talk about it. */
+export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const simulationRef = useRef<Simulation | null>(null);
   const isNarrow = useMediaQuery("(max-width: 820px)");
@@ -483,7 +479,7 @@ export default function SequencerViz() {
   const channelColumn = layout.channelBoxes[0];
 
   return (
-    <div className="sq-root" ref={rootRef} data-narrow={isNarrow}>
+    <div className="sq-root" ref={rootRef} data-narrow={isNarrow} data-focus={focus}>
       <svg
         className="sq-diagram"
         viewBox={`0 0 ${layout.viewBoxWidth} ${layout.viewBoxHeight}`}
@@ -491,10 +487,10 @@ export default function SequencerViz() {
         aria-label={DIAGRAM_DESCRIPTION}
       >
         <text className="sq-heading" x={layout.personaBoxes[0].x} y={layout.personaBoxes[0].y - 12}>
-          AUDIENCE · ICP
+          PEOPLE TO REACH
         </text>
         <text className="sq-heading" x={layout.workerBox.x} y={layout.workerBox.y - 12}>
-          ENGINE
+          RUNS THE PLAN
         </text>
         <text className="sq-heading" x={channelColumn.x} y={channelColumn.y - 12}>
           CHANNELS
@@ -513,7 +509,7 @@ export default function SequencerViz() {
           <path key={index} className="sq-wire" data-sq="persona-path" d={path} />
         ))}
         {layout.channelPaths.map((path, index) => (
-          <path key={index} className="sq-wire" data-sq="channel-path" d={path} />
+          <path key={index} className="sq-wire" data-sq="channel-path" data-tone={CHANNELS[index].id} d={path} />
         ))}
 
         {layout.personaBoxes.map((box, index) => (
@@ -541,11 +537,11 @@ export default function SequencerViz() {
         ))}
         <li data-tone="held">
           <span className="sq-swatch sq-swatch-ring" />
-          Queued by limit
+          Waiting for tomorrow
         </li>
         <li>
           <span className="sq-swatch-limit" />
-          Daily limit
+          Daily safe limit
         </li>
       </ul>
 
@@ -559,42 +555,18 @@ export default function SequencerViz() {
           <dd data-sq="stat-replies">{formatCount(initialStats.replies)}</dd>
         </div>
         <div>
-          <dt>queued by limit</dt>
+          <dt>waiting for tomorrow</dt>
           <dd data-sq="stat-queued">{formatCount(initialStats.queuedByLimit)}</dd>
         </div>
         <div>
-          <dt>mailboxes warm</dt>
+          <dt>inboxes ready to send</dt>
           <dd data-sq="stat-warm">{formatWarmMailboxes(initialStats.mailboxesWarm)}</dd>
         </div>
       </dl>
       <div className="sq-caption">
-        <span>simulated feed · paced at 100M outreaches / month · 1 day ≈ {DAY_SECONDS}s</span>
-        <span>7 step types · 15 cold emails / mailbox / day · 42-day warm-up · Gmail push for replies</span>
+        <span>illustrative · one day plays in about {DAY_SECONDS} seconds</span>
       </div>
 
-      <div className="sq-replaces">
-        <div className="sq-replaces-title">
-          <span className="sq-replaces-label">Replaces</span>
-          One engine instead of {REPLACED_TOOL_COUNT} subscriptions
-        </div>
-        <ul className="sq-replaces-groups">
-          {REPLACED_TOOLS.map((group) => (
-            <li key={group.job} data-tone={group.tone}>
-              <span className="sq-replaces-job">
-                <span className="sq-swatch" />
-                {group.job}
-              </span>
-              <span className="chips">
-                {group.tools.map((tool) => (
-                  <span key={tool} className="chip sq-replaced">
-                    {tool}
-                  </span>
-                ))}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
     </div>
   );
 }

@@ -1,0 +1,29 @@
+/* Belt: pills that step forward on their own. Set --belt-accent on an ancestor to recolour it. */
+.belt { display: flex; flex-wrap: wrap; gap: 6px; }
+.belt-pill {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: 38px; padding: 0 14px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--surface-2);
+  font-size: 13px; color: var(--muted); white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s;
+}
+.belt-pill:hover { border-color: var(--line-strong); color: var(--text); }
+.belt-pill[aria-pressed="true"] { border-color: var(--belt-accent, var(--brand)); color: var(--text); font-weight: 500; }
+.belt-label { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+.belt-pill[aria-pressed="true"] .belt-label::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--belt-accent, var(--brand));
+}
+
+/* The fill is the belt's clock: useBelt advances when this animation ends. Paused unless told to run. */
+.belt-fill {
+  position: absolute; inset: 0; z-index: -1; transform-origin: left center;
+  background: color-mix(in srgb, var(--belt-accent, var(--brand)) 26%, transparent);
+  animation: belt-fill 3.5s linear both paused;
+}
+@keyframes belt-fill { from { transform: scaleX(0); } }
+.belt[data-belt-running="true"] .belt-fill { animation-play-state: running; }
+@media (hover: hover) {
+  .belt-zone:hover .belt-fill { animation-play-state: paused; }
+}
+/* :focus-visible, not :focus-within, so a mouse click on a pill does not leave the belt stuck. */
+.belt-zone:has(:focus-visible) .belt-fill { animation-play-state: paused; }

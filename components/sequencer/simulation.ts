@@ -7,8 +7,8 @@ export type Channel = { id: ChannelId; name: string; providers: string; dailyLim
 export const CHANNELS: Channel[] = [
   { id: "email", name: "Email", providers: "Gmail · Outlook · SMTP", dailyLimit: 15 },
   { id: "linkedin", name: "LinkedIn", providers: "Sales Navigator", dailyLimit: 12 },
-  { id: "voice", name: "AI voice", providers: "LiveKit + Twilio", dailyLimit: 6 },
-  { id: "dialer", name: "Manual dialer", providers: "Rep call queue", dailyLimit: 8 },
+  { id: "voice", name: "AI calls", providers: "An AI agent phones them", dailyLimit: 6 },
+  { id: "dialer", name: "Dialer", providers: "Lands in a rep's call list", dailyLimit: 8 },
 ];
 
 export type Persona = { title: string; organization: string; sequence: ChannelId[] };

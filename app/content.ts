@@ -1,6 +1,19 @@
 export const EMAIL = "mmchughtai9@gmail.com";
 export const LINKEDIN_URL = "https://linkedin.com/in/mmchughtai";
 
+// Floating palette picker for choosing the final colours. Set to false once a palette is picked.
+export const SHOW_THEME_PICKER = true;
+
+export const PRODUCTS_BELT = [
+  { name: "Sequencer", what: "every channel, one plan" },
+  { name: "Netrion Labs", what: "LinkedIn seats, one roof" },
+  { name: "Newsletter", what: "900+ organizations" },
+  { name: "Qlu.ai search", what: "60M+ profiles in seconds" },
+  { name: "Yoto.ai", what: "built solo, became the platform" },
+  { name: "Yori.ai", what: "+400% signups" },
+  { name: "Imagine SDKs", what: "1,000+ enterprise customers" },
+];
+
 export const HEADLINE_STATS = [
   { value: "100M", label: "outreaches a month, the scale Sequencer was built for" },
   { value: "900+", label: "organizations on the newsletter product I built" },
@@ -51,11 +64,11 @@ export const EXPERIENCE = [
     when: "Mar 2025 – Present",
     where: "Remote",
     points: [
-      "Built Sequencer, the company's core product: email, LinkedIn, AI voice and dialer from one schedule-driven workflow.",
-      "Designed its capacity model: per-channel daily limits with a two-step look-ahead.",
-      "Built the Sales Navigator platform and plugged it into Sequencer as a channel.",
-      "Built the Newsletter product end to end for 900+ organizations.",
-      "Built deliverability and suppression: double opt-in, bulk verification, mailbox health, cross-channel opt-out.",
+      "Built Sequencer, the company's core product: one plan that runs a team's email, LinkedIn, AI calls and dialer.",
+      "Made it send as much as possible without ever going over a channel's safe daily limit.",
+      "Built Netrion Labs, which runs every Sales Navigator seat from one place, and plugged it into Sequencer.",
+      "Built the Newsletter product end to end, now used by 900+ organizations.",
+      "Kept every mailbox out of spam and made one unsubscribe count on every channel.",
     ],
   },
   {
