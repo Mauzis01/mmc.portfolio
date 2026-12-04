@@ -54,7 +54,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     slug: "sequencer",
     name: "Sequencer",
     oneLiner: "One plan that runs a sales team's email, LinkedIn, WhatsApp, SMS, AI calls and dialer, and stops the moment someone replies.",
-    company: "Graph8",
+    company: "graph8",
     role: "Full-stack engineer",
     dates: GRAPH8_DATES,
     externalUrl: "https://graph8.com",
@@ -105,7 +105,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     },
     task: {
       whatIOwned:
-        "I built Sequencer, Graph8's core product: the plan, the schedule, the worker that sends, and what happens when someone answers.",
+        "I built Sequencer, graph8's core product: the plan, the schedule, the worker that sends, and what happens when someone answers.",
       constraints: [
         "Built for 100M outreaches a month",
         "A daily limit for every inbox and seat",
@@ -192,7 +192,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         { before: "Follow-ups after someone answered", after: "The plan stops on the reply" },
         { before: "Unsubscribes handled tool by tool", after: "One unsubscribe counts everywhere" },
       ],
-      outcomes: ["Graph8's core product", "Built for 100M outreaches a month", "100K+ events handled every week"],
+      outcomes: ["graph8's core product", "Built for 100M outreaches a month", "100K+ events handled every week"],
     },
     builtWith: ["Python", "FastAPI", "DynamoDB", "PostgreSQL", "Redis", "Gmail API", "SMTP", "Twilio", "Next.js", "React"],
     todo: ["Real funnel numbers: reply rate, meetings booked, deals", "Exact months I worked on Sequencer"],
@@ -201,7 +201,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     slug: "newsletter",
     name: "Newsletter",
     oneLiner: "Write it, check it, send it to everyone: a complete newsletter product, built end to end.",
-    company: "Graph8",
+    company: "graph8",
     role: "Full-stack engineer",
     dates: GRAPH8_DATES,
     externalUrl: "https://graph8.com",
@@ -211,7 +211,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { value: "1", label: "suppression list shared with every channel" },
     ],
     situation: {
-      customer: "Teams on Graph8 who wanted to send a newsletter without buying another tool.",
+      customer: "Teams on graph8 who wanted to send a newsletter without buying another tool.",
       pain: "Writing, previewing, sending and list clean-up lived in a separate product, and that product never knew who had already unsubscribed from the team's sales email.",
       toolsTheyJuggled: [
         {
@@ -300,13 +300,13 @@ export const CASE_STUDIES: CaseStudy[] = [
       outcomes: ["Used by 900+ organizations", "Built end to end: editor, subscribers, scheduling and sending"],
     },
     builtWith: ["Amazon SES", "Python", "FastAPI", "PostgreSQL", "Redis", "Next.js", "React"],
-    todo: ["Real send volume and open rates", "Confirm the shared SES pace is live in production (it sits behind a flag in code)", "Keep or drop the Graph8 link"],
+    todo: ["Real send volume and open rates", "Keep or drop the graph8 link"],
   },
   {
     slug: "netrion",
     name: "Netrion Labs",
     oneLiner: "LinkedIn and Sales Navigator as a service any system can plug into, Sequencer included.",
-    company: "Graph8",
+    company: "graph8",
     role: "Full-stack engineer",
     dates: GRAPH8_DATES,
     externalUrl: "https://netrionlabs.com",
@@ -346,7 +346,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       outcomes: ["Sequencer's LinkedIn steps run through Netrion"],
     },
     builtWith: ["TypeScript", "Node / Express", "BullMQ", "Prisma", "PostgreSQL", "Redis", "Unipile", "MCP", "Next.js", "shadcn/ui"],
-    todo: ["Real numbers: seats, teams, actions a day", "Decisions (2-4)", "Step graphics", "Exact months", "MCP server: shipped or planned?"],
+    todo: ["Real numbers: seats, teams, actions a day", "Decisions (2-4)", "Step graphics", "Exact months"],
   },
   {
     slug: "qlu-search",

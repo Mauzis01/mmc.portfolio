@@ -23,7 +23,7 @@ import {
 } from "./content";
 
 const NAV_LINKS = [
-  { href: "#graph8", label: "Graph8" },
+  { href: "#graph8", label: "graph8" },
   { href: "#qlu", label: "Qlu.ai" },
   { href: "#how", label: "How I build" },
   { href: "#stack", label: "Stack" },
@@ -121,7 +121,7 @@ export default function Home() {
             <ChapterHeading
               id="graph8"
               number="01"
-              company="Graph8"
+              company="graph8"
               title="Everything a sales team needs to reach people, in one place."
               intro="The products that replace a sales team's stack of tools."
             />

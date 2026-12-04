@@ -19,3 +19,4 @@
 - Experience = `CAREER` commit graph (native <details>, no JS); Stack = `STACK_PRODUCTS`/`STACK_LAYERS` map, both in app/content.ts. Never say "loophole" for Netrion publicly.
 - Background shade: `ThemeChoice.backgroundShade` (−60..60) only moves the page bg; `shadePageColours` keeps the palette's text while it reads, else flips to pure black/white (only those reach 4.5:1 on mid-tones) and nudges other colours toward the text. Run `node components/theme/palettes.check.mjs` after touching palettes.
 - Modal panel: the step observer finds its scroll root via `closest(".cs-panel")`; keep that class. Lightning CSS breaks `light-dark()` here (color-scheme is set via a var), so use relative colour syntax instead.
+- Brand is written lowercase "graph8" in all visible copy. Confirmed real: WhatsApp/SMS via Twilio, Netrion MCP server, shared SES pacing.

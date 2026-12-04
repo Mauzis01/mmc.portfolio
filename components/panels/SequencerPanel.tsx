@@ -112,7 +112,7 @@ export default function SequencerPanel() {
   return (
     <PanelFrame
       accent="brand"
-      company="Graph8 · Sequencer"
+      company="graph8 · Sequencer"
       title="One plan, every channel, thousands of people"
       pitch="One plan reaches each person by email, LinkedIn, WhatsApp, SMS and calls, then stops the moment they reply."
       slug="sequencer"

@@ -24,7 +24,7 @@ export default function NewsletterPanel() {
   return (
     <PanelFrame
       accent="secondary"
-      company="Graph8 · Newsletter"
+      company="graph8 · Newsletter"
       title="Write it, check it, send it to everyone"
       pitch="Editor, scheduling, one send to everyone and a list that stays clean."
       slug="newsletter"

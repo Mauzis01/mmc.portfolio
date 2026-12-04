@@ -61,6 +61,6 @@ v2 landed the identity and the Sequencer graphic. v3 brings every Graph8 product
 - All motion transform/opacity only, paused off screen and while the modal covers the page.
 
 ## Open Questions
-- Graph8 title: resume says Full-Stack Engineer, one doc says Founding Engineer. Which?
+- ~~Graph8 title~~ Resolved: keep current titles; brand written lowercase "graph8".
 - Stealth startup (Jan–May 2025, private AI knowledge base) overlaps Graph8's Mar 2025 start. Include, and with what dates?
-- Netrion MCP: shipped or planned?
+- ~~Netrion MCP~~ Resolved: shipped.

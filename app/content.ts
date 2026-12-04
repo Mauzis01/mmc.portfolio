@@ -33,7 +33,7 @@ export const BUILD_STEPS = [
 export const DOMAINS = [
   {
     name: "Go-to-market & sales",
-    company: "Graph8",
+    company: "graph8",
     points: ["Multi-channel sequencing", "Mailboxes, warm-up, deliverability", "LinkedIn & Sales Navigator", "Dialers and AI voice agents", "Suppression and compliance"],
   },
   {
@@ -64,9 +64,9 @@ export type StackTool = (typeof STACK_LAYERS)[number]["tools"][number];
 export type StackProduct = { name: string; company: string; tools: StackTool[] };
 
 export const STACK_PRODUCTS: StackProduct[] = [
-  { name: "Sequencer", company: "Graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "DynamoDB", "Redis", "Twilio"] },
-  { name: "Newsletter", company: "Graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "AWS"] },
-  { name: "Netrion Labs", company: "Graph8", tools: ["TypeScript", "SQL", "Next.js", "React", "Tailwind", "shadcn/ui", "Node / Express", "Prisma", "PostgreSQL", "Redis", "BullMQ"] },
+  { name: "Sequencer", company: "graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "DynamoDB", "Redis", "Twilio"] },
+  { name: "Newsletter", company: "graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "AWS"] },
+  { name: "Netrion Labs", company: "graph8", tools: ["TypeScript", "SQL", "Next.js", "React", "Tailwind", "shadcn/ui", "Node / Express", "Prisma", "PostgreSQL", "Redis", "BullMQ"] },
   { name: "Qlu search", company: "Qlu.ai", tools: ["TypeScript", "SQL", "React", "Storybook", "Node / Express", "Zod", "PostgreSQL", "LLM APIs"] },
   { name: "Yori extension", company: "Qlu.ai", tools: ["React", "Chrome extensions", "LLM APIs"] },
   { name: "Imagine SDKs", company: "Vyro.ai", tools: ["TypeScript", "Python"] },
@@ -91,7 +91,7 @@ export type CareerBranch = {
 
 export const CAREER: CareerBranch[] = [
   {
-    company: "Graph8",
+    company: "graph8",
     what: "GTM AI platform · Remote",
     when: "Mar 2025 – now",
     lane: "company",
@@ -317,7 +317,7 @@ export const GROWTH_ARC = [
   { label: "QA", roleId: "qa" },
   { label: "Full-stack", roleId: "full-stack" },
   { label: "Founding engineer", roleId: "founding-engineer" },
-  { label: "Graph8", roleId: "graph8" },
+  { label: "graph8", roleId: "graph8" },
 ];
 
 export const OFF_THE_CLOCK = ["Blade-smithing", "Metallurgy", "Whittling", "Cooking"];
