@@ -16,3 +16,6 @@
 .tp-swatch[aria-pressed="true"] { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg) inset; }
 .tp-code { font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; }
 html[data-case-study-open] .tp { display: none; }
+.tp-shade { display: grid; gap: 4px; margin-bottom: 12px; }
+.tp-shade input { width: 100%; accent-color: var(--card-brand, var(--brand)); }
+.tp-shade-ends { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }

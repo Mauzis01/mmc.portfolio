@@ -13,7 +13,7 @@ function slugInAddressBar(): string | null {
   return hash.startsWith(HASH_PREFIX) ? hash.slice(HASH_PREFIX.length) : null;
 }
 
-/** The full-screen case study over the home page. Which study is open lives in the address bar: `#work/<slug>`. */
+/** The case study modal over the home page. Which study is open lives in the address bar: `#work/<slug>`. */
 export default function CaseStudyModal() {
   const [slug, setSlug] = useState<string | null>(null);
   const [wasEverRequested, setWasEverRequested] = useState(false);

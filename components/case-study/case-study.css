@@ -1,84 +1,135 @@
-/* The full-screen case study (#work/<slug>). Everything is prefixed cs-. Colours come from the theme only. */
+/* The case study modal (#work/<slug>). Everything is prefixed cs-. Colours come from the theme only. */
 
-/* The modal: covers the page, scrolls on its own. Opening and closing move opacity and transform only;
+/* The backdrop dims the page; clicking it closes. Opening and closing move opacity and transform only;
    `display` flips at the end of the fade so a closed modal costs nothing (and its graphics stop). */
 .cs-modal {
-  position: fixed; inset: 0; z-index: 30; overflow: hidden auto; overscroll-behavior: contain; outline: none;
-  background: var(--bg); color: var(--text);
-  display: none; opacity: 0; transform: translateY(16px);
-  transition: opacity 0.22s ease-out, transform 0.22s ease-out, display 0.22s allow-discrete;
+  position: fixed; inset: 0; z-index: 30; padding: 24px; place-items: center;
+  /* A dark shade of the theme's own card colour, so the backdrop dims on light palettes too. */
+  --cs-shade: oklch(from var(--card-bg) 0.14 0.02 h);
+  background: color-mix(in srgb, var(--cs-shade) 66%, transparent);
+  display: none; opacity: 0;
+  transition: opacity 0.22s ease-out, display 0.22s allow-discrete;
 }
-.cs-modal[data-open="true"] { display: block; opacity: 1; transform: none; }
-@starting-style { .cs-modal[data-open="true"] { opacity: 0; transform: translateY(16px); } }
+.cs-modal[data-open="true"] { display: grid; opacity: 1; }
+@starting-style { .cs-modal[data-open="true"] { opacity: 0; } }
 
-.cs-modal-bar { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
-.cs-modal-bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-.cs-modal-bar .mono { font-size: 13px; color: var(--brand); }
-.cs-close { padding: 8px 14px; }
-.cs-close kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 5px; padding: 1px 5px; }
+/* The panel: the framed dialog, and the only thing that scrolls. It is painted in the page colours, so cards inside
+   look the way they do on the home page. */
+.cs-panel {
+  width: min(1160px, 100%); height: 100%; overflow: hidden auto; overscroll-behavior: contain; scroll-behavior: smooth; outline: none;
+  background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.55;
+  border: 1px solid var(--line-strong); border-radius: 20px; box-shadow: 0 24px 64px -24px var(--cs-shade);
+  transform: translateY(14px) scale(0.985); transition: transform 0.22s ease-out;
+}
+.cs-modal[data-open="true"] .cs-panel { transform: none; }
+@starting-style { .cs-modal[data-open="true"] .cs-panel { transform: translateY(14px) scale(0.985); } }
 
-/* The page behind: no scrolling, and once the modal has faded in it is moved off screen, so Ambient and the
+.cs-bar {
+  position: sticky; top: 0; z-index: 3; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 10px 0 32px;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.cs-bar-title { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-bar-title b { font-weight: 500; color: var(--text); }
+.cs-bar kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 5px; padding: 1px 6px; }
+.cs-close { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line-strong); border-radius: 10px; transition: opacity 0.2s; }
+.cs-close:hover { opacity: 0.7; }
+.cs-close path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
+/* The page behind: no scrolling. It fades out with the backdrop and is then moved off screen, so Ambient and the
    graphics see themselves as off screen and pause. Closing snaps it back and their observers resume them. */
 html[data-case-study-open] { overflow: hidden; }
-html[data-case-study-open] body > main { transform: translateX(-200vw); transition: transform 0s 0.25s; }
+html[data-case-study-open] body > main { opacity: 0; transform: translateX(-200vw); transition: opacity 0.2s, transform 0s 0.25s; }
 
-.cs-modal h1, .cs-modal h2, .cs-modal h3 { font-family: var(--font-display, var(--font-sans)); }
-.cs-modal section { padding: 80px 0; }
-.cs-modal .label + .chips { margin-top: 14px; }
-.cs-kicker { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-.cs-note { font-size: 12px; color: var(--muted); margin-top: -4px; }
-.cs-action { margin-top: 32px; }
+/* One rhythm for the whole study: blocks 40px apart, every block starts with a small label. */
+.cs-body { display: grid; gap: 40px; padding: 32px 32px 0; }
+.cs-body > *, .cs-pair > * { min-width: 0; }
+.cs-panel section { padding: 0; border-top: 0; }
+.cs-panel :is(h1, h3, .cs-section-title) { font-family: var(--font-display, var(--font-sans)); }
+.cs-section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 16px; }
+.cs-section-title { font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; }
+.cs-kicker { font-size: 12px; color: var(--muted); margin: 18px 0 8px; }
+.cs-note { font-size: 12px; color: var(--muted); margin-left: auto; }
+.cs-ticks { list-style: none; display: grid; gap: 6px; }
+.cs-ticks li { display: grid; grid-template-columns: 26px 1fr; }
+.cs-ticks li::before { content: "→"; color: var(--brand); }
 
 /* Hero */
-.cs-hero { padding: 56px 0 64px; }
-.cs-title { font-size: clamp(44px, 7.5vw, 92px); line-height: 1; letter-spacing: -0.05em; font-weight: 600; margin: 0 0 20px; }
-.cs-one-liner { font-size: 20px; color: var(--muted); max-width: 680px; }
-.cs-facts { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 32px 0 28px; }
+.cs-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 56px; align-items: end; }
+.cs-title { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.02; letter-spacing: -0.045em; font-weight: 600; margin-bottom: 12px; }
+.cs-one-liner { font-size: 17px; color: var(--muted); max-width: 58ch; }
+.cs-hero-meta { display: grid; gap: 16px; justify-items: start; }
+.cs-facts { display: grid; gap: 4px; }
+.cs-facts > div { display: grid; grid-template-columns: 72px 1fr; align-items: baseline; }
 .cs-facts dt { font: 12px var(--font-mono); color: var(--muted); }
 .cs-facts dd { font-weight: 500; }
-.cs-hero-graphic { margin-top: 48px; }
+.cs-hero-meta .btn { padding: 8px 14px; }
+.cs-body > .cs-glance { margin-top: -12px; }
+.card.cs-hero-graphic { padding: 20px; margin-top: -24px; }
 
-/* At a glance */
-.cs-modal .cs-glance-section { padding: 0 0 80px; border-top: 0; }
-.cs-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.cs-glance > div { background: var(--surface); padding: 24px; }
-.cs-glance dt { font: 600 40px/1.1 var(--font-display, var(--font-sans)); letter-spacing: -0.04em; }
-.cs-glance dd { font-size: 13px; color: var(--muted); margin-top: 6px; }
+/* At a glance: one tight strip */
+.cs-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.cs-glance > div { background: var(--surface); padding: 14px 20px 16px; }
+.cs-glance dt { font: 600 28px/1.15 var(--font-display, var(--font-sans)); letter-spacing: -0.035em; }
+.cs-glance dd { font-size: 13px; line-height: 1.4; color: var(--muted); margin-top: 2px; }
 
-/* Situation */
-.cs-two-columns { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; }
-.cs-two-columns > :only-child { grid-column: 1 / -1; }
-.cs-two-columns .h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.12; }
-.cs-two-columns .intro { margin-bottom: 0; }
-.cs-tools { list-style: none; display: grid; gap: 18px; }
-.cs-tools li { display: grid; gap: 8px; }
+/* Situation beside Task, Decisions beside Result. A block on its own takes the full width. */
+.cs-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; align-items: start; }
+.cs-pair > :only-child { grid-column: 1 / -1; }
+.cs-pair:has(> .cs-brief) { gap: 16px; align-items: stretch; }
+.card.cs-brief { padding: 24px; }
+.card.cs-brief h3 { font-size: 19px; line-height: 1.3; letter-spacing: -0.015em; margin: 10px 0 8px; max-width: 34em; }
+.cs-brief > p { max-width: 62ch; }
+.cs-tools { list-style: none; display: grid; gap: 8px; }
+.cs-tools li { display: grid; grid-template-columns: 128px 1fr; gap: 8px; align-items: center; }
 .cs-tools-job { font-size: 12px; color: var(--muted); }
-.cs-tools img { border-radius: 5px; padding: 2px; background: var(--logo-tile, transparent); object-fit: contain; }
+.cs-tools img { border-radius: 4px; padding: 2px; background: var(--logo-tile, transparent); object-fit: contain; }
 
-/* Task */
-.cs-modal .cs-statement { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; max-width: 900px; margin-bottom: 36px; }
+/* Action without graphics: every step at once, as numbered cards. */
+.cs-step-cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.cs-step-cards li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px; }
+.cs-step-cards h3 { font-size: 17px; line-height: 1.3; font-weight: 600; margin: 4px 0 6px; }
+.cs-step-cards p { color: var(--muted); }
+.cs-step-number { font-size: 12px; color: var(--brand); }
 
-/* Action: the plain list is the default, so phones and no-JavaScript readers see every graphic above its step. */
-.cs-steps { list-style: none; display: grid; gap: 48px; max-width: 620px; }
+/* Action with graphics. Phones: the queue is a sticky row of chips and each graphic sits above its own step. */
+.cs-queue { position: sticky; top: 52px; z-index: 2; margin: 0 -16px 20px; padding: 10px 16px; background: var(--surface); border-block: 1px solid var(--line); }
+.cs-queue-heading { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.cs-queue-meter { display: block; height: 2px; margin: 8px 0 10px; background: var(--line); overflow: hidden; }
+.cs-queue-meter i { display: block; height: 100%; background: var(--brand); transform-origin: left; transition: transform 0.3s; }
+.cs-queue ol { list-style: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; position: relative; }
+.cs-queue li { flex: none; }
+/* Queue places look like the Sequencer's: dashed while waiting, solid once passed, filled while it is the one being read. */
+.cs-queue button {
+  display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 36px; padding: 7px 10px; text-align: left;
+  font-size: 13px; line-height: 1.3; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 8px;
+  transition: opacity 0.2s;
+}
+.cs-queue button:hover { opacity: 0.75; }
+.cs-queue button .mono { font-size: 11px; }
+.cs-queue [data-state="done"] { border-style: solid; border-color: var(--line); }
+.cs-queue [data-state="reading"] { border-style: solid; border-color: var(--brand); background: var(--brand-dim); color: var(--text); font-weight: 500; }
+.cs-queue [data-state="reading"] .mono { color: var(--brand); }
+
+.cs-steps { list-style: none; display: grid; gap: 36px; }
 .cs-step { display: flex; flex-direction: column; }
-.cs-step-graphic, .cs-sticky-stack { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
-.cs-step-graphic { margin-bottom: 20px; }
-.cs-step-number { font-size: 13px; color: var(--brand); }
-.cs-step h3 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 6px 0 8px; }
-.cs-step p { color: var(--muted); max-width: 460px; }
+.cs-step-graphic, .cs-sticky { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px; }
+.cs-step-graphic { margin-bottom: 14px; }
+.cs-step h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; margin: 4px 0 6px; }
+.cs-step p { color: var(--muted); max-width: 46ch; }
 .cs-sticky { display: none; }
 
+/* Wide: queue rail, the steps, and one sticky graphic that changes with the step being read. */
 @media (min-width: 900px) {
-  .cs-action[data-following-scroll="true"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
-  .cs-action[data-following-scroll="true"] .cs-step-graphic { display: none; }
-  .cs-action[data-following-scroll="true"] .cs-steps { gap: 0; }
-  .cs-action[data-following-scroll="true"] .cs-step { min-height: 52vh; justify-content: center; opacity: 0.4; transition: opacity 0.3s; }
-  .cs-action[data-following-scroll="true"] .cs-step[data-active="true"] { opacity: 1; }
-  .cs-action[data-following-scroll="true"] .cs-sticky { display: block; position: sticky; top: max(84px, calc(50vh - 210px)); }
-  .cs-sticky-stack { display: grid; padding: 24px; }
+  .cs-action { --cs-stick-top: max(72px, calc(50vh - 210px)); display: grid; grid-template-columns: 216px minmax(0, 1fr) minmax(0, 1.3fr); gap: 32px; align-items: start; }
+  .cs-queue { top: var(--cs-stick-top); margin: 0; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+  .cs-queue ol { display: grid; overflow: visible; }
+  .cs-step-graphic { display: none; }
+  .cs-steps { gap: 0; }
+  .cs-step { min-height: 34vh; justify-content: center; opacity: 0.7; transition: opacity 0.3s; }
+  .cs-step[data-reading="true"] { opacity: 1; }
+  .cs-sticky { display: grid; position: sticky; top: var(--cs-stick-top); padding: 20px; }
   .cs-sticky-graphic { grid-area: 1 / 1; opacity: 0; transform: translateY(10px) scale(0.98); transition: opacity 0.35s, transform 0.35s; }
-  .cs-sticky-graphic[data-active="true"] { opacity: 1; transform: none; }
-  .cs-sticky-progress { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .cs-sticky-graphic[data-reading="true"] { opacity: 1; transform: none; }
 }
 
 /* The graphics sit on .on-surface (globals.css), which gives them the card colours on a coloured page. */
@@ -115,36 +166,50 @@ html[data-case-study-open] body > main { transform: translateX(-200vw); transiti
 .cs-g-check path { fill: none; stroke: var(--surface); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Decisions */
-.cs-decisions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 32px; }
-.cs-decision h3 { font-size: 22px; line-height: 1.2; margin: 0 0 10px; }
+.cs-decisions { display: grid; gap: 10px; }
+.card.cs-decision { padding: 18px 20px; border-radius: 16px; }
+.card.cs-decision h3 { font-size: 17px; line-height: 1.3; letter-spacing: -0.01em; margin: 0 0 4px; }
 .cs-decision .mono { font-size: 12px; }
-.cs-decision .cs-over { margin-bottom: 14px; }
+.cs-decision .cs-over { margin-bottom: 8px; }
 .cs-decision .cs-because { color: var(--brand); }
 
 /* Result */
-.cs-before-after { list-style: none; margin-top: 24px; border-top: 1px solid var(--line); }
-.cs-before-after li { display: grid; grid-template-columns: 1fr 32px 1.3fr; gap: 16px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--line); }
-.cs-before-after .mono { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.cs-before-after { list-style: none; border-top: 1px solid var(--line); }
+.cs-before-after li { display: grid; grid-template-columns: 1fr 20px 1.25fr; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cs-before-after .mono { display: block; font-size: 11px; color: var(--muted); }
 .cs-before { color: var(--muted); }
-.cs-after { font-size: 19px; font-weight: 500; }
-.cs-arrow { color: var(--brand); font-size: 20px; }
-.cs-outcomes { list-style: none; display: grid; gap: 8px; margin-top: 32px; }
-.cs-outcomes li::before { content: "→ "; color: var(--brand); }
+.cs-after { font-size: 16px; font-weight: 500; }
+.cs-arrow { color: var(--brand); }
+.cs-outcomes { margin-top: 18px; }
 
-/* Next product */
-.cs-next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; }
-.cs-next .intro { margin-bottom: 0; }
+/* Result and Built with share a column, so a long list of decisions has no hole beside it. */
+.cs-outcome-column { display: grid; gap: 28px; }
+.cs-built-with .chips { margin-top: 12px; }
+
+/* Next product: the footer bar */
+.cs-next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; padding: 20px 0 28px; border-top: 1px solid var(--line); }
+.cs-next-one-liner { color: var(--muted); max-width: 58ch; }
 .cs-next-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 @media (max-width: 899px) {
-  .cs-modal .wrap { padding: 0 16px; }
-  .cs-modal section { padding: 56px 0; }
-  .cs-hero { padding: 40px 0 48px; }
-  .cs-close kbd { display: none; }
-  .cs-two-columns, .cs-decisions { grid-template-columns: 1fr; }
-  .cs-two-columns { gap: 28px; }
-  .cs-before-after li { grid-template-columns: 1fr; gap: 6px; }
+  .cs-body { gap: 32px; padding: 24px 16px 0; }
+  .cs-bar { padding-left: 16px; }
+  .cs-bar kbd { display: none; }
+  .cs-hero, .cs-pair { grid-template-columns: minmax(0, 1fr); }
+  .cs-note { margin-left: 0; }
+  .cs-queue-heading { display: none; }
+  .cs-queue-meter { margin-top: 0; }
+  .cs-before-after li { grid-template-columns: 1fr; gap: 4px; }
   .cs-arrow { display: none; }
-  .cs-step-graphic { padding: 10px; }
+}
+/* Phones: a sheet that leaves a strip of the page showing above its rounded top. */
+@media (max-width: 639px) {
+  .cs-modal { padding: 12px 0 0; }
+  .cs-panel { border-radius: 20px 20px 0 0; border-width: 1px 0 0; }
+  .cs-close { width: 40px; height: 40px; }
+  .cs-tools li { grid-template-columns: 1fr; gap: 4px; }
+  .cs-glance { grid-template-columns: 1fr; }
+  .cs-glance > div { display: flex; align-items: baseline; gap: 12px; padding: 10px 16px; }
+  .cs-glance dt { flex: none; font-size: 22px; }
 }
 .cs-illustrative { display: block; margin-top: 12px; text-align: right; font: 10px var(--font-mono); letter-spacing: 0.04em; color: var(--muted); }

@@ -18,13 +18,15 @@ type CaseStudyDialogProps = {
 
 export default function CaseStudyDialog({ slug, onClose, onShowStudy }: CaseStudyDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  // A text selection that ends over the backdrop also fires a click there; only a press that started there closes.
+  const didPressStartOnBackdrop = useRef(false);
   const requestedStudy = slug === null ? undefined : findCaseStudy(slug);
   const isOpen = requestedStudy !== undefined;
   // The last study stays on screen while the modal fades out.
   const [shownStudy, setShownStudy] = useState(requestedStudy);
   if (requestedStudy && requestedStudy !== shownStudy) setShownStudy(requestedStudy);
 
-  // While open, the page behind cannot be reached, scrolled or seen (case-study.css › [data-case-study-open]).
+  // While open, the page behind cannot be reached or scrolled, and it is dimmed out (case-study.css › [data-case-study-open]).
   useEffect(() => {
     if (!isOpen) return;
     const trigger = document.activeElement;
@@ -42,7 +44,7 @@ export default function CaseStudyDialog({ slug, onClose, onShowStudy }: CaseStud
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!isOpen || !dialog) return;
-    dialog.scrollTop = 0;
+    dialog.scrollTo({ top: 0, behavior: "instant" });
     dialog.focus({ preventScroll: true });
   }, [isOpen, shownStudy]);
 
@@ -76,16 +78,32 @@ export default function CaseStudyDialog({ slug, onClose, onShowStudy }: CaseStud
   if (!shownStudy) return null;
 
   return (
-    <div ref={dialogRef} className="cs-modal" role="dialog" aria-modal="true" aria-labelledby={TITLE_ID} tabIndex={-1} data-open={isOpen}>
-      <div className="cs-modal-bar">
-        <div className="wrap">
-          <span className="mono">Case study / {shownStudy.company}</span>
-          <button type="button" className="btn cs-close" onClick={onClose}>
-            Close <kbd className="mono">Esc</kbd>
+    <div
+      className="cs-modal"
+      data-open={isOpen}
+      onPointerDown={(event) => {
+        didPressStartOnBackdrop.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        const isBackdropClick = didPressStartOnBackdrop.current && event.target === event.currentTarget;
+        if (isBackdropClick) onClose();
+      }}
+    >
+      {/* The panel is the dialog and the only thing that scrolls. */}
+      <div ref={dialogRef} className="cs-panel" role="dialog" aria-modal="true" aria-labelledby={TITLE_ID} tabIndex={-1}>
+        <div className="cs-bar">
+          <p className="cs-bar-title mono">
+            Case study / {shownStudy.company} / <b>{shownStudy.name}</b>
+          </p>
+          <kbd className="mono" aria-hidden="true">Esc</kbd>
+          <button type="button" className="cs-close" aria-label="Close" onClick={onClose}>
+            <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
+              <path d="M3 3l10 10M13 3L3 13" />
+            </svg>
           </button>
         </div>
+        <CaseStudyContent key={shownStudy.slug} study={shownStudy} titleId={TITLE_ID} onClose={onClose} onShowStudy={onShowStudy} />
       </div>
-      <CaseStudyContent key={shownStudy.slug} study={shownStudy} titleId={TITLE_ID} onClose={onClose} onShowStudy={onShowStudy} />
     </div>
   );
 }

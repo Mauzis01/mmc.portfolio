@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import "./theme-picker.css";
-import { DEFAULT_CHOICE, FONT_PAIRS, PALETTES, THEME_STORAGE_KEY, findPalette, themeVariables, type ThemeChoice } from "./palettes";
+import { BACKGROUND_SHADE_LIMIT, DEFAULT_CHOICE, FONT_PAIRS, PALETTES, THEME_STORAGE_KEY, findPalette, themeVariables, type ThemeChoice } from "./palettes";
 
 function applyTheme(choice: ThemeChoice) {
   const variables = themeVariables(choice);
@@ -20,6 +20,11 @@ function readSavedChoice(): ThemeChoice {
   }
 }
 
+function describeShade(shade: number): string {
+  if (shade === 0) return "as designed";
+  return shade < 0 ? `${-shade}% darker` : `${shade}% lighter`;
+}
+
 // Preview tool: pick a palette, which of its colours is primary and secondary, and a font pair.
 export default function ThemePicker() {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,7 +39,7 @@ export default function ThemePicker() {
 
   function choosePalette(paletteId: string) {
     const palette = findPalette(paletteId);
-    choose({ ...choice, paletteId, primary: palette.defaultPrimary, secondary: palette.defaultSecondary });
+    choose({ ...choice, paletteId, primary: palette.defaultPrimary, secondary: palette.defaultSecondary, backgroundShade: 0 });
   }
 
   const activePalette = findPalette(choice.paletteId);
@@ -63,6 +68,19 @@ export default function ThemePicker() {
               </li>
             ))}
           </ul>
+          <label className="tp-shade">
+            <span className="tp-title">Background · {describeShade(choice.backgroundShade)}</span>
+            <input
+              type="range"
+              min={-BACKGROUND_SHADE_LIMIT}
+              max={BACKGROUND_SHADE_LIMIT}
+              step={5}
+              value={choice.backgroundShade}
+              aria-valuetext={describeShade(choice.backgroundShade)}
+              onChange={(event) => choose({ ...choice, backgroundShade: Number(event.target.value) })}
+            />
+            <span className="tp-shade-ends mono" aria-hidden="true"><span>darker</span><span>lighter</span></span>
+          </label>
           {(["primary", "secondary"] as const).map((role) => (
             <div key={role} className="tp-role">
               <p className="tp-title">{role}</p>
@@ -97,7 +115,7 @@ export default function ThemePicker() {
             ))}
           </ul>
           <p className="tp-code mono">
-            {activePalette.name} · primary {activePalette.swatches[choice.primary]} · secondary {activePalette.swatches[choice.secondary]} · {choice.fontPairId}
+            {activePalette.name} · primary {activePalette.swatches[choice.primary]} · secondary {activePalette.swatches[choice.secondary]} · {choice.fontPairId} · background {choice.backgroundShade}
           </p>
         </div>
       )}

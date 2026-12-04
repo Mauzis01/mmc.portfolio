@@ -1,4 +1,4 @@
-// Every case study in the full-screen modal (#work/<slug>) is one entry here. Adding a product = adding one entry.
+// Every case study in the modal (#work/<slug>) is one entry here. Adding a product = adding one entry.
 // Sections with nothing to show are left out; `todo` lists what is still unknown and is never rendered.
 
 export type StepGraphicName =

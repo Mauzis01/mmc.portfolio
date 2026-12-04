@@ -26,7 +26,10 @@ export const FONT_PAIRS: FontPair[] = [
   { id: "geist", name: "Geist · Geist Mono", display: "--font-geist", body: "--font-geist", mono: "--font-geist-mono" },
 ];
 
-export type ThemeChoice = { paletteId: string; primary: number; secondary: number; fontPairId: string };
+/** backgroundShade runs from -60 (page much darker) to 60 (much lighter); 0 is the palette as designed. */
+export type ThemeChoice = { paletteId: string; primary: number; secondary: number; fontPairId: string; backgroundShade: number };
+
+export const BACKGROUND_SHADE_LIMIT = 60;
 
 const INK = { bg: "#0d0c0a", surface: "#181613", surface2: "#22201c", line: "#35312b", lineStrong: "#4d483f", text: "#f6f1e7", muted: "#aba393" };
 const PAPER = { bg: "#ece6d8", surface: "#fbf7ee", surface2: "#f1ecdf", line: "#d9d2c1", lineStrong: "#bfb7a3", text: "#1a1712", muted: "#5b5548" };
@@ -203,6 +206,7 @@ export const DEFAULT_CHOICE: ThemeChoice = {
   primary: PALETTES[0].defaultPrimary,
   secondary: PALETTES[0].defaultSecondary,
   fontPairId: FONT_PAIRS[0].id,
+  backgroundShade: 0,
 };
 
 const STATUS_COLOURS = {
@@ -214,12 +218,34 @@ export function findPalette(paletteId: string): Palette {
   return PALETTES.find((palette) => palette.id === paletteId) ?? PALETTES[0];
 }
 
-/** Dark text on light accents, light text on dark ones (WCAG relative luminance). */
-function readableTextOn(hexColour: string): string {
+function relativeLuminance(hexColour: string): number {
   const channels = [1, 3, 5].map((start) => parseInt(hexColour.slice(start, start + 2), 16) / 255);
   const [red, green, blue] = channels.map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
-  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-  return luminance > 0.19 ? "#14110a" : "#ffffff";
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+/** WCAG contrast ratio between two opaque colours (1 to 21). */
+export function contrastRatio(first: string, second: string): number {
+  const [lighter, darker] = [relativeLuminance(first), relativeLuminance(second)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Ink or white, whichever reads better on the colour. */
+function readableTextOn(hexColour: string): string {
+  return contrastRatio("#14110a", hexColour) >= contrastRatio("#ffffff", hexColour) ? "#14110a" : "#ffffff";
+}
+
+/** Blend two opaque colours; weight 1 gives `towards`. */
+function mixColours(from: string, towards: string, weight: number): string {
+  const channel = (hex: string, start: number) => parseInt(hex.slice(start, start + 2), 16);
+  const mixed = [1, 3, 5].map((start) => Math.round(channel(from, start) + (channel(towards, start) - channel(from, start)) * weight));
+  return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Moves a colour towards black (negative shade) or white (positive shade), in percent. */
+function shadeColour(hexColour: string, shade: number): string {
+  if (shade === 0) return hexColour;
+  return mixColours(hexColour, shade < 0 ? "#000000" : "#ffffff", Math.abs(shade) / 100);
 }
 
 /** Primary and secondary first, then the remaining swatches, cycling if the palette is short. */
@@ -251,6 +277,47 @@ function sceneVariables(prefix: "--" | "--card-", colours: SceneColours): Record
   };
 }
 
+const READABLE_TEXT = 4.5;
+const READABLE_GRAPHIC = 3;
+
+/**
+ * The page colours after the visitor darkens or lightens the background. The palette's own text
+ * is kept while it still reads on the new background; once it doesn't, the page switches to ink
+ * or white text and rebuilds the muted text, lines and reply colours around it.
+ */
+function shadePageColours(page: SceneColours, shade: number): SceneColours {
+  if (shade === 0) return page;
+  const bg = shadeColour(page.bg, shade);
+  const hasReadableText = contrastRatio(page.text, bg) >= READABLE_TEXT;
+  // Pure black or white: on mid-tone backgrounds only these reach 4.5:1.
+  const flippedText = contrastRatio("#000000", bg) >= contrastRatio("#ffffff", bg) ? "#000000" : "#ffffff";
+  const text = hasReadableText ? page.text : flippedText;
+  const isLightText = relativeLuminance(text) > 0.5;
+  // Nudge a colour towards the text until it reads; it keeps its hue instead of turning into plain text.
+  const keepIfReadable = (colour: string, minimum: number) => {
+    const hex = colour.slice(0, 7);
+    for (let weight = 0; weight < 1; weight += 0.1) {
+      const candidate = mixColours(hex, text, weight);
+      if (contrastRatio(candidate, bg) >= minimum) return candidate;
+    }
+    return text;
+  };
+  const status = isLightText ? { success: "#9dffb0", error: "#ffc2b8" } : { success: "#0b4a1f", error: "#7a0f1c" };
+
+  return {
+    bg,
+    text,
+    muted: keepIfReadable(hasReadableText ? page.muted : mixColours(text, bg, 0.28), READABLE_TEXT),
+    line: hasReadableText ? page.line : `${text}33`,
+    lineStrong: hasReadableText ? page.lineStrong : `${text}b3`,
+    brand: keepIfReadable(page.brand, READABLE_GRAPHIC),
+    secondary: keepIfReadable(page.secondary, READABLE_GRAPHIC),
+    success: keepIfReadable(hasReadableText ? page.success : status.success, READABLE_TEXT),
+    warning: keepIfReadable(page.warning, READABLE_TEXT),
+    error: keepIfReadable(hasReadableText ? page.error : status.error, READABLE_TEXT),
+  };
+}
+
 export function themeVariables(choice: ThemeChoice): Record<string, string> {
   const palette = findPalette(choice.paletteId);
   const fontPair = FONT_PAIRS.find((pair) => pair.id === choice.fontPairId) ?? FONT_PAIRS[0];
@@ -260,9 +327,10 @@ export function themeVariables(choice: ThemeChoice): Record<string, string> {
   const status = palette.status ?? STATUS_COLOURS[palette.mode];
   const onCards: SceneColours = { ...palette.base, brand: primary, secondary, ...status };
   const desk = palette.desk;
-  const onPage: SceneColours = desk
+  const designedPage: SceneColours = desk
     ? { ...desk, brand: desk.accent, secondary: desk.accent, warning: desk.text }
     : onCards;
+  const onPage = shadePageColours(designedPage, choice.backgroundShade ?? 0);
 
   return {
     "--scheme": palette.mode,
