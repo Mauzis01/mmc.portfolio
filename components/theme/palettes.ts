@@ -226,7 +226,7 @@ function readableTextOn(hexColour: string): string {
 function channelColours(palette: Palette, primary: string, secondary: string): string[] {
   const others = palette.swatches.filter((swatch) => swatch !== primary && swatch !== secondary);
   const ordered = [primary, secondary, ...others];
-  return [0, 1, 2, 3].map((index) => ordered[index % ordered.length]);
+  return [0, 1, 2, 3, 4, 5].map((index) => ordered[index % ordered.length]);
 }
 
 type SceneColours = {
@@ -256,7 +256,7 @@ export function themeVariables(choice: ThemeChoice): Record<string, string> {
   const fontPair = FONT_PAIRS.find((pair) => pair.id === choice.fontPairId) ?? FONT_PAIRS[0];
   const primary = palette.swatches[choice.primary] ?? palette.swatches[0];
   const secondary = palette.swatches[choice.secondary] ?? palette.swatches[1] ?? primary;
-  const [email, linkedin, voice, dialer] = channelColours(palette, primary, secondary);
+  const [email, linkedin, voice, dialer, whatsapp, sms] = channelColours(palette, primary, secondary);
   const status = palette.status ?? STATUS_COLOURS[palette.mode];
   const onCards: SceneColours = { ...palette.base, brand: primary, secondary, ...status };
   const desk = palette.desk;
@@ -274,6 +274,8 @@ export function themeVariables(choice: ThemeChoice): Record<string, string> {
     "--linkedin": linkedin,
     "--voice": voice,
     "--dialer": dialer,
+    "--whatsapp": whatsapp,
+    "--sms": sms,
     // Third-party logos are drawn for a white background, whatever the palette.
     "--logo-tile": "#ffffff",
     "--font-display": `var(${fontPair.display}), system-ui, sans-serif`,

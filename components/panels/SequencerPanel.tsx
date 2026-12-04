@@ -5,17 +5,19 @@ import SequencerViz, { type SequencerFocus } from "@/components/sequencer/Sequen
 import { PanelFrame, type BeltStep, type Highlight } from "./PanelFrame";
 
 const STEPS: (BeltStep & { focus: SequencerFocus })[] = [
-  { pill: "Email", focus: "email", caption: "Many inboxes, a few emails at a time." },
-  { pill: "LinkedIn", focus: "linkedin", caption: "From each rep's own account, at a safe pace." },
-  { pill: "AI calls", focus: "voice", caption: "An AI voice agent calls mid-plan." },
-  { pill: "Dialer", focus: "dialer", caption: "A personal call lands in a rep's list." },
-  { pill: "Replies", focus: "reply", caption: "Someone replies, their plan stops." },
+  { pill: "Email", focus: "email", caption: "Sent from many Gmail and SMTP inboxes, a few at a time." },
+  { pill: "LinkedIn", focus: "linkedin", caption: "Connect, message, InMail or like, from each rep's own account." },
+  { pill: "WhatsApp", focus: "whatsapp", caption: "A WhatsApp message when email and LinkedIn stay quiet." },
+  { pill: "SMS", focus: "sms", caption: "A short text, only inside the send window." },
+  { pill: "AI calls", focus: "voice", caption: "An AI voice agent calls and books the meeting." },
+  { pill: "Dialer", focus: "dialer", caption: "A personal call lands in a rep's call list." },
+  { pill: "Replies", focus: "reply", caption: "Any reply stops the plan; a positive one becomes a deal." },
 ];
 
 const HIGHLIGHTS: Highlight[] = [
   { value: "100M", label: "outreaches a month it is built for" },
   { value: "100K+", label: "events a week" },
-  { value: "4", label: "channels, one plan" },
+  { value: "6", label: "channels, one plan" },
 ];
 
 type ReplacedTool = { name: string; logo: string };
@@ -24,7 +26,6 @@ const REPLACED_STACK: { job: string; tools: ReplacedTool[] }[] = [
   {
     job: "Email",
     tools: [
-      { name: "Smartlead", logo: "smartlead.png" },
       { name: "Instantly", logo: "instantly.png" },
       { name: "lemlist", logo: "lemlist.png" },
     ],
@@ -33,17 +34,18 @@ const REPLACED_STACK: { job: string; tools: ReplacedTool[] }[] = [
     job: "LinkedIn",
     tools: [
       { name: "HeyReach", logo: "heyreach.png" },
-      { name: "Expandi", logo: "expandi.png" },
-      { name: "Dripify", logo: "dripify.png" },
       { name: "Waalaxy", logo: "waalaxy.png" },
     ],
   },
   {
+    job: "WhatsApp & SMS",
+    tools: [{ name: "Twilio", logo: "twilio.svg" }],
+  },
+  {
     job: "Calls",
     tools: [
-      { name: "Orum", logo: "orum.png" },
       { name: "Aircall", logo: "aircall.png" },
-      { name: "Gong", logo: "gong.png" },
+      { name: "Orum", logo: "orum.png" },
     ],
   },
   {
@@ -51,24 +53,21 @@ const REPLACED_STACK: { job: string; tools: ReplacedTool[] }[] = [
     tools: [
       { name: "Outreach", logo: "outreach.png" },
       { name: "Salesloft", logo: "salesloft.png" },
-      { name: "Apollo", logo: "apollo.png" },
     ],
   },
   {
-    job: "CRM & data",
+    job: "CRM",
     tools: [
       { name: "HubSpot", logo: "hubspot.png" },
       { name: "Salesforce", logo: "salesforce.svg" },
-      { name: "Pipedrive", logo: "pipedrive.png" },
-      { name: "Clay", logo: "clay.png" },
     ],
   },
 ];
 
 const REPLACED_TOOL_COUNT = REPLACED_STACK.reduce((count, group) => count + group.tools.length, 0);
 
-// One line per job group, all ending at the Sequencer mark. The grid has five equal columns, so the lines start at their centres.
-const GROUP_CENTRES = [10, 30, 50, 70, 90];
+// One line per job group, all ending at the Sequencer mark. The grid has equal columns, so the lines start at their centres.
+const GROUP_CENTRES = REPLACED_STACK.map((_, groupIndex) => ((groupIndex + 0.5) * 100) / REPLACED_STACK.length);
 
 const REPLACES_ROW = (
   <div className="pn-replaces">
@@ -78,7 +77,10 @@ const REPLACES_ROW = (
           <span className="pn-stack-job">{group.job}</span>
           <span className="pn-logos">
             {group.tools.map((tool) => (
-              <img key={tool.name} className="pn-logo" src={`/logos/${tool.logo}`} alt={tool.name} title={tool.name} width={40} height={40} loading="lazy" />
+              <span key={tool.name} className="pn-stack-tool">
+                <img className="pn-logo" src={`/logos/${tool.logo}`} alt="" width={40} height={40} loading="lazy" />
+                {tool.name}
+              </span>
             ))}
           </span>
         </li>
@@ -112,7 +114,7 @@ export default function SequencerPanel() {
       accent="brand"
       company="Graph8 · Sequencer"
       title="One plan, every channel, thousands of people"
-      pitch="Email, LinkedIn and calls from one plan. It stops when someone replies."
+      pitch="One plan reaches each person by email, LinkedIn, WhatsApp, SMS and calls, then stops the moment they reply."
       slug="sequencer"
       highlights={HIGHLIGHTS}
       steps={STEPS}

@@ -1,15 +1,37 @@
-/* Case-study pages (/work/<slug>). Everything is prefixed cs- and scoped under .cs-page. Colours come from the theme only. */
+/* The full-screen case study (#work/<slug>). Everything is prefixed cs-. Colours come from the theme only. */
 
-.cs-page h1, .cs-page h2, .cs-page h3 { font-family: var(--font-display, var(--font-sans)); }
-.cs-page main > section { padding: 80px 0; }
-.cs-page .label + .chips { margin-top: 14px; }
+/* The modal: covers the page, scrolls on its own. Opening and closing move opacity and transform only;
+   `display` flips at the end of the fade so a closed modal costs nothing (and its graphics stop). */
+.cs-modal {
+  position: fixed; inset: 0; z-index: 30; overflow: hidden auto; overscroll-behavior: contain; outline: none;
+  background: var(--bg); color: var(--text);
+  display: none; opacity: 0; transform: translateY(16px);
+  transition: opacity 0.22s ease-out, transform 0.22s ease-out, display 0.22s allow-discrete;
+}
+.cs-modal[data-open="true"] { display: block; opacity: 1; transform: none; }
+@starting-style { .cs-modal[data-open="true"] { opacity: 0; transform: translateY(16px); } }
+
+.cs-modal-bar { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+.cs-modal-bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.cs-modal-bar .mono { font-size: 13px; color: var(--brand); }
+.cs-close { padding: 8px 14px; }
+.cs-close kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 5px; padding: 1px 5px; }
+
+/* The page behind: no scrolling, and once the modal has faded in it is moved off screen, so Ambient and the
+   graphics see themselves as off screen and pause. Closing snaps it back and their observers resume them. */
+html[data-case-study-open] { overflow: hidden; }
+html[data-case-study-open] body > main { transform: translateX(-200vw); transition: transform 0s 0.25s; }
+
+.cs-modal h1, .cs-modal h2, .cs-modal h3 { font-family: var(--font-display, var(--font-sans)); }
+.cs-modal section { padding: 80px 0; }
+.cs-modal .label + .chips { margin-top: 14px; }
 .cs-kicker { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
 .cs-note { font-size: 12px; color: var(--muted); margin-top: -4px; }
 .cs-action { margin-top: 32px; }
 
 /* Hero */
-.cs-hero { padding: 72px 0 64px; }
-.cs-title { font-size: clamp(44px, 7.5vw, 92px); line-height: 1; letter-spacing: -0.05em; font-weight: 600; margin: 16px 0 20px; }
+.cs-hero { padding: 56px 0 64px; }
+.cs-title { font-size: clamp(44px, 7.5vw, 92px); line-height: 1; letter-spacing: -0.05em; font-weight: 600; margin: 0 0 20px; }
 .cs-one-liner { font-size: 20px; color: var(--muted); max-width: 680px; }
 .cs-facts { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 32px 0 28px; }
 .cs-facts dt { font: 12px var(--font-mono); color: var(--muted); }
@@ -17,7 +39,7 @@
 .cs-hero-graphic { margin-top: 48px; }
 
 /* At a glance */
-.cs-page main > .cs-glance-section { padding: 0 0 80px; border-top: 0; }
+.cs-modal .cs-glance-section { padding: 0 0 80px; border-top: 0; }
 .cs-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .cs-glance > div { background: var(--surface); padding: 24px; }
 .cs-glance dt { font: 600 40px/1.1 var(--font-display, var(--font-sans)); letter-spacing: -0.04em; }
@@ -34,7 +56,7 @@
 .cs-tools img { border-radius: 5px; padding: 2px; background: var(--logo-tile, transparent); object-fit: contain; }
 
 /* Task */
-.cs-page .cs-statement { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; max-width: 900px; margin-bottom: 36px; }
+.cs-modal .cs-statement { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; max-width: 900px; margin-bottom: 36px; }
 
 /* Action: the plain list is the default, so phones and no-JavaScript readers see every graphic above its step. */
 .cs-steps { list-style: none; display: grid; gap: 48px; max-width: 620px; }
@@ -65,6 +87,8 @@
 .cs-g [data-tone="brand"] { --tone: var(--brand); }
 .cs-g [data-tone="email"] { --tone: var(--email); }
 .cs-g [data-tone="linkedin"] { --tone: var(--linkedin); }
+.cs-g [data-tone="whatsapp"] { --tone: var(--whatsapp, var(--success)); }
+.cs-g [data-tone="sms"] { --tone: var(--sms, var(--secondary)); }
 .cs-g [data-tone="voice"] { --tone: var(--voice); }
 .cs-g [data-tone="dialer"] { --tone: var(--dialer); }
 .cs-g [data-tone="success"] { --tone: var(--success); }
@@ -84,6 +108,8 @@
 .cs-g-wait { stroke-dasharray: 3 3; }
 .cs-g-track { fill: var(--surface-2); stroke: var(--line); }
 .cs-g-meter { fill: var(--tone); }
+.cs-g-ink { fill: var(--text); }
+.cs-g-line { fill: var(--line-strong); }
 .cs-g-tick { stroke: var(--brand); stroke-width: 2; stroke-linecap: round; }
 .cs-g-check circle { fill: var(--success); }
 .cs-g-check path { fill: none; stroke: var(--surface); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -111,9 +137,10 @@
 .cs-next-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 @media (max-width: 899px) {
-  .cs-page .wrap { padding: 0 16px; }
-  .cs-page main > section { padding: 56px 0; }
-  .cs-hero { padding: 48px 0; }
+  .cs-modal .wrap { padding: 0 16px; }
+  .cs-modal section { padding: 56px 0; }
+  .cs-hero { padding: 40px 0 48px; }
+  .cs-close kbd { display: none; }
   .cs-two-columns, .cs-decisions { grid-template-columns: 1fr; }
   .cs-two-columns { gap: 28px; }
   .cs-before-after li { grid-template-columns: 1fr; gap: 6px; }

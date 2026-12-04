@@ -12,9 +12,12 @@ import {
   advanceSimulation,
   channelOf,
   createSimulation,
+  dayOfStep,
   fastForward,
   isSendWindowOpen,
+  journeyOfFeatured,
   type ChannelId,
+  type Journey,
   type Person,
   type Signal,
   type Simulation,
@@ -29,11 +32,16 @@ type Station = "qualified" | "meeting" | "deal" | "stopped";
 type Layout = {
   height: number;
   audienceLabel: Point;
+  channelsLabel: Point;
+  outcomesLabel: Point;
   poolSpots: Point[];
   workerCard: { x: number; y: number; width: number; height: number };
   workerLabel: Point;
   queueLabel: Point;
   queueSpots: Point[];
+  // Where a person leaves the Sequencer for a channel, and the line they follow to reach that channel's row.
+  laneGates: Point[];
+  rail: { from: Point; to: Point } | null;
   laneStarts: Point[];
   laneHeads: Point[];
   signalStarts: Point[];
@@ -57,51 +65,69 @@ function gridSpots(columns: number, rows: number, first: Point, step: Point): Po
   });
 }
 
-// Desktop: left to right. Audience, Sequencer, one horizontal lane per channel, outcomes.
+// Desktop: left to right. Audience, Sequencer, one row per channel, outcomes. Every column shares the six channel rows.
 function createWideLayout(): Layout {
-  const laneYs = [8, 17, 26, 35];
+  const laneYs = [11, 18, 25, 32, 39, 46];
   const onEachLane = (x: number) => laneYs.map((y) => ({ x, y }));
+  const stationAt = (laneIndex: number, x: number) => ({ x, y: laneYs[laneIndex] });
   return {
-    height: 42,
-    audienceLabel: { x: 0, y: 9.5 },
-    poolSpots: gridSpots(4, 3, { x: 1.8, y: 15 }, { x: 4.2, y: 5.6 }),
-    workerCard: { x: 21, y: 2.5, width: 17, height: 37 },
-    workerLabel: { x: 22.6, y: 6 },
-    queueLabel: { x: 22.6, y: 15.5 },
-    queueSpots: gridSpots(3, 2, { x: 24.2, y: 21 }, { x: 4.2, y: 5.6 }),
+    height: 51,
+    audienceLabel: { x: 0, y: 3 },
+    channelsLabel: { x: 42.5, y: 3 },
+    outcomesLabel: { x: 78.5, y: 3 },
+    poolSpots: gridSpots(2, 6, { x: 3.5, y: 11 }, { x: 6, y: 7 }),
+    workerCard: { x: 19, y: 0, width: 19, height: 51 },
+    workerLabel: { x: 20.8, y: 3 },
+    queueLabel: { x: 20.8, y: 11 },
+    queueSpots: gridSpots(2, 4, { x: 24, y: 18 }, { x: 6, y: 7 }),
+    laneGates: onEachLane(38),
+    rail: null,
     laneStarts: onEachLane(38),
-    laneHeads: onEachLane(40),
-    signalStarts: onEachLane(39.5),
-    signalEnds: onEachLane(66.8),
-    seats: onEachLane(70),
-    outcomeWords: onEachLane(66.5),
-    stations: { qualified: { x: 80, y: 8 }, meeting: { x: 80, y: 17 }, deal: { x: 80, y: 26 }, stopped: { x: 80, y: 35 } },
-    stationLabels: { qualified: { x: 86.6, y: 8 }, meeting: { x: 86.6, y: 17 }, deal: { x: 86.6, y: 26 }, stopped: { x: 86.6, y: 35 } },
-    stationStackStep: 1.1,
+    laneHeads: onEachLane(42.5),
+    signalStarts: onEachLane(39.6),
+    signalEnds: onEachLane(68.2),
+    seats: onEachLane(72),
+    outcomeWords: onEachLane(68),
+    stations: { qualified: stationAt(0, 81), meeting: stationAt(1, 81), deal: stationAt(2, 81), stopped: stationAt(4, 81) },
+    stationLabels: { qualified: stationAt(0, 89), meeting: stationAt(1, 89), deal: stationAt(2, 89), stopped: stationAt(4, 89) },
+    stationStackStep: 1.4,
   };
 }
 
-// Phone: top to bottom. Audience, Sequencer, one vertical lane per channel, outcomes.
+// Phone: top to bottom. Audience, the Sequencer, a rail down the left that feeds one row per channel, then outcomes.
 function createNarrowLayout(): Layout {
-  const laneXs = [13, 38, 62, 87];
-  const onEachLane = (y: number) => laneXs.map((x) => ({ x, y }));
+  const laneYs = [69, 81, 93, 105, 117, 129];
+  const railX = 3;
+  const cardBottom = 53;
+  const onEachLane = (x: number) => laneYs.map((y) => ({ x, y }));
+  const stationXs = { qualified: 8, meeting: 34, deal: 60, stopped: 87 };
+  const onEachStation = (xOffset: number, y: number) => ({
+    qualified: { x: stationXs.qualified + xOffset, y },
+    meeting: { x: stationXs.meeting + xOffset, y },
+    deal: { x: stationXs.deal + xOffset, y },
+    stopped: { x: stationXs.stopped + xOffset, y },
+  });
   return {
-    height: 151,
+    height: 171,
     audienceLabel: { x: 0, y: 3 },
-    poolSpots: gridSpots(6, 2, { x: 7, y: 13 }, { x: 15.5, y: 9 }),
-    workerCard: { x: 0, y: 30, width: 100, height: 28 },
-    workerLabel: { x: 4, y: 36 },
-    queueLabel: { x: 4, y: 48 },
-    queueSpots: gridSpots(QUEUE_SLOTS, 1, { x: 27, y: 48 }, { x: 12.6, y: 0 }),
-    laneStarts: onEachLane(58),
-    laneHeads: onEachLane(67),
-    signalStarts: onEachLane(80),
-    signalEnds: onEachLane(96),
-    seats: onEachLane(105),
-    outcomeWords: onEachLane(114),
-    stations: { qualified: { x: 14, y: 128 }, meeting: { x: 46, y: 128 }, deal: { x: 78, y: 128 }, stopped: { x: 14, y: 145 } },
-    stationLabels: { qualified: { x: 18, y: 136 }, meeting: { x: 50, y: 136 }, deal: { x: 82, y: 136 }, stopped: { x: 30, y: 145 } },
-    stationStackStep: 2.6,
+    channelsLabel: { x: 9, y: 58.5 },
+    outcomesLabel: { x: 0, y: 141 },
+    poolSpots: gridSpots(6, 2, { x: 7, y: 12 }, { x: 15.5, y: 11 }),
+    workerCard: { x: 0, y: 31, width: 100, height: cardBottom - 31 },
+    workerLabel: { x: 3, y: 36 },
+    queueLabel: { x: 3, y: 45 },
+    queueSpots: gridSpots(QUEUE_SLOTS, 1, { x: 26, y: 45 }, { x: 9.7, y: 0 }),
+    laneGates: laneYs.map(() => ({ x: railX, y: cardBottom })),
+    rail: { from: { x: railX, y: cardBottom }, to: { x: railX, y: laneYs[laneYs.length - 1] } },
+    laneStarts: onEachLane(railX),
+    laneHeads: onEachLane(9),
+    signalStarts: onEachLane(7),
+    signalEnds: onEachLane(85.5),
+    seats: onEachLane(93.5),
+    outcomeWords: onEachLane(86.5),
+    stations: onEachStation(0, 158),
+    stationLabels: onEachStation(2.4, 149),
+    stationStackStep: 1.6,
   };
 }
 
@@ -111,6 +137,10 @@ const INITIAL_SIMULATION = createSimulation();
 
 // Start from a busy mid-day frame so the first view (and the reduced-motion still) already tells the story.
 const WARM_START_SECONDS = 34;
+const LONGEST_WAIT_FOR_A_STORY_SECONDS = 30;
+// People who reached the same station stand side by side, a few abreast.
+const PEOPLE_ABREAST_AT_STATION = 4;
+const NOT_YET_SENT_STAGES: Stage[] = ["audience", "toQueue", "queued"];
 const LONGEST_FRAME_SECONDS = 0.1;
 const MIN_FRAME_MS = 1000 / 30;
 const FADE_SECONDS = 0.5;
@@ -210,10 +240,11 @@ function stopsOfPerson(person: Person, personIndex: number, layout: Layout): Sto
   const laneIndex = CHANNELS.findIndex((channel) => channel.id === channelOf(person));
   const pool = layout.poolSpots[personIndex];
   const queue = layout.queueSpots[person.queueSlot];
+  const laneGate = layout.laneGates[laneIndex];
   const laneStart = layout.laneStarts[laneIndex];
   const seat = layout.seats[laneIndex];
   const stationSpot = (station: Station) => ({
-    x: layout.stations[station].x + laneIndex * layout.stationStackStep,
+    x: layout.stations[station].x + (personIndex % PEOPLE_ABREAST_AT_STATION) * layout.stationStackStep,
     y: layout.stations[station].y,
   });
   const stageSeconds = STAGE_SECONDS[person.stage] ?? 0;
@@ -222,9 +253,9 @@ function stopsOfPerson(person: Person, personIndex: number, layout: Layout): Sto
   if (person.stage === "audience") return fadeAt(pool, 0, 1);
   if (person.stage === "toQueue") return travelAlong([pool, queue]);
   if (person.stage === "queued") return restAt(queue);
-  if (person.stage === "toSeat") return travelAlong([queue, laneStart, seat]);
+  if (person.stage === "toSeat") return travelAlong([queue, laneGate, laneStart, seat]);
   if (person.stage === "seated") return restAt(seat);
-  if (person.stage === "backToQueue") return travelAlong([seat, laneStart, queue]);
+  if (person.stage === "backToQueue") return travelAlong([seat, laneStart, laneGate, queue]);
   if (person.stage === "qualified") return arriveAt(seat, stationSpot("qualified"), stageSeconds, isFurthestStage);
   if (person.stage === "meeting") return arriveAt(stationSpot("qualified"), stationSpot("meeting"), stageSeconds, isFurthestStage);
   if (person.stage === "deal") return arriveAt(stationSpot("meeting"), stationSpot("deal"), stageSeconds, true);
@@ -299,6 +330,14 @@ function showText(element: Element, text: string): void {
 
 type DiagramElements = {
   people: HTMLElement[];
+  nameTags: HTMLElement[];
+  journeyName: HTMLElement;
+  journeyLine: HTMLElement;
+  journeySteps: HTMLElement[];
+  journeyChannels: HTMLElement[];
+  journeyWords: HTMLElement[];
+  journeyMeeting: HTMLElement;
+  journeyDeal: HTMLElement;
   signals: HTMLElement[];
   outcomeWords: HTMLElement[];
   laneHeads: HTMLElement[];
@@ -312,6 +351,14 @@ function collectElements(root: HTMLElement): DiagramElements {
   const all = (name: string) => Array.from(root.querySelectorAll<HTMLElement>(`[data-sq="${name}"]`));
   return {
     people: all("person"),
+    nameTags: all("name-tag"),
+    journeyName: all("journey-name")[0],
+    journeyLine: all("journey-line")[0],
+    journeySteps: all("journey-step"),
+    journeyChannels: all("journey-channel"),
+    journeyWords: all("journey-word"),
+    journeyMeeting: all("journey-meeting")[0],
+    journeyDeal: all("journey-deal")[0],
     signals: all("signal"),
     outcomeWords: all("outcome-word"),
     laneHeads: all("lane-head"),
@@ -327,13 +374,43 @@ function collectElements(root: HTMLElement): DiagramElements {
   };
 }
 
-function paintPeople(painter: Painter, elements: DiagramElements, simulation: Simulation, layout: Layout): void {
+// How many plan steps have gone out to this person; the dots under their token fill to match.
+function touchesStarted(person: Person): number {
+  return NOT_YET_SENT_STAGES.includes(person.stage) ? person.planStep : person.planStep + 1;
+}
+
+function paintPeople(
+  painter: Painter,
+  elements: DiagramElements,
+  simulation: Simulation,
+  journey: Journey | null,
+  layout: Layout,
+): void {
   simulation.people.forEach((person, personIndex) => {
     const element = elements.people[personIndex];
+    const isFeatured = journey !== null && simulation.featured?.personIndex === personIndex;
     playMotion(painter, element, motionOfPerson(simulation, personIndex, layout));
     setData(element, "stage", person.stage);
     setData(element, "part", PART_BY_STAGE[person.stage] ?? channelOf(person));
+    setData(element, "touches", String(touchesStarted(person)));
+    setData(element, "featured", String(isFeatured));
+    if (isFeatured) showText(elements.nameTags[personIndex], journey.firstName);
   });
+}
+
+// Between two stories the finished one stays on screen, so there is always a story to read.
+function paintJourney(elements: DiagramElements, journey: Journey | null): void {
+  if (journey === null) return;
+  showText(elements.journeyName, `${journey.firstName} · ${journey.role}`);
+  showText(elements.journeyLine, journey.line);
+  journey.steps.forEach((step, stepIndex) => {
+    setData(elements.journeySteps[stepIndex], "state", step.state);
+    setData(elements.journeySteps[stepIndex], "tone", step.channelId);
+    showText(elements.journeyChannels[stepIndex], step.channelName);
+    showText(elements.journeyWords[stepIndex], step.word);
+  });
+  setData(elements.journeyMeeting, "state", journey.meeting);
+  setData(elements.journeyDeal, "state", journey.deal);
 }
 
 function paintLanes(painter: Painter, elements: DiagramElements, simulation: Simulation, layout: Layout): void {
@@ -374,9 +451,23 @@ function paintCampaign(painter: Painter, elements: DiagramElements, simulation: 
 }
 
 function paintSimulation(painter: Painter, elements: DiagramElements, simulation: Simulation, layout: Layout): void {
-  paintPeople(painter, elements, simulation, layout);
+  const journey = journeyOfFeatured(simulation);
+  paintPeople(painter, elements, simulation, journey, layout);
   paintLanes(painter, elements, simulation, layout);
   paintCampaign(painter, elements, simulation);
+  paintJourney(elements, journey);
+}
+
+// Runs ahead until the featured person is a few steps into their plan, so the opening frame has a story in it.
+function createBusySimulation(): Simulation {
+  const stepSeconds = 0.05;
+  let simulation = fastForward(createSimulation(), WARM_START_SECONDS, Math.random);
+  for (let waited = 0; waited < LONGEST_WAIT_FOR_A_STORY_SECONDS; waited += stepSeconds) {
+    const featuredPerson = simulation.featured ? simulation.people[simulation.featured.personIndex] : null;
+    if (featuredPerson?.stage === "seated" && featuredPerson.planStep >= 1) break;
+    simulation = advanceSimulation(simulation, stepSeconds, Math.random);
+  }
+  return simulation;
 }
 
 // Moves already handed to the browser keep running on their own, so freeze and thaw them with the loop.
@@ -392,17 +483,19 @@ function thawMoves(root: HTMLElement): void {
   }
 }
 
-type GlyphName = ChannelId | "person" | "positive" | "negative" | "noAnswer";
+type GlyphName = ChannelId | "person" | "positive" | "negative" | "noReply";
 
 const GLYPH_PATHS: Record<GlyphName, string> = {
   person: "M8 8.2a2.9 2.9 0 1 0 0-5.8 2.9 2.9 0 0 0 0 5.8ZM2.6 14.6c.5-3 2.6-4.6 5.4-4.6s4.9 1.6 5.4 4.6Z",
   email: "M2 4h12v8.5H2zM2.3 4.4 8 9l5.7-4.6",
   linkedin: "M3.6 7v6M3.6 3.6v.4M7.4 13V7M7.4 9.6a2.6 2.6 0 0 1 5.2 0V13",
+  whatsapp: "M8 2.2a5.8 5.8 0 0 0-5 8.8l-.8 2.8 2.9-.8A5.8 5.8 0 1 0 8 2.2ZM6.1 6.2c.2 2 1.7 3.5 3.7 3.7",
+  sms: "M2.5 3.5h11v7.2H7.6l-3 2.4v-2.4H2.5ZM5.6 7.1h.01M8 7.1h.01M10.4 7.1h.01",
   voice: "M3 6.5v3M6.3 4v8M9.7 2v12M13 5.5v5",
   dialer: "M4.2 2h2.6l1.2 3.4-1.7 1.1a7.5 7.5 0 0 0 3.2 3.2l1.1-1.7L14 9.2v2.6c0 1.2-1 2.2-2.2 2.2A9.8 9.8 0 0 1 2 4.2C2 3 3 2 4.2 2Z",
   positive: "M3 8.5l3.2 3.2L13 4.8",
   negative: "M4 4l8 8M12 4l-8 8",
-  noAnswer: "M4 8h8",
+  noReply: "M4 8h8",
 };
 
 function Glyph({ name }: { name: GlyphName }) {
@@ -415,11 +508,25 @@ function Glyph({ name }: { name: GlyphName }) {
 
 const DIAGRAM_DESCRIPTION =
   "Animated diagram of a Sequencer campaign. People from the audience - VP Sales, RevOps and Founders - " +
-  "are released in small batches during the send window. Each gets an email, a LinkedIn message, an AI call " +
-  "or a dialer task, within that channel's daily limit. A positive reply moves the person to Qualified, " +
-  "then Meeting, then Deal. A negative reply stops their plan.";
+  "are released in small batches during the send window, several at the same moment on different channels: " +
+  "email, LinkedIn, WhatsApp, SMS, an AI call or a dialer task, each within its daily limit. " +
+  "Dots under each person show how far they are through their four-step plan. " +
+  "A positive reply stops the plan and moves the person to Qualified, then Meeting, then Deal. " +
+  "A negative reply stops their plan for good. One person at a time is followed step by step above the diagram.";
 
-/** Which part of the campaign to light up; everything else steps back. */
+const INITIAL_PLAN = PERSONAS[0].plan;
+
+function PlanDots({ plan }: { plan: ChannelId[] }) {
+  return (
+    <span className="sq-steps">
+      {plan.map((channelId, stepIndex) => (
+        <i key={stepIndex} data-tone={channelId} />
+      ))}
+    </span>
+  );
+}
+
+/** Which part of the campaign to emphasise; everything else stays readable. */
 export type SequencerFocus = ChannelId | "audience" | "schedule" | "worker" | "reply" | "deal";
 
 export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
@@ -435,7 +542,7 @@ export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
     const elements = collectElements(root);
     const painter: Painter = { playing: new Map(), isStill: prefersReducedMotion };
     if (!simulationRef.current) {
-      simulationRef.current = fastForward(createSimulation(), WARM_START_SECONDS, Math.random);
+      simulationRef.current = createBusySimulation();
     }
     paintSimulation(painter, elements, simulationRef.current, layout);
     if (prefersReducedMotion) return;
@@ -530,10 +637,51 @@ export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
         </dl>
       </div>
 
+      <div className="sq-journey">
+        <div className="sq-journey-head">
+          <span className="sq-heading">Following one person</span>
+          <strong className="sq-journey-name" data-sq="journey-name">
+            Alex · {PERSONAS[0].name}
+          </strong>
+          <span className="sq-journey-line" data-sq="journey-line">
+            Day 1: {CHANNELS[0].name} is next in the plan.
+          </span>
+        </div>
+        <ol className="sq-journey-steps">
+          {INITIAL_PLAN.map((channelId, stepIndex) => (
+            <li key={stepIndex} data-sq="journey-step" data-state="upcoming" data-tone={channelId}>
+              <span className="sq-journey-day">Day {dayOfStep(stepIndex)}</span>
+              <b data-sq="journey-channel">{CHANNELS.find((channel) => channel.id === channelId)?.name}</b>
+              <span className="sq-journey-word" data-sq="journey-word">
+                Planned
+              </span>
+            </li>
+          ))}
+          <li data-sq="journey-meeting" data-state="upcoming" data-milestone="true">
+            <span className="sq-journey-day">Then</span>
+            <b>Meeting</b>
+          </li>
+          <li data-sq="journey-deal" data-state="upcoming" data-milestone="true">
+            <span className="sq-journey-day">Then</span>
+            <b>Deal</b>
+          </li>
+        </ol>
+      </div>
+
       <div className="sq-stage" style={stageStyle} role="img" aria-label={DIAGRAM_DESCRIPTION}>
         <span className="sq-heading sq-label" data-part="audience" style={placeAt(layout.audienceLabel)}>
           Audience
         </span>
+        <span className="sq-heading sq-label" style={placeAt(layout.channelsLabel)}>
+          Channels<span className="sq-wide-only"> · sent today</span>
+        </span>
+        <span className="sq-heading sq-label" data-part="deal reply" style={placeAt(layout.outcomesLabel)}>
+          Outcomes
+        </span>
+
+        {layout.poolSpots.map((spot, index) => (
+          <span key={index} className="sq-spot" data-part="audience" style={placeAt(spot)} />
+        ))}
 
         <div className="sq-worker" data-part="worker" style={cardStyle} />
         <span className="sq-worker-name sq-label" data-part="worker" style={placeAt(layout.workerLabel)}>
@@ -545,6 +693,8 @@ export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
         {layout.queueSpots.map((spot, index) => (
           <span key={index} className="sq-spot" data-part="worker" style={placeAt(spot)} />
         ))}
+
+        {layout.rail && <span className="sq-rail" data-part="worker" style={lineBetween(layout.rail.from, layout.rail.to)} />}
 
         {CHANNELS.map((channel, laneIndex) => (
           <div key={channel.id} className="sq-lane-parts" data-tone={channel.id}>
@@ -609,6 +759,8 @@ export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
             data-persona={person.personaIndex}
             data-stage="audience"
             data-part="audience"
+            data-touches="0"
+            data-featured="false"
             style={{ transform: moveTo(layout.poolSpots[personIndex]) }}
           >
             <span className="sq-face">
@@ -620,6 +772,8 @@ export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
             <span className="sq-mark sq-mark-stopped">
               <Glyph name="negative" />
             </span>
+            <PlanDots plan={PERSONAS[person.personaIndex].plan} />
+            <span className="sq-name-tag" data-sq="name-tag" />
           </div>
         ))}
 
@@ -637,7 +791,7 @@ export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
               <Glyph name={channel.id} />
               <Glyph name="positive" />
               <Glyph name="negative" />
-              <Glyph name="noAnswer" />
+              <Glyph name="noReply" />
             </span>
           </div>
         ))}
@@ -652,25 +806,26 @@ export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
               </span>
             </span>
             {persona.name}
+            <PlanDots plan={persona.plan} />
           </li>
         ))}
         <li data-kind="positive" data-part="reply">
           <span className="sq-signal-body">
             <Glyph name="positive" />
           </span>
-          Positive
+          Positive reply
         </li>
         <li data-kind="negative" data-part="reply">
           <span className="sq-signal-body">
             <Glyph name="negative" />
           </span>
-          Negative
+          Negative reply
         </li>
-        <li data-kind="noAnswer" data-part="reply">
+        <li data-kind="noReply" data-part="reply">
           <span className="sq-signal-body">
-            <Glyph name="noAnswer" />
+            <Glyph name="noReply" />
           </span>
-          No answer
+          No reply yet
         </li>
       </ul>
     </div>

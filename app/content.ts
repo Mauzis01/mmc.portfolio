@@ -48,51 +48,276 @@ export const DOMAINS = [
   },
 ];
 
-export const STACK = [
-  { group: "Languages", tools: ["TypeScript", "Python", "Go", "SQL"] },
-  { group: "Backend", tools: ["FastAPI", "Node / Express", "NestJS", "Go Chi / Fiber", "Prisma", "SQLAlchemy", "Zod"] },
-  { group: "Data & queues", tools: ["PostgreSQL", "DynamoDB", "Redis", "Celery", "BullMQ", "Temporal"] },
-  { group: "AI & voice", tools: ["LLM APIs", "LangChain", "Ollama", "Agentic workflows", "LiveKit", "Twilio"] },
-  { group: "Frontend", tools: ["Next.js", "React", "Redux", "Tailwind", "shadcn/ui", "Storybook", "Chrome extensions"] },
-  { group: "Cloud & ops", tools: ["AWS (ECS, EC2, RDS, SES)", "Docker", "Kubernetes", "Grafana LGTM", "OpenTelemetry"] },
+// Stack: every tool sits in one layer, and each product lists the tools it was built with.
+// A tool that no product lists is shown under "Also use", so only add a tool to a product when it is true.
+export const STACK_LAYERS = [
+  { layer: "Languages", tools: ["TypeScript", "Python", "Go", "SQL"] },
+  { layer: "Frontend", tools: ["Next.js", "React", "Redux / RTK", "Tailwind", "shadcn/ui", "SCSS", "Storybook", "Chrome extensions"] },
+  { layer: "Backend", tools: ["Node / Express", "NestJS", "FastAPI", "Flask", "Go Chi / Fiber", "Prisma", "Zod"] },
+  { layer: "Data & queues", tools: ["PostgreSQL", "DynamoDB", "Redis", "BullMQ", "Celery", "Temporal"] },
+  { layer: "AI & voice", tools: ["LLM APIs", "LangChain", "Ollama", "FAISS", "Agentic workflows", "LiveKit", "Twilio"] },
+  { layer: "Cloud & ops", tools: ["AWS", "Docker", "Kubernetes", "Grafana LGTM", "OpenTelemetry"] },
+  { layer: "Integrations", tools: ["Stripe", "CleverTap", "Mixpanel", "Unipile"] },
+] as const;
+
+export type StackTool = (typeof STACK_LAYERS)[number]["tools"][number];
+export type StackProduct = { name: string; company: string; tools: StackTool[] };
+
+export const STACK_PRODUCTS: StackProduct[] = [
+  { name: "Sequencer", company: "Graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "DynamoDB", "Redis", "Twilio"] },
+  { name: "Newsletter", company: "Graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "AWS"] },
+  { name: "Netrion Labs", company: "Graph8", tools: ["TypeScript", "SQL", "Next.js", "React", "Tailwind", "shadcn/ui", "Node / Express", "Prisma", "PostgreSQL", "Redis", "BullMQ"] },
+  { name: "Qlu search", company: "Qlu.ai", tools: ["TypeScript", "SQL", "React", "Storybook", "Node / Express", "Zod", "PostgreSQL", "LLM APIs"] },
+  { name: "Yori extension", company: "Qlu.ai", tools: ["React", "Chrome extensions", "LLM APIs"] },
+  { name: "Imagine SDKs", company: "Vyro.ai", tools: ["TypeScript", "Python"] },
+  { name: "Payments dashboard", company: "Vyro.ai", tools: ["Go", "Go Chi / Fiber", "Next.js", "React"] },
+  { name: "Vyro services", company: "Vyro.ai", tools: ["Node / Express", "OpenTelemetry", "Grafana LGTM", "Stripe", "CleverTap", "Mixpanel"] },
+  { name: "Private assistant", company: "Stealth", tools: ["Python", "Flask", "LangChain", "Ollama", "FAISS", "Next.js", "React"] },
 ];
 
-export const EXPERIENCE = [
+// Career graph, newest first. A company is a branch off my own line; school and the stealth build sit on the line itself.
+export type CareerStop = { name: string; headline: string; detail: string; number?: string };
+export type CareerRole = { id: string; title?: string; when?: string; stops: CareerStop[] };
+export type CareerBranch = {
+  company: string;
+  what: string;
+  when: string;
+  /** "own" stops sit on my own line; "company" stops sit on a branch in that colour. */
+  lane: "own" | "company";
+  colour: "brand" | "secondary" | "voice" | "neutral";
+  isCurrent?: boolean;
+  roles: CareerRole[];
+};
+
+export const CAREER: CareerBranch[] = [
   {
     company: "Graph8",
-    role: "Full-Stack Engineer · GTM AI platform",
-    when: "Mar 2025 – Present",
-    where: "Remote",
-    points: [
-      "Built Sequencer, the company's core product: one plan that runs a team's email, LinkedIn, AI calls and dialer.",
-      "Made it send as much as possible without ever going over a channel's safe daily limit.",
-      "Built Netrion Labs, which runs every Sales Navigator seat from one place, and plugged it into Sequencer.",
-      "Built the Newsletter product end to end, now used by 900+ organizations.",
-      "Kept every mailbox out of spam and made one unsubscribe count on every channel.",
+    what: "GTM AI platform · Remote",
+    when: "Mar 2025 – now",
+    lane: "company",
+    colour: "brand",
+    isCurrent: true,
+    roles: [
+      {
+        id: "graph8",
+        title: "Full-stack engineer",
+        stops: [
+          {
+            name: "Sequencer",
+            headline: "One plan for every channel.",
+            detail: "Email, LinkedIn, WhatsApp, SMS, AI voice and dialer on one schedule. It looks two steps ahead, so it sends as much as it can and never passes a channel's daily limit.",
+            number: "100K+ events a week",
+          },
+          {
+            name: "Newsletter",
+            headline: "A newsletter any team can run.",
+            detail: "Built end to end: an email editor with live preview, device emulation and an editable code view.",
+            number: "900+ organizations",
+          },
+          {
+            name: "Deliverability",
+            headline: "Mail that lands, opt-outs that stick.",
+            detail: "Double opt-in, bulk address checks and live mailbox health. One opt-out is recorded with where it came from and enforced on every channel.",
+          },
+          {
+            name: "Netrion Labs",
+            headline: "LinkedIn, plugged into anything.",
+            detail: "Every Sales Navigator seat under one roof, open to other systems through API keys, OAuth, webhooks and MCP. Sequencer runs on it.",
+          },
+          {
+            name: "SDR workspace",
+            headline: "Every channel on one desk.",
+            detail: "One workspace where a sales rep works every channel without switching tools.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    company: "Stealth AI startup",
+    what: "Private knowledge base",
+    when: "2025",
+    lane: "own",
+    colour: "neutral",
+    roles: [
+      {
+        id: "stealth",
+        stops: [
+          {
+            name: "Private assistant",
+            headline: "Answers from your own documents.",
+            detail: "A Flask service with LangChain and Ollama, FAISS search over private files, and a Next.js app with shared files and chat.",
+          },
+        ],
+      },
     ],
   },
   {
     company: "Vyro.ai",
-    role: "Full-Stack Engineer · Consumer GenAI",
+    what: "Consumer GenAI · Imagine, Photoshot",
     when: "Jun 2024 – Feb 2025",
-    where: "Islamabad",
-    points: [
-      "Rebuilt the TypeScript and Python SDKs for commercial sale, for 1,000+ enterprise customers.",
-      "Shipped a payments dashboard that made dispute resolution 4x faster.",
-      "Added OpenTelemetry and Tempo tracing across services, cutting debugging time 30%.",
-      "Built a feature-flag service syncing per-user state for 20M+ users.",
+    lane: "company",
+    colour: "secondary",
+    roles: [
+      {
+        id: "vyro",
+        title: "Full-stack engineer",
+        stops: [
+          {
+            name: "Imagine SDKs",
+            headline: "AI images, ready to sell.",
+            detail: "Commercial TypeScript and Python SDKs for Imagine's APIs.",
+            number: "1,000+ enterprise customers",
+          },
+          {
+            name: "Payments dashboard",
+            headline: "Payment disputes, settled faster.",
+            detail: "Payments and reconciliation in Go and Next.js, scoped with product, sales and data.",
+            number: "4x faster disputes",
+          },
+          {
+            name: "Tracing",
+            headline: "Follow one request through every service.",
+            detail: "OpenTelemetry and Tempo across the Node services.",
+            number: "−30% debugging time",
+          },
+          {
+            name: "Feature flags",
+            headline: "Switch a feature on, user by user.",
+            detail: "A flag service that keeps every user's state in sync.",
+            number: "20M+ users",
+          },
+          {
+            name: "Webhooks",
+            headline: "One door for Stripe, CleverTap and Mixpanel.",
+            detail: "A single service that receives their events and routes them.",
+          },
+        ],
+      },
     ],
   },
   {
     company: "Qlu.ai",
-    role: "QA → Full-Stack → Founding Engineer · AI recruitment",
+    what: "AI recruitment",
     when: "Jun 2022 – Jun 2024",
-    where: "Islamabad",
-    points: [
-      "As founding engineer, led a team of three and shipped Yoto.ai, the testbed for Qlu's AI search platform.",
-      "Built natural-language search over 60M+ contacts and an enrichment engine on Apollo.io.",
-      "Built the Yori.ai and ChatGPT-in-Google extensions, plus a referral loop that lifted signups 400%.",
-      "Published the team's component library to npm with Storybook.",
+    lane: "company",
+    colour: "voice",
+    roles: [
+      {
+        id: "founding-engineer",
+        title: "Founding engineer",
+        when: "May 2023 – Jun 2024",
+        stops: [
+          {
+            name: "Yoto.ai",
+            headline: "Built solo, became the testbed.",
+            detail: "A streaming chat that analyses LinkedIn profiles with AI. Qlu's AI search was proven here first.",
+          },
+          {
+            name: "AI search",
+            headline: "Describe the hire, get the shortlist.",
+            detail: "Plain-English search with Node, Postgres and LLMs, with contact details filled in from Apollo.io.",
+            number: "60M+ profiles",
+          },
+          {
+            name: "Assignments",
+            headline: "Recruiters working one search together.",
+            detail: "A team of recruiters shares and splits the work on one search.",
+          },
+          {
+            name: "UI library",
+            headline: "One set of parts for every screen.",
+            detail: "The team's components, published to npm with Storybook.",
+          },
+          {
+            name: "The team",
+            headline: "From requirements to release.",
+            detail: "Owned the whole cycle: requirements, acceptance testing with Sales, sprint planning.",
+            number: "Led a team of 3",
+          },
+        ],
+      },
+      {
+        id: "full-stack",
+        title: "Full-stack engineer",
+        when: "Nov 2022 – May 2023",
+        stops: [
+          {
+            name: "Yori.ai",
+            headline: "The extension that grew itself.",
+            detail: "A Chrome extension that analyses LinkedIn profiles, with a referral loop built in.",
+            number: "+400% signups",
+          },
+          {
+            name: "ChatGPTinGoogle",
+            headline: "Every Google search, answered by ChatGPT.",
+            detail: "A Chrome extension that turns a search into a ChatGPT chat.",
+          },
+          {
+            name: "Company financials",
+            headline: "Company financials, pulled automatically.",
+            detail: "Reverse-engineered Yahoo Finance to pull company financials.",
+          },
+          {
+            name: "Onboarding",
+            headline: "New engineers, shipping sooner.",
+            detail: "Ran the MERN onboarding for new recruits.",
+          },
+        ],
+      },
+      {
+        id: "qa",
+        title: "QA engineer",
+        when: "Jun – Nov 2022",
+        stops: [
+          {
+            name: "Smoke tests",
+            headline: "The signup funnel, tested by script.",
+            detail: "Selenium runs through the whole conversion funnel.",
+          },
+          {
+            name: "AI accuracy",
+            headline: "A number for how right the AI is.",
+            detail: "Scripts that measured the AI's accuracy.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    company: "GIK Institute",
+    what: "BSc Mechanical Engineering",
+    when: "2018 – 2022",
+    lane: "own",
+    colour: "neutral",
+    roles: [
+      {
+        id: "mechanical-engineer",
+        title: "Mechanical engineer",
+        stops: [
+          {
+            name: "Swab robot",
+            headline: "A robot that takes the swab.",
+            detail: "A swab-sampling robot, driven remotely over IoT with a Pi camera.",
+          },
+          {
+            name: "Wind-tunnel plane",
+            headline: "A model plane that holds itself level.",
+            detail: "PID control designed in Simulink and flown in a wind tunnel.",
+          },
+        ],
+      },
     ],
   },
 ];
+
+// The growth arc, oldest first. Each roleId is a CareerRole id, so the arc links into the graph.
+export const GROWTH_ARC = [
+  { label: "Mechanical engineer", roleId: "mechanical-engineer" },
+  { label: "QA", roleId: "qa" },
+  { label: "Full-stack", roleId: "full-stack" },
+  { label: "Founding engineer", roleId: "founding-engineer" },
+  { label: "Graph8", roleId: "graph8" },
+];
+
+export const OFF_THE_CLOCK = ["Blade-smithing", "Metallurgy", "Whittling", "Cooking"];

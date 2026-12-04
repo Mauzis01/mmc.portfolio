@@ -1,0 +1,75 @@
+/* Career graph. Everything is prefixed cg- and lives inside one .card, so --surface is safe here.
+   Two lanes: my own line at --cg-own-x, a company branch at --cg-company-x. Text starts after --cg-gutter. */
+.cg { --cg-own-x: 9px; --cg-company-x: 33px; --cg-gutter: 60px; }
+.cg ol { list-style: none; }
+
+/* Growth arc: a breadcrumb that jumps into the graph */
+.cg-arc { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 13px; color: var(--muted); padding-bottom: 24px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
+.cg-arc li { display: flex; gap: 10px; }
+.cg-arc li + li::before { content: "→"; color: var(--line-strong); }
+.cg-arc a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.cg-arc a:hover, .cg-arc li:last-child a { color: var(--brand); }
+
+/* Branches */
+.cg-branch { position: relative; --cg-colour: var(--text); --cg-lane-x: var(--cg-own-x); }
+.cg-branch[data-lane="company"] { --cg-lane-x: var(--cg-company-x); padding: 26px 0; }
+.cg-branch[data-lane="own"] { padding: 10px 0; }
+.cg-branch[data-colour="brand"] { --cg-colour: var(--brand); }
+.cg-branch[data-colour="secondary"] { --cg-colour: var(--secondary); }
+.cg-branch[data-colour="voice"] { --cg-colour: var(--voice); }
+
+/* My own line runs through every branch except the current one, which is where it has got to. */
+.cg-branch::after { content: ""; position: absolute; left: calc(var(--cg-own-x) - 1px); top: 0; bottom: 0; width: 2px; background: var(--muted); }
+.cg-branch[data-current]::after { display: none; }
+.cg-branch[data-lane="company"]::before { content: ""; position: absolute; left: calc(var(--cg-company-x) - 1px); top: 24px; bottom: 24px; width: 2px; background: var(--cg-colour); }
+.cg-branch[data-current]::before { top: 44px; }
+.cg-curve { position: absolute; left: 0; fill: none; stroke: var(--cg-colour); stroke-width: 2; }
+.cg-curve[data-joins="merge"] { top: 0; }
+.cg-curve[data-joins="fork"] { bottom: 0; }
+
+/* Company line */
+.cg-company { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 4px 12px 4px var(--cg-gutter); }
+.cg .cg-company h3 { font-size: 24px; margin: 0; }
+.cg-what { color: var(--muted); font-size: 14px; }
+.cg-when { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.cg-now { position: absolute; left: calc(var(--cg-lane-x) - 4px); top: 18px; }
+
+/* Role tag: a ring on the lane */
+.cg-role { scroll-margin-top: 84px; }
+.cg .cg-role-tag { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 12px 4px var(--cg-gutter); font-size: 12px; color: var(--muted); }
+.cg-role-title { font: 500 12px var(--font-mono); color: var(--cg-colour); border: 1px solid var(--cg-colour); border-radius: 99px; padding: 2px 10px; }
+.cg-role-tag::before { content: ""; position: absolute; left: calc(var(--cg-lane-x) - 7px); top: 16px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--cg-colour); background: var(--surface); z-index: 1; }
+
+/* Stops */
+.cg-stop summary {
+  position: relative; display: grid; grid-template-columns: 180px 1fr auto 14px; align-items: baseline; gap: 2px 16px;
+  padding: 9px 12px 9px var(--cg-gutter); border-radius: 10px; cursor: pointer; list-style: none;
+}
+.cg-stop summary::-webkit-details-marker { display: none; }
+.cg-stop summary::before { content: ""; position: absolute; left: calc(var(--cg-lane-x) - 5px); top: 17px; width: 10px; height: 10px; border-radius: 50%; background: var(--cg-colour); outline: 3px solid var(--surface); transition: transform 0.15s; z-index: 1; }
+.cg-stop summary::after { content: "+"; font: 14px var(--font-mono); color: var(--muted); grid-column: -2; grid-row: 1; }
+.cg-stop[open] summary::after { content: "−"; }
+.cg-stop summary b { font-weight: 600; }
+.cg-headline { color: var(--text); }
+.cg-stop:not([open]) .cg-headline { color: var(--muted); }
+.cg-number { font-size: 12px; color: var(--cg-colour); white-space: nowrap; }
+.cg-stop[open] summary::before { transform: scale(1.4); }
+@media (hover: hover) {
+  .cg-stop summary:hover { background: var(--surface-2); }
+  .cg-stop summary:hover::before { transform: scale(1.4); }
+  .cg-stop summary:hover .cg-headline { color: var(--text); }
+}
+.cg .cg-detail { padding: 0 12px 12px calc(var(--cg-gutter) + 196px); max-width: 860px; font-size: 14px; animation: cg-open 0.25s ease both; }
+@keyframes cg-open { from { opacity: 0; transform: translateY(-4px); } }
+
+.cg .cg-off-clock { margin-top: 20px; padding-left: var(--cg-gutter); font-size: 12px; }
+
+@media (max-width: 760px) {
+  .cg { --cg-gutter: 50px; }
+  .cg-company { padding-right: 0; }
+  .cg-when { margin-left: 0; flex-basis: 100%; }
+  .cg-stop summary { grid-template-columns: 1fr 14px; padding-right: 4px; }
+  .cg-stop summary > * { grid-column: 1; }
+  .cg .cg-detail { padding: 0 4px 12px var(--cg-gutter); }
+  .cg .cg-off-clock { padding-left: 0; }
+}

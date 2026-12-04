@@ -1,114 +1,22 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
 import { useBelt } from "@/components/belt/useBelt";
-import { PanelFrame, SceneStack, riseOrder, type BeltStep, type Highlight } from "./PanelFrame";
+import NewsletterViz, { type NewsletterFocus } from "@/components/newsletter/NewsletterViz";
+import { PanelFrame, type BeltStep, type Highlight } from "./PanelFrame";
 
-const STEPS: BeltStep[] = [
-  { pill: "Write", caption: "Visual or HTML, with a live preview." },
-  { pill: "Preview", caption: "Desktop and phone, before anyone receives it." },
-  { pill: "AI edit", caption: "Ask for a change in plain words." },
-  { pill: "Schedule", caption: "Pick a time. Amazon SES delivers it." },
-  { pill: "Subscribers", caption: "Double opt-in keeps the list clean." },
+const STEPS: (BeltStep & { focus: NewsletterFocus })[] = [
+  { pill: "Write", focus: "write", caption: "HTML on the left, the email on the right, live." },
+  { pill: "Preview", focus: "preview", caption: "Phone and desktop, before anyone receives it." },
+  { pill: "Schedule", focus: "schedule", caption: "Pick a time. It waits." },
+  { pill: "Send", focus: "send", caption: "One send reaches every subscriber at once, through Amazon SES." },
+  { pill: "Opens", focus: "engagement", caption: "Opens and clicks come back for every issue." },
+  { pill: "Suppression", focus: "suppression", caption: "A bounce or unsubscribe is never contacted again, on any channel." },
+  { pill: "Opt-in", focus: "optIn", caption: "New subscribers confirm by email before they join." },
 ];
 
 const HIGHLIGHTS: Highlight[] = [
   { value: "900+", label: "organizations send with it" },
   { value: "Solo", label: "built end to end" },
-];
-
-const HEADLINE = "What's new in March";
-const HTML_LINES = [`<h1>${HEADLINE}</h1>`, "<p>Three updates worth", "your two minutes.</p>", '<a class="button">Read more</a>'];
-
-const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const SEND_DAY = "Thu";
-
-const SUBSCRIBERS = [
-  { email: "dana@northwind.co", status: "Confirmed", tone: "success" },
-  { email: "lee@harbor.io", status: "Confirmed", tone: "success" },
-  { email: "sam@finch.dev", status: "Waiting to confirm", tone: "warning" },
-];
-
-function EmailPreview() {
-  return (
-    <div className="pn-email">
-      <b>{HEADLINE}</b>
-      <div className="pn-lines">
-        <i />
-        <i style={{ "--width": "70%" } as CSSProperties} />
-      </div>
-      <span className="pn-button">Read more</span>
-    </div>
-  );
-}
-
-const SCENES: ReactNode[] = [
-  <div key="write" className="pn-split">
-    <div className="pn-code pn-rise">
-      {HTML_LINES.map((line) => (
-        <span key={line}>{line}</span>
-      ))}
-    </div>
-    <div className="pn-rise" style={riseOrder(3)}>
-      <EmailPreview />
-    </div>
-  </div>,
-  <div key="preview">
-    <div className="pn-toggle pn-rise">
-      <span>Desktop</span>
-      <span data-on="true">Phone</span>
-    </div>
-    <div className="pn-devices">
-      <div className="pn-device pn-rise" style={riseOrder(2)}>
-        <EmailPreview />
-      </div>
-      <div className="pn-device pn-device-phone pn-rise" style={riseOrder(4)}>
-        <EmailPreview />
-      </div>
-    </div>
-  </div>,
-  <div key="ai-edit">
-    <div className="pn-bubble pn-rise">Make the intro shorter and friendlier.</div>
-    <div className="pn-diff pn-rise" style={riseOrder(5)}>
-      <span data-change="removed">We are pleased to announce three product updates this month.</span>
-      <span data-change="added">Three updates worth your two minutes.</span>
-    </div>
-    <div className="pn-note pn-rise" style={riseOrder(9)}>
-      <span className="pn-button">Keep change</span>
-      <span>Version 4 saved</span>
-    </div>
-  </div>,
-  <div key="schedule">
-    <div className="pn-week">
-      {WEEK.map((day, index) => (
-        <span key={day} className="pn-rise" data-on={day === SEND_DAY} style={riseOrder(index)}>
-          {day}
-        </span>
-      ))}
-    </div>
-    <div className="pn-row pn-rise" style={riseOrder(8)}>
-      <span className="pn-grow">
-        Thursday, 9:00 AM
-        <small>To 12,400 subscribers · Amazon SES</small>
-      </span>
-      <span className="pn-tag" data-tone="success">
-        Scheduled
-      </span>
-    </div>
-  </div>,
-  <div key="subscribers">
-    {SUBSCRIBERS.map((subscriber, index) => (
-      <div key={subscriber.email} className="pn-row pn-rise" style={riseOrder(index * 2)}>
-        <span className="pn-grow">{subscriber.email}</span>
-        <span className="pn-tag" data-tone={subscriber.tone}>
-          {subscriber.status}
-        </span>
-      </div>
-    ))}
-    <div className="pn-note pn-rise" style={riseOrder(7)}>
-      Confirmation email sent to sam@finch.dev
-    </div>
-  </div>,
 ];
 
 export default function NewsletterPanel() {
@@ -118,21 +26,14 @@ export default function NewsletterPanel() {
       accent="secondary"
       company="Graph8 · Newsletter"
       title="Write it, check it, send it to everyone"
-      pitch="Editor, AI rewrites, scheduling and a clean subscriber list."
+      pitch="Editor, scheduling, one send to everyone and a list that stays clean."
       slug="newsletter"
       highlights={HIGHLIGHTS}
       steps={STEPS}
       belt={belt}
+      isLiveDiagram
     >
-      <div className="pn-window-bar">
-        <span className="pn-dots">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="pn-address">March product update</span>
-      </div>
-      <SceneStack activeIndex={belt.activeIndex} scenes={SCENES} />
+      <NewsletterViz focus={STEPS[belt.activeIndex].focus} />
     </PanelFrame>
   );
 }

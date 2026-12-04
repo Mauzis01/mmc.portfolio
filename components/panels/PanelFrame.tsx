@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BeltPills } from "@/components/belt/BeltPills";
 import type { Belt } from "@/components/belt/useBelt";
@@ -13,9 +12,9 @@ type PanelFrameProps = {
   isHeadline?: boolean;
   company: string;
   title: string;
-  /** One line, 12 words at most. The longer story lives on the case-study page. */
+  /** One line, 20 words at most. The longer story lives in the case-study modal. */
   pitch: string;
-  /** The case study at /work/<slug>. */
+  /** The case study this panel opens (#work/<slug>). */
   slug: string;
   highlights?: Highlight[];
   steps: BeltStep[];
@@ -65,9 +64,9 @@ export function PanelFrame(props: PanelFrameProps) {
               ))}
             </ul>
           )}
-          <Link className="pn-more" href={`/work/${props.slug}`} aria-label={`See how it works: ${props.title}`}>
+          <a className="pn-more" href={`#work/${props.slug}`} aria-haspopup="dialog" aria-label={`See how it works: ${props.title}`}>
             See how it works <span aria-hidden="true">→</span>
-          </Link>
+          </a>
         </div>
 
         <div className="pn-demo">
@@ -77,7 +76,7 @@ export function PanelFrame(props: PanelFrameProps) {
           </div>
           <div className="pn-stage" data-bare={props.isLiveDiagram} aria-hidden={props.isLiveDiagram ? undefined : true}>
             {props.children}
-            {!props.isLiveDiagram && <span className="pn-illustrative">illustrative</span>}
+            <span className="pn-illustrative">{props.isLiveDiagram ? "simulation · illustrative numbers" : "illustrative"}</span>
           </div>
         </div>
       </div>

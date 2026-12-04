@@ -1,0 +1,128 @@
+/* Newsletter graphic (nl- prefix), built on components/live/live.css.
+   The script only flips data attributes and sends tokens to new spots; every move below is a transform or opacity transition. */
+.nl-root { --nl-accent: var(--pn-accent, var(--secondary)); }
+
+/* Issue header: status and counters */
+.nl-issue { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.nl-issue-name { display: grid; gap: 6px; }
+.nl-status { display: inline-flex; align-items: center; gap: 6px; min-width: 96px; font: 500 13px var(--font-sans); color: var(--text); white-space: nowrap; }
+.nl-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.nl-status[data-status="Scheduled"]::before { background: var(--warning); }
+.nl-status[data-status="Sending"]::before { background: var(--email); }
+.nl-status[data-status="Sent"]::before { background: var(--success); }
+.nl-counters { display: grid; grid-template-columns: repeat(4, auto); gap: 6px 22px; margin-left: auto; }
+.nl-counters dt { font-size: 10px; letter-spacing: 0.04em; }
+.nl-counters dd { margin-top: 3px; min-width: 3ch; font: 500 20px/1.1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
+.nl-counters [data-tone="clicked"] dd { color: var(--success); }
+
+/* Editor: code on the left, the live preview on the right */
+.nl-editor { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); }
+.nl-editor-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.nl-devices { display: inline-flex; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 7px; font-size: 10px; color: var(--text); }
+.nl-devices span { padding: 3px 8px; }
+.nl-root[data-device="desktop"] .nl-devices [data-shows="desktop"],
+.nl-root[data-device="phone"] .nl-devices [data-shows="phone"] { background: color-mix(in srgb, var(--nl-accent) 32%, transparent); }
+.nl-editor-panes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.nl-code { display: grid; align-content: start; gap: 6px; padding: 12px 10px; border-right: 1px solid var(--line); font: 10.5px/1.5 var(--font-mono); color: var(--text); }
+.nl-code-line { position: relative; overflow: hidden; white-space: nowrap; }
+/* Typing without touching layout: a cover the colour of the pane slides off the line one character at a time. */
+.nl-code-line i { position: absolute; inset: 0; background: var(--surface-2); }
+.nl-root[data-typed="1"] .nl-code-line:nth-child(-n + 1) i,
+.nl-root[data-typed="2"] .nl-code-line:nth-child(-n + 2) i,
+.nl-root[data-typed="3"] .nl-code-line i { transform: translateX(101%); transition: transform 0.6s steps(16); }
+
+.nl-preview { position: relative; }
+.nl-screen {
+  position: absolute; inset: 12px 10px; display: grid; align-content: start; justify-items: start; gap: 9px; padding: 12px 10px;
+  border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface);
+  transition: opacity 0.35s, transform 0.35s;
+}
+.nl-screen[data-shows="phone"] { inset: 8px 27%; padding: 14px 7px; border: 2px solid var(--text); border-radius: 12px; }
+.nl-root[data-device="desktop"] .nl-screen[data-shows="phone"],
+.nl-root[data-device="phone"] .nl-screen[data-shows="desktop"] { opacity: 0; transform: scale(0.9); }
+/* Each line of code shows up in the preview as it is typed. */
+.nl-block { opacity: 0; }
+.nl-root[data-typed="1"] .nl-block:nth-child(-n + 1),
+.nl-root[data-typed="2"] .nl-block:nth-child(-n + 2),
+.nl-root[data-typed="3"] .nl-block { opacity: 1; transition: opacity 0.3s 0.45s; }
+.nl-screen b { font: 600 12px/1.2 var(--font-sans); color: var(--text); }
+.nl-screen[data-shows="phone"] b { font-size: 10px; }
+.nl-text-lines { display: grid; gap: 5px; width: 100%; }
+.nl-text-lines i { height: 5px; border-radius: 3px; background: var(--line-strong); }
+.nl-text-lines i:last-child { width: 68%; }
+.nl-read-more { padding: 3px 8px; border-radius: 5px; background: var(--nl-accent); font: 600 9px var(--font-sans); color: var(--surface); white-space: nowrap; }
+
+/* Schedule and sender */
+.nl-schedule {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; transform: translate(-50%, -50%);
+  border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface); font: 500 11px var(--font-mono); color: var(--text); white-space: nowrap;
+}
+.nl-schedule .lv-glyph { flex: none; width: 13px; height: 13px; color: var(--nl-accent); }
+.nl-sender {
+  width: calc(var(--lv-token) * 1.5); height: calc(var(--lv-token) * 1.5); padding: calc(var(--lv-token) * 0.34); transform: translate(-50%, -50%);
+  border-radius: 28%; background: var(--email); color: var(--surface);
+}
+.nl-sender-name { transform: translate(-50%, -50%); font: 500 11px var(--font-sans); color: var(--text); white-space: nowrap; }
+.nl-opt-in-label { transform: translate(-100%, -50%); }
+.nl-suppression-slot { border-color: color-mix(in srgb, var(--error) 70%, transparent); }
+
+/* The issue on its way from the editor to the sender */
+.nl-issue-token { transition: transform 0.5s ease-in-out, opacity 0.2s; }
+.nl-issue-token:is([data-is="inEditor"], [data-is="sent"]) { opacity: 0; }
+.nl-issue-body, .nl-mail-body { display: block; border-radius: 28%; color: var(--surface); }
+.nl-issue-body { width: calc(var(--lv-token) * 0.9); height: calc(var(--lv-token) * 0.9); margin: calc(var(--lv-token) * -0.45) 0 0 calc(var(--lv-token) * -0.45); padding: 14%; background: var(--nl-accent); }
+
+/* One send: every copy leaves the sender in the same instant. Waiting copies jump back unseen. */
+.nl-mail { opacity: 0; }
+.nl-mail[data-flight="flying"] { opacity: 1; transition: transform var(--nl-mail-flight) cubic-bezier(0.3, 0, 0.2, 1), opacity 0.15s; }
+.nl-mail[data-flight="landed"] { transition: opacity 0.3s; }
+.nl-mail-body { width: calc(var(--lv-token) * 0.66); height: calc(var(--lv-token) * 0.66); margin: calc(var(--lv-token) * -0.33) 0 0 calc(var(--lv-token) * -0.33); padding: 15%; background: var(--email); }
+
+/* Subscribers. Walking to suppression is shown; going back to the list for the next issue is instant. */
+.nl-root .nl-subscriber[data-suppressed="true"] { transition: transform 0.9s ease-in-out, opacity 0.3s; }
+.nl-newcomer { transition: transform 0.8s ease-in-out, opacity 0.3s; }
+.nl-newcomer[data-stage="away"] { opacity: 0; transition: none; }
+
+.nl-root [data-status="opened"] { --nl-ring: var(--email); }
+.nl-root :is([data-status="clicked"], [data-stage="confirmed"]) { --nl-ring: var(--success); }
+.nl-root :is([data-status="bounced"], [data-status="unsubscribed"]) { --nl-ring: var(--error); }
+.nl-root :is([data-status="opened"], [data-status="clicked"], [data-status="bounced"], [data-status="unsubscribed"], [data-stage="confirmed"]) .lv-face { outline: 2px solid var(--nl-ring); outline-offset: 2px; }
+.nl-root [data-stage="signedUp"] .lv-face { padding: calc(14% - 1.5px); border: 1.5px dashed var(--warning); background: var(--surface); color: var(--muted); }
+.nl-token { position: relative; display: block; }
+.nl-token .lv-mark { background: var(--nl-ring); }
+.nl-token .lv-mark .lv-glyph { display: none; }
+.nl-root :is([data-status="clicked"], [data-status="bounced"], [data-status="unsubscribed"], [data-stage="confirmed"]) .lv-mark { visibility: visible; }
+.nl-root [data-status="clicked"] [data-glyph="pointer"],
+.nl-root [data-status="bounced"] [data-glyph="cross"],
+.nl-root [data-status="unsubscribed"] [data-glyph="minus"],
+.nl-root [data-stage="confirmed"] [data-glyph="tick"] { display: block; }
+.nl-root [data-glyph="pointer"] { fill: currentColor; stroke: none; }
+
+/* Legend */
+.nl-legend { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.nl-legend li { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.nl-legend .nl-token { flex: none; width: 16px; height: 16px; margin: 0; }
+
+/* Focus */
+.nl-root[data-focus="write"] [data-part~="write"],
+.nl-root[data-focus="preview"] [data-part~="preview"],
+.nl-root[data-focus="schedule"] [data-part~="schedule"],
+.nl-root[data-focus="send"] [data-part~="send"],
+.nl-root[data-focus="engagement"] [data-part~="engagement"],
+.nl-root[data-focus="suppression"] [data-part~="suppression"],
+.nl-root[data-focus="optIn"] [data-part~="optIn"] { --lv-dim: 1; }
+
+/* Narrow: the same story top to bottom */
+@container lv (max-width: 599px) {
+  .nl-counters { width: 100%; margin-left: 0; grid-template-columns: repeat(4, 1fr); gap: 6px 10px; }
+  .nl-counters dd { font-size: 17px; }
+  .nl-code { padding: 10px 8px; font-size: 9.5px; }
+  .nl-screen { inset: 10px 8px; padding: 10px 8px; }
+  .nl-screen[data-shows="phone"] { inset: 6px 20%; padding: 12px 6px; }
+  .nl-screen[data-shows="phone"] b { font-size: 9px; }
+  .nl-opt-in-label { transform: translateY(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nl-root * { transition: none !important; }
+}

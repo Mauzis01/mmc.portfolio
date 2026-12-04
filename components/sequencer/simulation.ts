@@ -1,33 +1,43 @@
 // Pure model of one Sequencer campaign: data in, data out. Time and randomness are passed in.
 // People leave the audience in small batches, get one touch per plan step on a channel,
 // and the signal that comes back decides what happens to them next.
+// One person at a time is "featured": their journey is told step by step next to the diagram.
 
-export type ChannelId = "email" | "linkedin" | "voice" | "dialer";
+export type ChannelId = "email" | "linkedin" | "whatsapp" | "sms" | "voice" | "dialer";
 
-export type Outcome = "positive" | "negative" | "noAnswer";
+// "noReply" covers every soft signal (opened, accepted, read): the plan only stops on a real reply.
+export type Outcome = "positive" | "negative" | "noReply";
 
 export type Channel = {
   id: ChannelId;
   name: string;
   dailyLimit: number;
+  sendingLine: string;
   outcomeWords: Record<Outcome, string>;
 };
 
 // Real limits are per inbox or seat and far higher; the diagram shrinks them so a day fills up on screen.
 export const CHANNELS: Channel[] = [
-  { id: "email", name: "Email", dailyLimit: 5, outcomeWords: { positive: "Replied", negative: "Opted out", noAnswer: "No reply" } },
-  { id: "linkedin", name: "LinkedIn", dailyLimit: 4, outcomeWords: { positive: "Accepted", negative: "Declined", noAnswer: "Pending" } },
-  { id: "voice", name: "AI call", dailyLimit: 3, outcomeWords: { positive: "Booked", negative: "Not now", noAnswer: "No answer" } },
-  { id: "dialer", name: "Dialer", dailyLimit: 4, outcomeWords: { positive: "Connected", negative: "Not now", noAnswer: "No answer" } },
+  { id: "email", name: "Email", dailyLimit: 5, sendingLine: "Email sent from a Gmail inbox", outcomeWords: { positive: "Replied", negative: "Opted out", noReply: "Opened" } },
+  { id: "linkedin", name: "LinkedIn", dailyLimit: 4, sendingLine: "LinkedIn connection request sent", outcomeWords: { positive: "Replied", negative: "No thanks", noReply: "Accepted" } },
+  { id: "whatsapp", name: "WhatsApp", dailyLimit: 3, sendingLine: "WhatsApp message sent", outcomeWords: { positive: "Replied", negative: "Opted out", noReply: "Read" } },
+  { id: "sms", name: "SMS", dailyLimit: 3, sendingLine: "Text message sent", outcomeWords: { positive: "Replied", negative: "Opted out", noReply: "Delivered" } },
+  { id: "voice", name: "AI call", dailyLimit: 3, sendingLine: "The AI voice agent is calling", outcomeWords: { positive: "Booked", negative: "Not now", noReply: "Voicemail" } },
+  { id: "dialer", name: "Dialer", dailyLimit: 4, sendingLine: "A rep is calling from the dialer", outcomeWords: { positive: "Connected", negative: "Not now", noReply: "No answer" } },
 ];
 
 export type Persona = { name: string; plan: ChannelId[] };
 
 export const PERSONAS: Persona[] = [
-  { name: "VP Sales", plan: ["email", "linkedin", "voice"] },
-  { name: "RevOps", plan: ["linkedin", "email", "dialer"] },
-  { name: "Founder", plan: ["voice", "email", "dialer"] },
+  { name: "VP Sales", plan: ["email", "linkedin", "whatsapp", "voice"] },
+  { name: "RevOps", plan: ["linkedin", "email", "sms", "dialer"] },
+  { name: "Founder", plan: ["whatsapp", "email", "voice", "dialer"] },
 ];
+
+// Illustrative first names for the featured person; a new one each story.
+const FEATURED_FIRST_NAMES = ["Alex", "Priya", "Sam", "Maya", "Omar", "Lena"];
+// The plan waits this long between steps, so step one is day 1, step two is day 3, and so on.
+const DAYS_BETWEEN_STEPS = 2;
 
 export type Stage =
   | "audience"
@@ -63,6 +73,9 @@ export type Signal = {
   secondsTravelled: number;
 };
 
+// The featured person's story is decided when they join, so it always has an ending worth telling.
+export type FeaturedStory = { personIndex: number; storyNumber: number; replyStep: number; endsWell: boolean };
+
 export type Totals = { sent: number; replies: number; positive: number; meetings: number };
 
 export type Simulation = {
@@ -74,37 +87,41 @@ export type Simulation = {
   nextSignalId: number;
   people: Person[];
   signals: Signal[];
+  featured: FeaturedStory | null;
   sentTodayByChannel: Record<ChannelId, number>;
   totals: Totals;
 };
 
 export const AUDIENCE_SIZE = 12;
-export const QUEUE_SLOTS = 6;
+export const QUEUE_SLOTS = 8;
 export const SIGNAL_SECONDS = 1.1;
 // One working day plays in DAY_SECONDS; the strip shows 08:00 to 18:00 and sends only go out 09:00 to 17:00.
 export const DAY_SECONDS = 24;
 export const SEND_WINDOW_OPENS_AT = 2.4;
 export const SEND_WINDOW_CLOSES_AT = 21.6;
-const POLL_SECONDS = 1.2;
-const BATCH_SIZE = 2;
-const POSITIVE_RATE = 0.24;
-const NEGATIVE_RATE = 0.18;
+// Short polls and bigger batches keep several channels busy at the same moment.
+const POLL_SECONDS = 0.8;
+const BATCH_SIZE = 3;
+const POSITIVE_RATE = 0.16;
+const NEGATIVE_RATE = 0.1;
 const ADVANCE_RATE = 0.75;
+const FEATURED_ENDS_WELL_RATE = 0.8;
 
 // How long each stage lasts before the person moves on; stages without a number wait for the worker or a signal.
 export const STAGE_SECONDS: Partial<Record<Stage, number>> = {
   toQueue: 0.8,
   toSeat: 0.9,
   backToQueue: 0.9,
-  qualified: 1.8,
-  meeting: 1.8,
-  deal: 2.6,
+  qualified: 2.6,
+  meeting: 2.2,
+  deal: 3.2,
   stopped: 2,
   unanswered: 0.8,
 };
 
 const IN_SEQUENCE_STAGES: Stage[] = ["toQueue", "queued", "toSeat", "seated", "backToQueue"];
-const NOTHING_SENT: Record<ChannelId, number> = { email: 0, linkedin: 0, voice: 0, dialer: 0 };
+const REPLIED_STAGES: Stage[] = ["qualified", "meeting", "deal", "stopped"];
+const NOTHING_SENT: Record<ChannelId, number> = { email: 0, linkedin: 0, whatsapp: 0, sms: 0, voice: 0, dialer: 0 };
 
 export function createSimulation(): Simulation {
   return {
@@ -123,6 +140,7 @@ export function createSimulation(): Simulation {
       furthestDealStage: "qualified",
     })),
     signals: [],
+    featured: null,
     sentTodayByChannel: NOTHING_SENT,
     totals: { sent: 0, replies: 0, positive: 0, meetings: 0 },
   };
@@ -136,10 +154,10 @@ export function isSendWindowOpen(simulation: Simulation): boolean {
   return simulation.secondsIntoDay >= SEND_WINDOW_OPENS_AT && simulation.secondsIntoDay < SEND_WINDOW_CLOSES_AT;
 }
 
-function dailyLimitOf(channelId: ChannelId): number {
+function channelById(channelId: ChannelId): Channel {
   const channel = CHANNELS.find((candidate) => candidate.id === channelId);
   if (!channel) throw new Error(`Unknown channel: ${channelId}`);
-  return channel.dailyLimit;
+  return channel;
 }
 
 function isInSequence(person: Person): boolean {
@@ -161,7 +179,7 @@ export function hasCapacity(simulation: Simulation, channelId: ChannelId): boole
   const signalsOnTheirWay = simulation.signals.filter(
     (signal) => signal.leg === "toPerson" && signal.channelId === channelId,
   ).length;
-  return simulation.sentTodayByChannel[channelId] + peopleOnTheirWay + signalsOnTheirWay < dailyLimitOf(channelId);
+  return simulation.sentTodayByChannel[channelId] + peopleOnTheirWay + signalsOnTheirWay < channelById(channelId).dailyLimit;
 }
 
 function movePerson(simulation: Simulation, personIndex: number, changes: Partial<Person>): Simulation {
@@ -176,16 +194,24 @@ function movePerson(simulation: Simulation, personIndex: number, changes: Partia
 function classifyOutcome(chance: number): Outcome {
   if (chance < POSITIVE_RATE) return "positive";
   if (chance < POSITIVE_RATE + NEGATIVE_RATE) return "negative";
-  return "noAnswer";
+  return "noReply";
+}
+
+// Everyone else gets a random outcome; the featured person follows their story.
+function outcomeOfTouch(simulation: Simulation, personIndex: number, random: () => number): Outcome {
+  const featured = simulation.featured;
+  if (featured?.personIndex !== personIndex) return classifyOutcome(random());
+  if (simulation.people[personIndex].planStep < featured.replyStep) return "noReply";
+  return featured.endsWell ? "positive" : "negative";
 }
 
 function recordDelivery(simulation: Simulation, signal: Signal, random: () => number): Simulation {
-  const secondsBeforeReply = 0.5 + random();
+  const secondsBeforeReply = 0.3 + random() * 0.9;
   const reply: Signal = {
     ...signal,
     id: simulation.nextSignalId,
     leg: "reply",
-    outcome: classifyOutcome(random()),
+    outcome: outcomeOfTouch(simulation, signal.personIndex, random),
     secondsTravelled: -secondsBeforeReply,
   };
   return {
@@ -213,7 +239,7 @@ function actOnReply(simulation: Simulation, reply: Signal, random: () => number)
     const counted = { ...simulation, totals: { ...totals, replies: totals.replies + 1, positive: totals.positive + 1 } };
     return movePerson(counted, reply.personIndex, {
       stage: "qualified",
-      furthestDealStage: pickFurthestDealStage(random),
+      furthestDealStage: simulation.featured?.personIndex === reply.personIndex ? "deal" : pickFurthestDealStage(random),
     });
   }
   if (reply.outcome === "negative") {
@@ -313,8 +339,23 @@ function firstFreeQueueSlot(simulation: Simulation): number | undefined {
   return Array.from({ length: QUEUE_SLOTS }, (_, slot) => slot).find((slot) => !takenSlots.includes(slot));
 }
 
+function isFeaturedStoryOver(simulation: Simulation): boolean {
+  return simulation.featured === null || simulation.people[simulation.featured.personIndex].stage === "audience";
+}
+
+// The reply lands on the second, third or fourth step, and most stories end well.
+function startFeaturedStory(simulation: Simulation, personIndex: number, random: () => number): Simulation {
+  const featured: FeaturedStory = {
+    personIndex,
+    storyNumber: (simulation.featured?.storyNumber ?? -1) + 1,
+    replyStep: 1 + Math.floor(random() * 3),
+    endsWell: random() < FEATURED_ENDS_WELL_RATE,
+  };
+  return { ...simulation, featured };
+}
+
 // A small batch per poll, and never more people in the sequence than the queue can hold.
-function pullBatchFromAudience(simulation: Simulation): Simulation {
+function pullBatchFromAudience(simulation: Simulation, random: () => number): Simulation {
   let pulled = simulation;
   let pulledCount = 0;
   for (let offset = 0; offset < AUDIENCE_SIZE; offset += 1) {
@@ -322,6 +363,7 @@ function pullBatchFromAudience(simulation: Simulation): Simulation {
     const freeSlot = firstFreeQueueSlot(pulled);
     if (pulledCount >= BATCH_SIZE || freeSlot === undefined) break;
     if (pulled.people[personIndex].stage !== "audience") continue;
+    if (isFeaturedStoryOver(pulled)) pulled = startFeaturedStory(pulled, personIndex, random);
     pulled = movePerson(pulled, personIndex, { stage: "toQueue", queueSlot: freeSlot });
     pulled = { ...pulled, nextAudienceIndex: (personIndex + 1) % AUDIENCE_SIZE };
     pulledCount += 1;
@@ -330,10 +372,10 @@ function pullBatchFromAudience(simulation: Simulation): Simulation {
 }
 
 // The worker only works inside the campaign's send window.
-function pollWorker(simulation: Simulation): Simulation {
+function pollWorker(simulation: Simulation, random: () => number): Simulation {
   const polled = { ...simulation, secondsUntilNextPoll: POLL_SECONDS };
   if (!isSendWindowOpen(polled)) return polled;
-  return pullBatchFromAudience(releaseQueuedPeople(polled));
+  return pullBatchFromAudience(releaseQueuedPeople(polled), random);
 }
 
 function passTime(simulation: Simulation, elapsedSeconds: number): Simulation {
@@ -366,7 +408,7 @@ export function advanceSimulation(
   let advanced = settleArrivedSignals(passTime(simulation, elapsedSeconds), random);
   advanced = finishElapsedStages(advanced);
   if (advanced.secondsIntoDay >= DAY_SECONDS) advanced = startNewDay(advanced);
-  if (advanced.secondsUntilNextPoll <= 0) advanced = pollWorker(advanced);
+  if (advanced.secondsUntilNextPoll <= 0) advanced = pollWorker(advanced, random);
   return advanced;
 }
 
@@ -377,4 +419,87 @@ export function fastForward(simulation: Simulation, seconds: number, random: () 
     advanced = advanceSimulation(advanced, stepSeconds, random);
   }
   return advanced;
+}
+
+export type JourneyState = "upcoming" | "next" | "sending" | "noReply" | "positive" | "negative" | "skipped";
+
+export type JourneyStep = { day: number; channelId: ChannelId; channelName: string; state: JourneyState; word: string };
+
+export type Journey = {
+  firstName: string;
+  role: string;
+  steps: JourneyStep[];
+  meeting: JourneyState;
+  deal: JourneyState;
+  line: string;
+};
+
+export function dayOfStep(stepIndex: number): number {
+  return 1 + stepIndex * DAYS_BETWEEN_STEPS;
+}
+
+function stateOfCurrentStep(stage: Stage): JourneyState {
+  if (stage === "toQueue" || stage === "queued") return "next";
+  if (stage === "toSeat" || stage === "seated") return "sending";
+  if (stage === "stopped") return "negative";
+  if (stage === "backToQueue" || stage === "unanswered") return "noReply";
+  return "positive";
+}
+
+function stateOfStep(person: Person, stepIndex: number): JourneyState {
+  if (stepIndex < person.planStep) return "noReply";
+  if (stepIndex === person.planStep) return stateOfCurrentStep(person.stage);
+  return REPLIED_STAGES.includes(person.stage) ? "skipped" : "upcoming";
+}
+
+function wordOfStep(channel: Channel, state: JourneyState): string {
+  if (state === "positive" || state === "negative" || state === "noReply") return channel.outcomeWords[state];
+  if (state === "sending") return "Sent";
+  if (state === "next") return "Up next";
+  if (state === "skipped") return "Skipped";
+  return "Planned";
+}
+
+// What just happened to the featured person, as one plain sentence.
+function lineOfJourney(person: Person, firstName: string): string {
+  const channel = channelById(channelOf(person));
+  const day = dayOfStep(person.planStep);
+  const words = channel.outcomeWords;
+  if (person.stage === "toQueue" || person.stage === "queued") return `Day ${day}: ${channel.name} is next in the plan.`;
+  if (person.stage === "toSeat" || person.stage === "seated") return `Day ${day}: ${channel.sendingLine}.`;
+  if (person.stage === "backToQueue") return `${words.noReply}. No reply yet, so the plan moves on.`;
+  if (person.stage === "qualified") return `${words.positive} on ${channel.name}. The plan stops and a rep takes over.`;
+  if (person.stage === "meeting") return `${firstName} books a meeting.`;
+  if (person.stage === "deal") return `Deal won with ${firstName}.`;
+  if (person.stage === "stopped") return `${words.negative} on ${channel.name}. The plan stops for good.`;
+  return "No reply after every step. The plan ends quietly.";
+}
+
+function stateAfterReply(person: Person, reachedStages: Stage[]): JourneyState {
+  if (reachedStages.includes(person.stage)) return "positive";
+  if (person.stage === "stopped" || person.stage === "unanswered") return "skipped";
+  return "upcoming";
+}
+
+/** The featured person's story so far, or null between stories (they are back in the audience). */
+export function journeyOfFeatured(simulation: Simulation): Journey | null {
+  const featured = simulation.featured;
+  if (featured === null) return null;
+  const person = simulation.people[featured.personIndex];
+  if (person.stage === "audience") return null;
+  const persona = PERSONAS[person.personaIndex];
+  const firstName = FEATURED_FIRST_NAMES[featured.storyNumber % FEATURED_FIRST_NAMES.length];
+  const steps = persona.plan.map((channelId, stepIndex) => {
+    const channel = channelById(channelId);
+    const state = stateOfStep(person, stepIndex);
+    return { day: dayOfStep(stepIndex), channelId, channelName: channel.name, state, word: wordOfStep(channel, state) };
+  });
+  return {
+    firstName,
+    role: persona.name,
+    steps,
+    meeting: stateAfterReply(person, ["meeting", "deal"]),
+    deal: stateAfterReply(person, ["deal"]),
+    line: lineOfJourney(person, firstName),
+  };
 }

@@ -1,0 +1,40 @@
+/* Shared by the Newsletter and Netrion graphics (lv- prefix). Positions are in cqw, hundredths of the graphic's
+   own width, so each graphic scales as one piece. Below 600px of own width the narrow positions take over.
+   Motion is transform and opacity transitions only; the script just says where things go next. */
+.lv-root {
+  container: lv / inline-size; --lv-token: clamp(18px, 3cqw, 30px); --lv-dim: 1;
+  margin-top: 8px; padding: 18px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); font: 11px/1.2 var(--font-mono); color: var(--muted);
+}
+.lv-stage { position: relative; aspect-ratio: 100 / var(--height); }
+.lv-root > * + .lv-stage { margin-top: 18px; }
+.lv-at, .lv-mover { position: absolute; }
+.lv-at { left: calc(var(--x) * 1cqw); top: calc(var(--y) * 1cqw); }
+.lv-box { width: calc(var(--w) * 1cqw); height: calc(var(--h) * 1cqw); }
+/* A line is a box with no thickness on one side. */
+.lv-line { min-width: 2px; min-height: 2px; margin: -1px 0 0 -1px; border-radius: 1px; background: var(--line-strong); }
+.lv-mover { left: 0; top: 0; transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqw)); will-change: transform, opacity; }
+.lv-label { transform: translateY(-50%); white-space: nowrap; }
+.lv-heading { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lv-glyph { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lv-glyph[data-glyph="person"] { fill: currentColor; stroke: none; }
+
+/* A person, and the empty place where one can stand. Both are centred on their spot. */
+.lv-token { width: var(--lv-token); height: var(--lv-token); margin: calc(var(--lv-token) / -2) 0 0 calc(var(--lv-token) / -2); }
+.lv-face { position: relative; display: block; width: 100%; height: 100%; padding: 14%; border-radius: 50%; background: var(--text); color: var(--surface); }
+.lv-mark { position: absolute; right: -30%; top: -30%; width: 56%; height: 56%; padding: 9%; border-radius: 50%; color: var(--surface); visibility: hidden; }
+.lv-place {
+  width: calc(var(--lv-token) + 6px); height: calc(var(--lv-token) + 6px); margin: calc(var(--lv-token) / -2 - 3px) 0 0 calc(var(--lv-token) / -2 - 3px);
+  border: 1px dashed var(--line-strong); border-radius: 50%;
+}
+
+/* Focus: one part of the story steps forward; the rest only steps back a little, never out of sight. */
+.lv-root[data-focus] { --lv-dim: 0.7; }
+.lv-root [data-part] { opacity: var(--lv-dim); transition: opacity 0.3s; }
+
+@container lv (max-width: 599px) {
+  .lv-stage { --lv-token: 7.4cqw; aspect-ratio: 100 / var(--narrow-height); }
+  .lv-at { left: calc(var(--nx) * 1cqw); top: calc(var(--ny) * 1cqw); }
+  .lv-box { width: calc(var(--nw) * 1cqw); height: calc(var(--nh) * 1cqw); }
+  .lv-mover { transform: translate(calc(var(--nx) * 1cqw), calc(var(--ny) * 1cqw)); }
+}

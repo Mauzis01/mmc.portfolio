@@ -1,6 +1,6 @@
 // Self-check for the campaign model. Run: node components/sequencer/simulation.check.mjs
 import assert from "node:assert/strict";
-import { CHANNELS, QUEUE_SLOTS, advanceSimulation, channelOf, createSimulation } from "./simulation.ts";
+import { CHANNELS, QUEUE_SLOTS, advanceSimulation, channelOf, createSimulation, journeyOfFeatured } from "./simulation.ts";
 
 // Seeded so a failure can be replayed.
 function createSeededRandom(seed) {
@@ -13,6 +13,9 @@ function createSeededRandom(seed) {
 
 const random = createSeededRandom(7);
 let simulation = createSimulation();
+let mostChannelsBusyAtOnce = 0;
+const featuredEndings = { deal: 0, stopped: 0 };
+let lastFeaturedStage = "audience";
 for (let frame = 0; frame < 60_000; frame += 1) {
   // Uneven frames, including long ones, like a real browser.
   simulation = advanceSimulation(simulation, 0.01 + random() * 0.09, random);
@@ -22,10 +25,30 @@ for (let frame = 0; frame < 60_000; frame += 1) {
     assert.ok(seated.length <= 1, `${channel.id} is reaching two people at once`);
     assert.ok(simulation.signals.filter((signal) => signal.channelId === channel.id).length <= 1);
   }
+  const busyChannels = new Set(simulation.people.filter((person) => ["toSeat", "seated"].includes(person.stage)).map(channelOf));
+  mostChannelsBusyAtOnce = Math.max(mostChannelsBusyAtOnce, busyChannels.size);
+
+  // The featured person's story: silence until the reply step, then the plan stops and later steps are skipped.
+  const journey = journeyOfFeatured(simulation);
+  if (journey) {
+    const featuredPerson = simulation.people[simulation.featured.personIndex];
+    assert.ok(featuredPerson.planStep <= simulation.featured.replyStep, "the featured person went past their reply step");
+    assert.notEqual(featuredPerson.stage, "unanswered", "the featured story ended without a reply");
+    const replied = journey.steps.findIndex((step) => step.state === "positive" || step.state === "negative");
+    if (replied >= 0) {
+      assert.ok(journey.steps.slice(0, replied).every((step) => step.state === "noReply"));
+      assert.ok(journey.steps.slice(replied + 1).every((step) => step.state === "skipped"), "the plan kept going after a reply");
+    }
+    if (featuredPerson.stage !== lastFeaturedStage && featuredPerson.stage in featuredEndings) featuredEndings[featuredPerson.stage] += 1;
+    lastFeaturedStage = featuredPerson.stage;
+  }
+
   const inSequence = simulation.people.filter((person) => !["audience", "qualified", "meeting", "deal", "stopped", "unanswered"].includes(person.stage));
   assert.ok(inSequence.length <= QUEUE_SLOTS, "more people in the sequence than queue slots");
   assert.equal(new Set(inSequence.map((person) => person.queueSlot)).size, inSequence.length, "two people share a queue slot");
 }
 const { sent, replies, positive, meetings } = simulation.totals;
 assert.ok(sent > replies && replies > positive && positive >= meetings && meetings > 0, "the funnel should narrow");
-console.log("simulation ok", simulation.totals, "days", simulation.dayIndex);
+assert.ok(mostChannelsBusyAtOnce >= 4, "several channels should be busy at the same moment");
+assert.ok(featuredEndings.deal > featuredEndings.stopped && featuredEndings.stopped > 0, "most featured stories end in a deal, some stop");
+console.log("simulation ok", simulation.totals, "days", simulation.dayIndex, "busiest", mostChannelsBusyAtOnce, "featured", featuredEndings);

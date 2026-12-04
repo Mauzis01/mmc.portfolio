@@ -1,24 +1,25 @@
 import "./page.css";
 import Ambient from "@/components/Ambient";
 import CopyEmailButton from "@/components/CopyEmailButton";
+import CareerGraph from "@/components/experience/CareerGraph";
 import LiveOutreachCounter from "@/components/LiveOutreachCounter";
 import ImaginePanel from "@/components/panels/ImaginePanel";
 import NetrionPanel from "@/components/panels/NetrionPanel";
 import NewsletterPanel from "@/components/panels/NewsletterPanel";
 import QluSearchPanel from "@/components/panels/QluSearchPanel";
 import SequencerPanel from "@/components/panels/SequencerPanel";
+import StackMap from "@/components/stack/StackMap";
 import YoriPanel from "@/components/panels/YoriPanel";
 import ThemePicker from "@/components/theme/ThemePicker";
+import CaseStudyModal from "@/components/case-study/CaseStudyModal";
 import {
   BUILD_STEPS,
   DOMAINS,
   EMAIL,
-  EXPERIENCE,
   HEADLINE_STATS,
   LINKEDIN_URL,
   PRODUCTS_BELT,
   SHOW_THEME_PICKER,
-  STACK,
 } from "./content";
 
 const NAV_LINKS = [
@@ -192,36 +193,18 @@ export default function Home() {
         <section id="stack">
           <div className="wrap">
             <p className="label">05 / Stack</p>
-            <h2 className="h2">Tools I reach for.</h2>
-            <dl className="stack">
-              {STACK.map((row) => (
-                <div key={row.group} className="stack-row reveal">
-                  <dt>{row.group}</dt>
-                  <dd><Chips items={row.tools} /></dd>
-                </div>
-              ))}
-            </dl>
+            <h2 className="h2">Every tool, tied to what it built.</h2>
+            <p className="intro">Pick a product to see what it runs on, or a tool to see where it shipped.</p>
+            <StackMap />
           </div>
         </section>
 
         <section id="experience">
           <div className="wrap">
             <p className="label">06 / Experience</p>
-            <h2 className="h2">Where I&apos;ve built.</h2>
-            {EXPERIENCE.map((job) => (
-              <div key={job.company} className="job reveal">
-                <p className="mono muted">{job.when}<br />{job.where}</p>
-                <div>
-                  <h3>{job.company}</h3>
-                  <p className="job-role">{job.role}</p>
-                  <ul>{job.points.map((point) => <li key={point}>{point}</li>)}</ul>
-                </div>
-              </div>
-            ))}
-            <div className="job reveal">
-              <p className="mono muted">2018 – 2022</p>
-              <div><h3>GIK Institute</h3><p className="job-role">BSc Mechanical Engineering</p></div>
-            </div>
+            <h2 className="h2">Mechanical engineer to product engineer, stop by stop.</h2>
+            <p className="intro">Companies branch off my own line. Every stop is something I shipped: open one for the story.</p>
+            <CareerGraph />
           </div>
         </section>
 
@@ -243,6 +226,7 @@ export default function Home() {
       <footer className="footer">
         <div className="wrap"><span>© 2026 Musa Chughtai</span><span className="mono">Next.js · static · ~0 runtime cost</span></div>
       </footer>
+      <CaseStudyModal />
       {SHOW_THEME_PICKER && <ThemePicker />}
     </>
   );

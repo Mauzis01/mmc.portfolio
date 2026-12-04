@@ -1,29 +1,8 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import Ambient from "@/components/Ambient";
-import ActionStepper from "@/components/case-study/ActionStepper";
-import HeroGraphic from "@/components/case-study/HeroGraphic";
-import "@/components/case-study/case-study.css";
-import ThemePicker from "@/components/theme/ThemePicker";
-import { CASE_STUDIES, findCaseStudy, nextCaseStudyAfter, type CaseStudy } from "@/app/case-studies";
-import { EMAIL, SHOW_THEME_PICKER } from "@/app/content";
+import { nextCaseStudyAfter, type CaseStudy } from "@/app/case-studies";
+import ActionStepper from "./ActionStepper";
+import HeroGraphic from "./HeroGraphic";
 
-type CaseStudyRoute = { params: Promise<{ slug: string }> };
-
-// Static export: only the slugs listed here exist.
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return CASE_STUDIES.map((study) => ({ slug: study.slug }));
-}
-
-export async function generateMetadata({ params }: CaseStudyRoute): Promise<Metadata> {
-  const { slug } = await params;
-  const study = findCaseStudy(slug);
-  if (!study) return {};
-  return { title: `${study.name} · Musa Chughtai`, description: study.oneLiner };
-}
+// One case study in STAR order: hero, numbers, Situation, Task, Action, Decisions, Result, Built with, next product.
 
 function Chips({ items }: { items: string[] }) {
   return (
@@ -33,12 +12,11 @@ function Chips({ items }: { items: string[] }) {
   );
 }
 
-function Hero({ study }: { study: CaseStudy }) {
+function Hero({ study, titleId }: { study: CaseStudy; titleId: string }) {
   return (
     <header className="cs-hero">
       <div className="wrap">
-        <p className="label">Case study / {study.company}</p>
-        <h1 className="cs-title">{study.name}</h1>
+        <h1 className="cs-title" id={titleId}>{study.name}</h1>
         <p className="cs-one-liner">{study.oneLiner}</p>
         <dl className="cs-facts">
           <div><dt>Role</dt><dd>{study.role}</dd></div>
@@ -91,7 +69,7 @@ function Situation({ study }: { study: CaseStudy }) {
                 <span className="chips">
                   {group.tools.map((tool) => (
                     <span key={tool.name} className="chip">
-                      <img src={tool.logo} alt="" width={20} height={20} loading="lazy" />
+                      {tool.logo && <img src={tool.logo} alt="" width={20} height={20} loading="lazy" />}
                       {tool.name}
                     </span>
                   ))}
@@ -193,7 +171,9 @@ function BuiltWith({ study }: { study: CaseStudy }) {
   );
 }
 
-function NextProduct({ study }: { study: CaseStudy }) {
+type NextProductProps = { study: CaseStudy; onClose: () => void; onShowStudy: (slug: string) => void };
+
+function NextProduct({ study, onClose, onShowStudy }: NextProductProps) {
   const nextStudy = nextCaseStudyAfter(study.slug);
   return (
     <section>
@@ -204,47 +184,37 @@ function NextProduct({ study }: { study: CaseStudy }) {
           <p className="intro">{nextStudy.oneLiner}</p>
         </div>
         <div className="cs-next-actions">
-          <Link className="btn btn-primary" href={`/work/${nextStudy.slug}`}>See how it works →</Link>
-          <Link className="btn" href="/">← Back to all work</Link>
+          <a
+            className="btn btn-primary"
+            href={`#work/${nextStudy.slug}`}
+            onClick={(event) => {
+              event.preventDefault();
+              onShowStudy(nextStudy.slug);
+            }}
+          >
+            See how {nextStudy.name} works →
+          </a>
+          <button type="button" className="btn" onClick={onClose}>← Back to all work</button>
         </div>
       </div>
     </section>
   );
 }
 
-export default async function CaseStudyPage({ params }: CaseStudyRoute) {
-  const { slug } = await params;
-  const study = findCaseStudy(slug);
-  if (!study) notFound();
+type CaseStudyContentProps = NextProductProps & { titleId: string };
 
+export default function CaseStudyContent({ study, titleId, onClose, onShowStudy }: CaseStudyContentProps) {
   return (
-    <div className="cs-page">
-      <a className="skip" href="#case-study">Skip to the case study</a>
-      <Ambient />
-
-      <nav className="nav" aria-label="Main">
-        <div className="wrap">
-          <Link href="/" className="nav-name">Musa Chughtai</Link>
-          <ul>
-            <li><Link href="/">← All work</Link></li>
-          </ul>
-          <a href={`mailto:${EMAIL}`} className="btn">Get in touch</a>
-        </div>
-      </nav>
-
-      <main id="case-study">
-        <Hero study={study} />
-        <AtAGlance study={study} />
-        <Situation study={study} />
-        <Task study={study} />
-        <Action study={study} />
-        <Decisions study={study} />
-        <Result study={study} />
-        <BuiltWith study={study} />
-        <NextProduct study={study} />
-      </main>
-
-      {SHOW_THEME_PICKER && <ThemePicker />}
-    </div>
+    <>
+      <Hero study={study} titleId={titleId} />
+      <AtAGlance study={study} />
+      <Situation study={study} />
+      <Task study={study} />
+      <Action study={study} />
+      <Decisions study={study} />
+      <Result study={study} />
+      <BuiltWith study={study} />
+      <NextProduct study={study} onClose={onClose} onShowStudy={onShowStudy} />
+    </>
   );
 }

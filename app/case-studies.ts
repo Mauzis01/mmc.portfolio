@@ -1,5 +1,5 @@
-// Every case study at /work/<slug> is one entry here. Adding a product = adding one entry.
-// Sections with nothing to show are left out of the page; `todo` lists what is still unknown and is never rendered.
+// Every case study in the full-screen modal (#work/<slug>) is one entry here. Adding a product = adding one entry.
+// Sections with nothing to show are left out; `todo` lists what is still unknown and is never rendered.
 
 export type StepGraphicName =
   | "define-icp"
@@ -9,10 +9,18 @@ export type StepGraphicName =
   | "send-on-channels"
   | "signals-return"
   | "classify-reply"
-  | "qualified-to-deal";
+  | "qualified-to-deal"
+  | "write-email"
+  | "preview-on-devices"
+  | "confirm-subscriber"
+  | "verify-list"
+  | "schedule-issue"
+  | "send-through-ses"
+  | "health-and-suppression";
 
 export type CaseStudyStat = { value: string; label: string };
-export type ToolGroup = { job: string; tools: { name: string; logo: string }[] };
+/** A tool without a logo file is shown by name only. */
+export type ToolGroup = { job: string; tools: { name: string; logo?: string }[] };
 export type ActionStep = { title: string; detail: string; graphic?: StepGraphicName };
 export type Decision = { chose: string; over: string; because: string };
 export type BeforeAfter = { before: string; after: string };
@@ -39,12 +47,13 @@ export type CaseStudy = {
 
 const GRAPH8_DATES = "Mar 2025 – Present";
 const QLU_DATES = "Jun 2022 – Jun 2024";
+const ILLUSTRATIVE_NOTE = "Names and numbers in the graphics are illustrative.";
 
 export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: "sequencer",
     name: "Sequencer",
-    oneLiner: "One plan that runs a sales team's email, LinkedIn, AI calls and dialer, and stops the moment someone replies.",
+    oneLiner: "One plan that runs a sales team's email, LinkedIn, WhatsApp, SMS, AI calls and dialer, and stops the moment someone replies.",
     company: "Graph8",
     role: "Full-stack engineer",
     dates: GRAPH8_DATES,
@@ -52,8 +61,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     atAGlance: [
       { value: "100M", label: "outreaches a month it is built for" },
       { value: "100K+", label: "events handled every week" },
-      { value: "4", label: "channels run from one plan" },
-      { value: "17 → 1", label: "tools pulled into one plan" },
+      { value: "6", label: "channels run from one plan" },
     ],
     situation: {
       customer: "B2B sales teams doing outbound: a few reps, thousands of people to reach, every week.",
@@ -62,30 +70,35 @@ export const CASE_STUDIES: CaseStudy[] = [
         {
           job: "Email",
           tools: [
-            { name: "Smartlead", logo: "/logos/smartlead.png" },
             { name: "Instantly", logo: "/logos/instantly.png" },
             { name: "lemlist", logo: "/logos/lemlist.png" },
           ],
         },
         {
           job: "LinkedIn",
-          tools: [
-            { name: "HeyReach", logo: "/logos/heyreach.png" },
-            { name: "Expandi", logo: "/logos/expandi.png" },
-          ],
+          tools: [{ name: "HeyReach", logo: "/logos/heyreach.png" }, { name: "Waalaxy", logo: "/logos/waalaxy.png" }],
         },
+        { job: "SMS and WhatsApp", tools: [{ name: "Twilio", logo: "/logos/twilio.svg" }] },
         {
           job: "Calls",
           tools: [
-            { name: "Orum", logo: "/logos/orum.png" },
             { name: "Aircall", logo: "/logos/aircall.png" },
+            { name: "Orum", logo: "/logos/orum.png" },
           ],
         },
         {
           job: "Running the plan",
           tools: [
             { name: "Outreach", logo: "/logos/outreach.png" },
+            { name: "Salesloft", logo: "/logos/salesloft.png" },
             { name: "Apollo", logo: "/logos/apollo.png" },
+          ],
+        },
+        {
+          job: "CRM",
+          tools: [
+            { name: "HubSpot", logo: "/logos/hubspot.png" },
+            { name: "Salesforce", logo: "/logos/salesforce.svg" },
           ],
         },
       ],
@@ -103,7 +116,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         "Never send the same step twice",
       ],
     },
-    actionNote: "Names and numbers in the graphics are illustrative.",
+    actionNote: ILLUSTRATIVE_NOTE,
     actionSteps: [
       {
         title: "Define the ICP",
@@ -112,12 +125,12 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         title: "Build the plan",
-        detail: "Email, then LinkedIn, then a call, with waits in between. Written once, run for everyone on the list.",
+        detail: "Email, LinkedIn, WhatsApp, SMS and calls in any order, with waits in between. Written once, run for everyone.",
         graphic: "build-plan",
       },
       {
         title: "Schedule",
-        detail: "Steps go out only inside the send window, in the schedule's time zone. Each person keeps their own minute, so nothing fires all at once.",
+        detail: "Steps go out only inside the send window, in the schedule's time zone. Each person keeps their own minute.",
         graphic: "schedule",
       },
       {
@@ -127,7 +140,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       },
       {
         title: "Send on each channel",
-        detail: "Email from Gmail and SMTP inboxes, LinkedIn through Netrion, an AI voice call, or a call task in a rep's dialer.",
+        detail: "Gmail and SMTP inboxes, LinkedIn through Netrion, WhatsApp and SMS through Twilio, an AI voice call, or a task in a rep's dialer.",
         graphic: "send-on-channels",
       },
       {
@@ -174,7 +187,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
     result: {
       beforeAfter: [
-        { before: "A tool for every channel", after: "One plan for email, LinkedIn, AI calls and dialer" },
+        { before: "A tool for every channel", after: "One plan for email, LinkedIn, WhatsApp, SMS, AI calls and dialer" },
         { before: "Daily limits tracked by hand", after: "Enforced for every inbox and seat" },
         { before: "Follow-ups after someone answered", after: "The plan stops on the reply" },
         { before: "Unsubscribes handled tool by tool", after: "One unsubscribe counts everywhere" },
@@ -194,60 +207,146 @@ export const CASE_STUDIES: CaseStudy[] = [
     externalUrl: "https://graph8.com",
     atAGlance: [
       { value: "900+", label: "organizations send with it" },
-      { value: "End to end", label: "editor, sending and subscribers, built by me" },
+      { value: "End to end", label: "editor, subscribers and sending, built by me" },
+      { value: "1", label: "suppression list shared with every channel" },
     ],
     situation: {
       customer: "Teams on Graph8 who wanted to send a newsletter without buying another tool.",
-      pain: "Writing, previewing, sending and keeping a clean subscriber list usually live in separate places.",
+      pain: "Writing, previewing, sending and list clean-up lived in a separate product, and that product never knew who had already unsubscribed from the team's sales email.",
+      toolsTheyJuggled: [
+        {
+          job: "Newsletters",
+          tools: [
+            { name: "Mailchimp", logo: "/logos/mailchimp.png" },
+            { name: "beehiiv", logo: "/logos/beehiiv.png" },
+          ],
+        },
+      ],
     },
     task: {
-      whatIOwned: "The whole product: the editor, scheduling, sending at scale and the subscriber list.",
-      constraints: ["Sending at scale through Amazon SES", "Subscribers confirm by email first", "Every version is kept"],
+      whatIOwned: "The whole product: the editor, the subscriber list, scheduling, sending through Amazon SES, and what happens after a bounce.",
+      constraints: [
+        "One Amazon SES account shared by every organization",
+        "SES is for the newsletter only",
+        "Subscribers confirm by email first",
+        "Bad addresses are caught before the send",
+        "An unsubscribe counts on every channel",
+      ],
     },
+    actionNote: ILLUSTRATIVE_NOTE,
     actionSteps: [
-      { title: "Write", detail: "Write visually or straight in HTML. The preview updates as you type." },
-      { title: "Preview", detail: "See how it looks on a desktop and on a phone before anyone receives it." },
-      { title: "Edit with AI", detail: "Ask for a change in plain words, or let AI rewrite a section. Every version is kept." },
-      { title: "Schedule", detail: "Pick a time and it goes out to the whole list through Amazon SES." },
-      { title: "Subscribers", detail: "New subscribers confirm by email first, so the list stays clean." },
+      {
+        title: "Write",
+        detail: "One HTML email editor. Edit visually or in the code view, and the preview updates as you type.",
+        graphic: "write-email",
+      },
+      {
+        title: "Preview on each device",
+        detail: "Switch between desktop and phone before anyone receives it.",
+        graphic: "preview-on-devices",
+      },
+      {
+        title: "Subscribers confirm first",
+        detail: "Double opt-in: a new subscriber clicks a link in a confirmation email before they are sent anything.",
+        graphic: "confirm-subscriber",
+      },
+      {
+        title: "Verify the list",
+        detail: "Bulk verification runs in the background and flags the addresses that would bounce.",
+        graphic: "verify-list",
+      },
+      {
+        title: "Schedule",
+        detail: "Pick a day and a time. The issue waits in a queue and sends itself.",
+        graphic: "schedule-issue",
+      },
+      {
+        title: "Send through Amazon SES",
+        detail: "Every organization's sends share one pace, kept under the account's limit. A throttled email is retried, not dropped.",
+        graphic: "send-through-ses",
+      },
+      {
+        title: "Watch health, suppress everywhere",
+        detail: "Bounces and complaints update mailbox health live. Anyone on the suppression list is skipped on every channel.",
+        graphic: "health-and-suppression",
+      },
     ],
-    decisions: [],
-    result: { beforeAfter: [], outcomes: ["Used by 900+ organizations"] },
-    builtWith: ["Amazon SES", "Next.js", "React", "Python", "FastAPI", "PostgreSQL"],
-    todo: ["Situation: who asked for it and why", "Decisions (2-4)", "Before → after numbers", "Step graphics", "Confirm the stack chips", "Keep or drop the Graph8 link"],
+    decisions: [
+      {
+        chose: "One sending pace shared by every organization",
+        over: "each send going out as fast as it can",
+        because:
+          "Amazon SES gives the whole account one rate. A shared limiter paces every send at 80% of it, and a throttled email goes back in the queue to try again later.",
+      },
+      {
+        chose: "Suppress a soft bounce only after three different issues",
+        over: "suppressing on the first bounce, or never",
+        because:
+          "A full mailbox fixes itself, so one soft bounce means nothing. A mailbox that bounces issue after issue is dead and drags down delivery for everyone. A hard bounce is suppressed at once.",
+      },
+      {
+        chose: "Ignore opens and clicks in the first 10 seconds",
+        over: "counting every event Amazon SES reports",
+        because:
+          "Security scanners open every email and click every link the instant it lands. Counting them inflates the open rate and hides who really read it.",
+      },
+    ],
+    result: {
+      beforeAfter: [
+        { before: "A separate newsletter tool", after: "Newsletters inside the platform the team already uses" },
+        { before: "Unsubscribes tracked tool by tool", after: "One suppression list for every channel" },
+        { before: "Bad addresses found after sending", after: "The list is verified before the send" },
+      ],
+      outcomes: ["Used by 900+ organizations", "Built end to end: editor, subscribers, scheduling and sending"],
+    },
+    builtWith: ["Amazon SES", "Python", "FastAPI", "PostgreSQL", "Redis", "Next.js", "React"],
+    todo: ["Real send volume and open rates", "Confirm the shared SES pace is live in production (it sits behind a flag in code)", "Keep or drop the Graph8 link"],
   },
   {
     slug: "netrion",
     name: "Netrion Labs",
-    oneLiner: "Every Sales Navigator seat a team pays for, run from one place and plugged into Sequencer.",
+    oneLiner: "LinkedIn and Sales Navigator as a service any system can plug into, Sequencer included.",
     company: "Graph8",
     role: "Full-stack engineer",
     dates: GRAPH8_DATES,
     externalUrl: "https://netrionlabs.com",
     atAGlance: [
       { value: "7", label: "kinds of LinkedIn action per seat" },
-      { value: "1", label: "place to run every seat" },
+      { value: "4", label: "ways in: API keys, OAuth, webhooks and an MCP server" },
       { value: "Daily", label: "safety limits and a warm-up ramp on each seat" },
     ],
     situation: {
-      customer: "Sales teams paying for several LinkedIn Sales Navigator seats.",
-      pain: "Each rep ran their own account by hand, and an account that does too much in a day gets restricted.",
+      customer: "Sales teams paying for several LinkedIn Sales Navigator seats, and the tools they already run.",
+      pain: "LinkedIn lived apart from everything else. Each rep worked their own account by hand, and no CRM, sequencer or AI agent could act on it safely.",
     },
     task: {
-      whatIOwned: "I built Netrion and plugged it into Sequencer, so a LinkedIn step is just another step in the plan.",
-      constraints: ["Daily budget per seat and per action", "New seats warm up slowly", "Conversations stay with the rep's own account", "Sequencer hears about connects and replies right away"],
+      whatIOwned: "I built Netrion: the service that runs every seat within safe limits and opens it to other systems, starting with Sequencer.",
+      constraints: [
+        "Daily budget per seat and per action",
+        "New seats warm up slowly",
+        "Conversations stay with the rep's own account",
+        "An API key reaches only what it is scoped to",
+        "Other systems hear about connects and replies right away",
+      ],
     },
     actionSteps: [
-      { title: "Connect", detail: "Connection requests go out with a personal note, never more than the seat's budget for the day." },
-      { title: "Message and InMail", detail: "Sent from the rep's own account, so every conversation stays with them." },
-      { title: "Engage", detail: "Likes, comments and posts keep each account active between messages." },
-      { title: "Find warm leads", detail: "Everyone who engaged with a post, or a search exported as a list. The warmest people come first." },
-      { title: "Sync with Sequencer", detail: "When someone connects or replies, Sequencer knows and takes the right next step." },
+      { title: "Connect a seat", detail: "A rep links their LinkedIn or Sales Navigator account once. Netrion is built on Unipile and acts as that rep." },
+      { title: "Open it to any system", detail: "Scoped API keys and OAuth let a CRM, a sequencer or a script use a seat, and only what it was given." },
+      { title: "Run playbooks", detail: "A playbook chains actions like connect, message and InMail. An LLM drafts each message for the person." },
+      { title: "Stay within limits", detail: "Every seat has a daily budget for each action, and new seats ramp up slowly." },
+      { title: "One inbox", detail: "Replies from every seat land in one unified inbox." },
+      { title: "Tell other systems", detail: "Outbound webhooks report connects and replies as they happen. Its own MCP server lets AI agents use it directly." },
     ],
     decisions: [],
-    result: { beforeAfter: [], outcomes: [] },
-    builtWith: ["TypeScript", "Node / Express", "BullMQ", "Prisma", "PostgreSQL", "Redis", "Next.js", "shadcn/ui"],
-    todo: ["Real numbers: seats, teams, actions a day", "Decisions (2-4)", "Before → after and outcomes", "Step graphics", "Exact months"],
+    result: {
+      beforeAfter: [
+        { before: "Each rep working LinkedIn by hand", after: "Every seat run from one place, within daily limits" },
+        { before: "LinkedIn cut off from the team's other tools", after: "Any system can use it: API keys, OAuth, webhooks or MCP" },
+      ],
+      outcomes: ["Sequencer's LinkedIn steps run through Netrion"],
+    },
+    builtWith: ["TypeScript", "Node / Express", "BullMQ", "Prisma", "PostgreSQL", "Redis", "Unipile", "MCP", "Next.js", "shadcn/ui"],
+    todo: ["Real numbers: seats, teams, actions a day", "Decisions (2-4)", "Step graphics", "Exact months", "MCP server: shipped or planned?"],
   },
   {
     slug: "qlu-search",

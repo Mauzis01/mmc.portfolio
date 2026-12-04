@@ -1,0 +1,78 @@
+/* Netrion graphic (nt- prefix), built on components/live/live.css. One token travels; everything else only lights up.
+   Blue is LinkedIn, green is something good coming back; the rest stays neutral. */
+.nt-root { --nt-accent: var(--pn-accent, var(--secondary)); }
+
+.nt-linkedin { display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--linkedin) 60%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--linkedin) 16%, var(--surface)); color: var(--linkedin); }
+.nt-linkedin .lv-glyph { width: 18px; height: 18px; }
+.nt-root .nt-seat-lane { background: color-mix(in srgb, var(--linkedin) 50%, var(--line)); }
+
+/* Seats: whose account it is, which product, and how much of today's limit is used */
+.nt-seat .lv-mark { visibility: visible; background: var(--linkedin); }
+.nt-seat[data-active="true"] .lv-face { outline: 2px solid var(--linkedin); outline-offset: 2px; }
+/* Wide: tucked under the lane. Narrow: centred on it, over a patch of card colour. */
+.nt-seat-note { display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--text); white-space: nowrap; }
+.nt-gauge { display: flex; gap: 2px; }
+.nt-gauge i { width: 6px; height: 6px; border-radius: 2px; background: var(--line-strong); }
+.nt-gauge[data-sent="1"] i:nth-child(-n + 1),
+.nt-gauge[data-sent="2"] i:nth-child(-n + 2),
+.nt-gauge[data-sent="3"] i { background: var(--linkedin); }
+
+/* Netrion: one inbox for every seat, and four ways for other systems to plug in */
+.nt-hub { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); }
+.nt-hub-name { display: inline-flex; align-items: center; gap: 7px; font: 600 13px var(--font-sans); color: var(--text); }
+.nt-hub-name::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--nt-accent); }
+.nt-inbox { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.nt-inbox-bar { display: flex; align-items: center; justify-content: space-between; }
+.nt-operator { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: var(--text); }
+.nt-operator-face { width: 18px; height: 18px; padding: 3px; border-radius: 50%; background: var(--text); color: var(--surface); }
+.nt-root[data-operator-sending="true"] .nt-operator-face { outline: 2px solid var(--linkedin); outline-offset: 2px; }
+.nt-thread { flex: 1 1 0; min-height: 18px; max-height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 6px; background: var(--surface-2); }
+.nt-thread-face { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--line-strong); }
+.nt-thread-lines { flex: 1; display: grid; gap: 4px; }
+.nt-thread-lines i { height: 4px; border-radius: 2px; background: var(--line-strong); }
+.nt-thread-lines i:last-child { width: 60%; }
+.nt-thread:nth-child(3) .nt-thread-lines i:first-child { width: 80%; }
+/* A new reply lands on the newest thread. */
+.nt-unread { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--success); opacity: 0; transform: scale(0.4); transition: opacity 0.3s, transform 0.3s; }
+.nt-root[data-new-reply="true"] .nt-thread:nth-child(2) .nt-unread { opacity: 1; transform: none; }
+
+.nt-connectors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; list-style: none; }
+.nt-connectors li { padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface); font-size: 10.5px; color: var(--text); text-align: center; white-space: nowrap; }
+.nt-connectors li[data-in-use="true"] { border-color: var(--nt-accent); background: color-mix(in srgb, var(--nt-accent) 28%, var(--surface)); }
+
+/* Your systems */
+.nt-system { display: grid; align-content: center; gap: 3px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface-2); }
+.nt-system b { font: 600 12px var(--font-sans); color: var(--text); white-space: nowrap; }
+.nt-system small { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.nt-system[data-active="true"] { border-color: var(--nt-accent); }
+.nt-system[data-system="sequencer"] b::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 2px; background: var(--brand); }
+
+/* The token: an action going out, or an event coming back. Unseen, it jumps to wherever it shows up next. */
+.nt-token { opacity: 0; transition: opacity 0.2s, transform 0s 0.2s; }
+.nt-token[data-shown="true"] { opacity: 1; transition: transform var(--nt-travel) ease-in-out, opacity 0.2s; }
+.nt-token-body { display: block; padding: 4px 10px; transform: translate(-50%, -50%); border-radius: 99px; background: var(--linkedin); font: 600 11px var(--font-sans); color: var(--surface); white-space: nowrap; }
+.nt-token[data-carries="event"] .nt-token-body { background: var(--success); }
+
+/* Focus */
+.nt-root[data-focus="seats"] [data-part~="seats"],
+.nt-root[data-focus="actions"] [data-part~="actions"],
+.nt-root[data-focus="events"] [data-part~="events"],
+.nt-root[data-focus="integrations"] [data-part~="integrations"],
+.nt-root[data-focus="inbox"] [data-part~="inbox"] { --lv-dim: 1; }
+
+/* Narrow: your systems on top, LinkedIn at the bottom */
+@container lv (max-width: 599px) {
+  .nt-seat-note { flex-direction: column; gap: 4px; padding: 3px 2px; transform: translate(-50%, -50%); background: var(--surface); font-size: 9.5px; }
+  .nt-hub { gap: 8px; padding: 10px; }
+  .nt-thread:nth-child(4) { display: none; }
+  .nt-connectors { grid-template-columns: repeat(4, auto); gap: 4px; }
+  .nt-connectors li { padding: 4px 5px; font-size: 9.5px; }
+  .nt-system { justify-items: center; gap: 2px; padding: 0 4px; }
+  .nt-system b { font-size: 11px; }
+  .nt-system small { font-size: 9px; }
+  .nt-token-body { padding: 3px 8px; font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-root * { transition: none !important; }
+}
