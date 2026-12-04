@@ -1,0 +1,82 @@
+/* Workbench: cards lying on the desk. Everything is prefixed wb-. The cards sit on the page (not in a .card),
+   so only the faces (.on-surface) paint with --surface. Nothing moves at rest; hover and flip are transform and opacity only. */
+.wb-grid { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* rotate/translate/scale are their own properties here so they never fight the .reveal animation, which owns transform. */
+.wb-card { position: relative; perspective: 1200px; rotate: var(--tilt, 0deg); translate: 0 var(--nudge, 0px); transition: rotate 0.25s, scale 0.25s; }
+.wb-card:nth-child(even) { animation-range: entry 10% entry 50%; }
+.wb-card[data-hero] { grid-column: span 2; rotate: calc(var(--tilt, 0deg) / 2); }
+
+/* Two short cycles that rarely line up, so every card lies a little differently without any per-card markup. */
+@media (min-width: 641px) {
+  .wb-card:nth-child(5n + 1) { --tilt: -1.4deg; }
+  .wb-card:nth-child(5n + 2) { --tilt: 0.9deg; }
+  .wb-card:nth-child(5n + 3) { --tilt: -0.5deg; }
+  .wb-card:nth-child(5n + 4) { --tilt: 1.6deg; }
+  .wb-card:nth-child(5n) { --tilt: -1deg; }
+  .wb-card:nth-child(3n + 1) { --nudge: 5px; }
+  .wb-card:nth-child(3n + 2) { --nudge: -4px; }
+}
+
+/* The lifted shadow is painted once and only its opacity changes. */
+.wb-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 14px; opacity: 0; transition: opacity 0.25s;
+  box-shadow: 0 22px 44px -18px oklch(from var(--card-bg) 0.14 0.02 h);
+}
+.wb-card:focus-within, .wb-card:has([aria-pressed="true"]) { rotate: 0deg; z-index: 1; }
+@media (hover: hover) {
+  .wb-card:hover { rotate: 0deg; scale: 1.03; z-index: 2; }
+  .wb-card:hover::before { opacity: 1; }
+}
+
+/* The card itself: one button, two faces stacked in the same grid cell so it is as tall as the taller face. */
+.wb-card .wb-flip {
+  display: grid; width: 100%; height: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 14px;
+  cursor: pointer; transform-style: preserve-3d; transition: transform 0.45s;
+}
+.wb-flip[aria-pressed="true"] { transform: rotateY(180deg); }
+.wb-face {
+  --wb-colour: var(--muted);
+  grid-area: 1 / 1; display: flex; flex-direction: column; gap: 10px; min-height: 172px; padding: 18px;
+  border: 1px solid var(--line); border-radius: 14px; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+[data-colour="brand"] .wb-face { --wb-colour: var(--brand); }
+[data-colour="secondary"] .wb-face { --wb-colour: var(--secondary); }
+[data-colour="voice"] .wb-face { --wb-colour: var(--voice); }
+.wb-front { background: var(--surface); }
+.wb-back { background: var(--surface-2); transform: rotateY(180deg); }
+
+.wb-tag { font-size: 11px; color: var(--muted); border-left: 3px solid var(--wb-colour); padding-left: 8px; }
+.wb-headline { font: 600 20px/1.2 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+[data-hero] .wb-headline { font-size: 32px; line-height: 1.08; letter-spacing: -0.03em; max-width: 14em; }
+.wb-name { display: flex; justify-content: space-between; margin-top: auto; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--wb-colour); }
+.wb-front .wb-name::after { content: "↻" / ""; font-size: 15px; line-height: 1; color: var(--muted); }
+.wb-back .wb-name { margin-top: 0; }
+.wb-number { font-size: 20px; font-weight: 500; }
+[data-hero] .wb-number { font-size: 28px; }
+.wb-detail { font-size: 14px; line-height: 1.5; color: var(--muted); }
+.wb-back .wb-tag { margin-top: auto; }
+
+/* Title block, drawn straight on the desk like the corner of an engineering drawing. */
+.wb-title-block { width: fit-content; margin: 44px 0 0 auto; border: 1.5px solid var(--line-strong); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.wb-title-block div { display: grid; grid-template-columns: 20ch 1fr; }
+.wb-title-block div + div { border-top: 1px solid var(--line-strong); }
+.wb-title-block dt, .wb-title-block dd { padding: 6px 12px; }
+.wb-title-block dt { color: var(--muted); border-right: 1px solid var(--line-strong); }
+
+@media (max-width: 1000px) {
+  .wb-grid { grid-template-columns: repeat(2, 1fr); }
+  .wb-card[data-hero] { grid-column: auto; }
+  [data-hero] .wb-headline { font-size: 24px; }
+  [data-hero] .wb-number { font-size: 20px; }
+}
+@media (max-width: 640px) {
+  .wb-grid { grid-template-columns: 1fr; }
+  .wb-title-block { width: auto; }
+}
+
+/* No turning under reduced motion: the faces swap in place. */
+@media (prefers-reduced-motion: reduce) {
+  .wb-flip[aria-pressed="true"], .wb-back { transform: none; }
+  .wb-flip[aria-pressed="true"] .wb-front, .wb-flip[aria-pressed="false"] .wb-back { opacity: 0; }
+}

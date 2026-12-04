@@ -41,15 +41,10 @@ export const DOMAINS = [
     company: "Qlu.ai",
     points: ["Executive search and sourcing", "Contact enrichment at scale", "AI profile analysis", "Recruiter collaboration", "Extensions as a growth channel"],
   },
-  {
-    name: "Consumer GenAI",
-    company: "Vyro.ai",
-    points: ["Commercial SDKs for AI APIs", "Payments and reconciliation", "Feature flags at 20M+ users", "Tracing across microservices", "Stripe, CleverTap, Mixpanel webhooks"],
-  },
 ];
 
 // Stack: every tool sits in one layer, and each product lists the tools it was built with.
-// A tool that no product lists is shown under "Also use", so only add a tool to a product when it is true.
+// Every tool floats in the Stack cloud; picking a product reels in the tools it lists, so only add a tool to a product when it is true.
 export const STACK_LAYERS = [
   { layer: "Languages", tools: ["TypeScript", "Python", "Go", "SQL"] },
   { layer: "Frontend", tools: ["Next.js", "React", "Redux / RTK", "Tailwind", "shadcn/ui", "SCSS", "Storybook", "Chrome extensions"] },
@@ -67,39 +62,31 @@ export const STACK_PRODUCTS: StackProduct[] = [
   { name: "Sequencer", company: "graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "DynamoDB", "Redis", "Twilio"] },
   { name: "Newsletter", company: "graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "AWS"] },
   { name: "Netrion Labs", company: "graph8", tools: ["TypeScript", "SQL", "Next.js", "React", "Tailwind", "shadcn/ui", "Node / Express", "Prisma", "PostgreSQL", "Redis", "BullMQ"] },
-  { name: "Qlu search", company: "Qlu.ai", tools: ["TypeScript", "SQL", "React", "Storybook", "Node / Express", "Zod", "PostgreSQL", "LLM APIs"] },
-  { name: "Yori extension", company: "Qlu.ai", tools: ["React", "Chrome extensions", "LLM APIs"] },
+  { name: "Qlu search", company: "Qlu.ai", tools: ["TypeScript", "SQL", "Next.js", "React", "SCSS", "Storybook", "Node / Express", "Zod", "PostgreSQL", "LLM APIs"] },
+  { name: "Yori extension", company: "Qlu.ai", tools: ["React", "Redux / RTK", "SCSS", "Chrome extensions", "Node / Express", "PostgreSQL", "LLM APIs"] },
   { name: "Imagine SDKs", company: "Vyro.ai", tools: ["TypeScript", "Python"] },
   { name: "Payments dashboard", company: "Vyro.ai", tools: ["Go", "Go Chi / Fiber", "Next.js", "React"] },
   { name: "Vyro services", company: "Vyro.ai", tools: ["Node / Express", "OpenTelemetry", "Grafana LGTM", "Stripe", "CleverTap", "Mixpanel"] },
   { name: "Private assistant", company: "Stealth", tools: ["Python", "Flask", "LangChain", "Ollama", "FAISS", "Next.js", "React"] },
 ];
 
-// Career graph, newest first. A company is a branch off my own line; school and the stealth build sit on the line itself.
-export type CareerStop = { name: string; headline: string; detail: string; number?: string };
-export type CareerRole = { id: string; title?: string; when?: string; stops: CareerStop[] };
-export type CareerBranch = {
+// The workbench, newest first: every stop is one card on the desk, tagged in its company's colour.
+export type CareerStop = { name: string; headline: string; detail: string; number?: string; /** Hero cards are the large ones. */ isHero?: boolean };
+export type CareerRole = { title?: string; when?: string; stops: CareerStop[] };
+export type CareerCompany = {
   company: string;
-  what: string;
   when: string;
-  /** "own" stops sit on my own line; "company" stops sit on a branch in that colour. */
-  lane: "own" | "company";
   colour: "brand" | "secondary" | "voice" | "neutral";
-  isCurrent?: boolean;
   roles: CareerRole[];
 };
 
-export const CAREER: CareerBranch[] = [
+export const CAREER: CareerCompany[] = [
   {
     company: "graph8",
-    what: "GTM AI platform · Remote",
     when: "Mar 2025 – now",
-    lane: "company",
     colour: "brand",
-    isCurrent: true,
     roles: [
       {
-        id: "graph8",
         title: "Full-stack engineer",
         stops: [
           {
@@ -107,12 +94,14 @@ export const CAREER: CareerBranch[] = [
             headline: "One plan for every channel.",
             detail: "Email, LinkedIn, WhatsApp, SMS, AI voice and dialer on one schedule. It looks two steps ahead, so it sends as much as it can and never passes a channel's daily limit.",
             number: "100K+ events a week",
+            isHero: true,
           },
           {
             name: "Newsletter",
             headline: "A newsletter any team can run.",
             detail: "Built end to end: an email editor with live preview, device emulation and an editable code view.",
             number: "900+ organizations",
+            isHero: true,
           },
           {
             name: "Deliverability",
@@ -123,6 +112,7 @@ export const CAREER: CareerBranch[] = [
             name: "Netrion Labs",
             headline: "LinkedIn, plugged into anything.",
             detail: "Every Sales Navigator seat under one roof, open to other systems through API keys, OAuth, webhooks and MCP. Sequencer runs on it.",
+            isHero: true,
           },
           {
             name: "SDR workspace",
@@ -135,13 +125,10 @@ export const CAREER: CareerBranch[] = [
   },
   {
     company: "Stealth AI startup",
-    what: "Private knowledge base",
     when: "2025",
-    lane: "own",
     colour: "neutral",
     roles: [
       {
-        id: "stealth",
         stops: [
           {
             name: "Private assistant",
@@ -154,13 +141,10 @@ export const CAREER: CareerBranch[] = [
   },
   {
     company: "Vyro.ai",
-    what: "Consumer GenAI · Imagine, Photoshot",
     when: "Jun 2024 – Feb 2025",
-    lane: "company",
     colour: "secondary",
     roles: [
       {
-        id: "vyro",
         title: "Full-stack engineer",
         stops: [
           {
@@ -174,6 +158,7 @@ export const CAREER: CareerBranch[] = [
             headline: "Payment disputes, settled faster.",
             detail: "Payments and reconciliation in Go and Next.js, scoped with product, sales and data.",
             number: "4x faster disputes",
+            isHero: true,
           },
           {
             name: "Tracing",
@@ -198,13 +183,10 @@ export const CAREER: CareerBranch[] = [
   },
   {
     company: "Qlu.ai",
-    what: "AI recruitment",
     when: "Jun 2022 – Jun 2024",
-    lane: "company",
     colour: "voice",
     roles: [
       {
-        id: "founding-engineer",
         title: "Founding engineer",
         when: "May 2023 – Jun 2024",
         stops: [
@@ -218,6 +200,7 @@ export const CAREER: CareerBranch[] = [
             headline: "Describe the hire, get the shortlist.",
             detail: "Plain-English search with Node, Postgres and LLMs, with contact details filled in from Apollo.io.",
             number: "60M+ profiles",
+            isHero: true,
           },
           {
             name: "Assignments",
@@ -238,7 +221,6 @@ export const CAREER: CareerBranch[] = [
         ],
       },
       {
-        id: "full-stack",
         title: "Full-stack engineer",
         when: "Nov 2022 – May 2023",
         stops: [
@@ -247,6 +229,7 @@ export const CAREER: CareerBranch[] = [
             headline: "The extension that grew itself.",
             detail: "A Chrome extension that analyses LinkedIn profiles, with a referral loop built in.",
             number: "+400% signups",
+            isHero: true,
           },
           {
             name: "ChatGPTinGoogle",
@@ -266,7 +249,6 @@ export const CAREER: CareerBranch[] = [
         ],
       },
       {
-        id: "qa",
         title: "QA engineer",
         when: "Jun – Nov 2022",
         stops: [
@@ -284,40 +266,13 @@ export const CAREER: CareerBranch[] = [
       },
     ],
   },
-  {
-    company: "GIK Institute",
-    what: "BSc Mechanical Engineering",
-    when: "2018 – 2022",
-    lane: "own",
-    colour: "neutral",
-    roles: [
-      {
-        id: "mechanical-engineer",
-        title: "Mechanical engineer",
-        stops: [
-          {
-            name: "Swab robot",
-            headline: "A robot that takes the swab.",
-            detail: "A swab-sampling robot, driven remotely over IoT with a Pi camera.",
-          },
-          {
-            name: "Wind-tunnel plane",
-            headline: "A model plane that holds itself level.",
-            detail: "PID control designed in Simulink and flown in a wind tunnel.",
-          },
-        ],
-      },
-    ],
-  },
 ];
 
-// The growth arc, oldest first. Each roleId is a CareerRole id, so the arc links into the graph.
-export const GROWTH_ARC = [
-  { label: "Mechanical engineer", roleId: "mechanical-engineer" },
-  { label: "QA", roleId: "qa" },
-  { label: "Full-stack", roleId: "full-stack" },
-  { label: "Founding engineer", roleId: "founding-engineer" },
-  { label: "graph8", roleId: "graph8" },
+// The title block in the corner of the workbench, like the one on an engineering drawing.
+// It is the only place mechanical engineering appears.
+export const TITLE_BLOCK = [
+  { label: "Drawn by", value: "M. Chughtai" },
+  { label: "Trained as", value: "BSc Mechanical Engineering · GIK 2018–22" },
+  { label: "Off the clock", value: "Blade-smithing · Metallurgy · Whittling · Cooking" },
+  { label: "Scale", value: "1:1" },
 ];
-
-export const OFF_THE_CLOCK = ["Blade-smithing", "Metallurgy", "Whittling", "Cooking"];

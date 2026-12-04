@@ -1,14 +1,14 @@
 import "./page.css";
 import Ambient from "@/components/Ambient";
 import CopyEmailButton from "@/components/CopyEmailButton";
-import CareerGraph from "@/components/experience/CareerGraph";
+import Workbench from "@/components/experience/Workbench";
 import LiveOutreachCounter from "@/components/LiveOutreachCounter";
 import ImaginePanel from "@/components/panels/ImaginePanel";
 import NetrionPanel from "@/components/panels/NetrionPanel";
 import NewsletterPanel from "@/components/panels/NewsletterPanel";
 import QluSearchPanel from "@/components/panels/QluSearchPanel";
 import SequencerPanel from "@/components/panels/SequencerPanel";
-import StackMap from "@/components/stack/StackMap";
+import StackReel from "@/components/stack/StackReel";
 import YoriPanel from "@/components/panels/YoriPanel";
 import ThemePicker from "@/components/theme/ThemePicker";
 import CaseStudyModal from "@/components/case-study/CaseStudyModal";
@@ -194,17 +194,17 @@ export default function Home() {
           <div className="wrap">
             <p className="label">05 / Stack</p>
             <h2 className="h2">Every tool, tied to what it built.</h2>
-            <p className="intro">Pick a product to see what it runs on, or a tool to see where it shipped.</p>
-            <StackMap />
+            <p className="intro">Pick a product on the line to reel in the tools it was built with.</p>
           </div>
+          <StackReel />
         </section>
 
         <section id="experience">
           <div className="wrap">
             <p className="label">06 / Experience</p>
-            <h2 className="h2">Mechanical engineer to product engineer, stop by stop.</h2>
-            <p className="intro">Companies branch off my own line. Every stop is something I shipped: open one for the story.</p>
-            <CareerGraph />
+            <h2 className="h2">I imagine it, then I ship it.</h2>
+            <p className="intro">Everything on this desk shipped. Turn a card over for the story.</p>
+            <Workbench />
           </div>
         </section>
 
