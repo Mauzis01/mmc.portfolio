@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import "./theme-picker.css";
-import { DEFAULT_CHOICE, PALETTES, THEME_STORAGE_KEY, findPalette, themeVariables, type ThemeChoice } from "./palettes";
+import { DEFAULT_CHOICE, FONT_PAIRS, PALETTES, THEME_STORAGE_KEY, findPalette, themeVariables, type ThemeChoice } from "./palettes";
 
 function applyTheme(choice: ThemeChoice) {
   const variables = themeVariables(choice);
@@ -14,13 +14,13 @@ function applyTheme(choice: ThemeChoice) {
 function readSavedChoice(): ThemeChoice {
   try {
     const saved = JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) ?? "null");
-    return saved?.choice ?? DEFAULT_CHOICE;
+    return { ...DEFAULT_CHOICE, ...saved?.choice };
   } catch {
     return DEFAULT_CHOICE;
   }
 }
 
-// Preview tool: pick a palette, then which of its colours is primary and secondary.
+// Preview tool: pick a palette, which of its colours is primary and secondary, and a font pair.
 export default function ThemePicker() {
   const [isOpen, setIsOpen] = useState(false);
   const [choice, setChoice] = useState<ThemeChoice>(DEFAULT_CHOICE);
@@ -34,7 +34,7 @@ export default function ThemePicker() {
 
   function choosePalette(paletteId: string) {
     const palette = findPalette(paletteId);
-    choose({ paletteId, primary: palette.defaultPrimary, secondary: palette.defaultSecondary });
+    choose({ ...choice, paletteId, primary: palette.defaultPrimary, secondary: palette.defaultSecondary });
   }
 
   const activePalette = findPalette(choice.paletteId);
@@ -54,7 +54,7 @@ export default function ThemePicker() {
                   onClick={() => choosePalette(palette.id)}
                 >
                   <span className="tp-strip">
-                    {[palette.base.bg, palette.base.surface, ...palette.swatches].map((colour, index) => (
+                    {[palette.desk?.bg ?? palette.base.bg, palette.base.surface, ...palette.swatches].map((colour, index) => (
                       <i key={index} style={{ background: colour }} />
                     ))}
                   </span>
@@ -81,8 +81,23 @@ export default function ThemePicker() {
               </div>
             </div>
           ))}
+          <p className="tp-title">Type</p>
+          <ul className="tp-fonts">
+            {FONT_PAIRS.map((fontPair) => (
+              <li key={fontPair.id}>
+                <button
+                  type="button"
+                  className="tp-font"
+                  aria-pressed={fontPair.id === choice.fontPairId}
+                  onClick={() => choose({ ...choice, fontPairId: fontPair.id })}
+                >
+                  {fontPair.name}
+                </button>
+              </li>
+            ))}
+          </ul>
           <p className="tp-code mono">
-            {activePalette.name} · primary {activePalette.swatches[choice.primary]} · secondary {activePalette.swatches[choice.secondary]}
+            {activePalette.name} · primary {activePalette.swatches[choice.primary]} · secondary {activePalette.swatches[choice.secondary]} · {choice.fontPairId}
           </p>
         </div>
       )}

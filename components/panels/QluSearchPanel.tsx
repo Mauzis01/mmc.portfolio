@@ -5,25 +5,17 @@ import { useBelt } from "@/components/belt/useBelt";
 import { PanelFrame, SceneStack, riseOrder, type BeltStep, type Highlight } from "./PanelFrame";
 
 const STEPS: BeltStep[] = [
-  { pill: "Ask", caption: "Type it the way you would say it. An AI chat can also find and analyze any LinkedIn profile." },
-  { pill: "Filter", caption: "The request becomes precise filters a recruiter can adjust. No boolean search strings." },
-  { pill: "Rank", caption: "LLMs score every match and the best people rise to the top, in under 60 seconds." },
-  { pill: "Enrich", caption: "The top 200 matches get contact details automatically, 100 more whenever the filters change." },
-  { pill: "Collaborate", caption: "Save the shortlist as an Assignment, then edit it and work through it as a team." },
+  { pill: "Ask", caption: "Type it the way you would say it." },
+  { pill: "Filter", caption: "It becomes filters a recruiter can adjust." },
+  { pill: "Rank", caption: "LLMs score every match. The best rise." },
+  { pill: "Enrich", caption: "The top 200 get contact details." },
+  { pill: "Collaborate", caption: "Save the shortlist, work it as a team." },
 ];
 
 const HIGHLIGHTS: Highlight[] = [
-  { value: "60M+", label: "profiles searched in plain English" },
+  { value: "60M+", label: "profiles, searched in plain English" },
   { value: "< 60s", label: "to a ranked shortlist" },
-  { value: "Days → seconds", label: "of recruiter research" },
-];
-
-const ALSO_BUILT = [
-  "AI chat that analyzes LinkedIn profiles",
-  "Assignments for shared shortlists",
-  "Contact enrichment on Apollo.io",
-  "Company financials from Yahoo Finance",
-  "Component library on npm with Storybook",
+  { value: "3", label: "engineers, led by me" },
 ];
 
 const QUERY = "VP Engineering, fintech, New York, ex-Stripe";
@@ -156,13 +148,10 @@ export default function QluSearchPanel() {
       accent="voice"
       isHeadline
       company="Qlu.ai · AI executive search"
-      title="Describe the person you need. Get a ranked shortlist in under a minute."
-      pitch="Recruiters ask in plain English. Qlu searches 60M+ profiles with custom filters and LLMs and hands back a ranked shortlist - research that used to take days now takes seconds."
-      myRole="Founding engineer. I led a team of 3 and solo-built the Yoto.ai prototype that became the proving ground for Qlu's platform."
-      visitUrl="https://www.qlu.ai"
+      title="Describe the person. Get a ranked shortlist."
+      pitch="Recruiter research that took days now takes under a minute."
+      slug="qlu-search"
       highlights={HIGHLIGHTS}
-      pointsLabel="Also built here"
-      points={ALSO_BUILT}
       steps={STEPS}
       belt={belt}
     >

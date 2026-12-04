@@ -1,0 +1,123 @@
+/* Case-study pages (/work/<slug>). Everything is prefixed cs- and scoped under .cs-page. Colours come from the theme only. */
+
+.cs-page h1, .cs-page h2, .cs-page h3 { font-family: var(--font-display, var(--font-sans)); }
+.cs-page main > section { padding: 80px 0; }
+.cs-page .label + .chips { margin-top: 14px; }
+.cs-kicker { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.cs-note { font-size: 12px; color: var(--muted); margin-top: -4px; }
+.cs-action { margin-top: 32px; }
+
+/* Hero */
+.cs-hero { padding: 72px 0 64px; }
+.cs-title { font-size: clamp(44px, 7.5vw, 92px); line-height: 1; letter-spacing: -0.05em; font-weight: 600; margin: 16px 0 20px; }
+.cs-one-liner { font-size: 20px; color: var(--muted); max-width: 680px; }
+.cs-facts { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 32px 0 28px; }
+.cs-facts dt { font: 12px var(--font-mono); color: var(--muted); }
+.cs-facts dd { font-weight: 500; }
+.cs-hero-graphic { margin-top: 48px; }
+
+/* At a glance */
+.cs-page main > .cs-glance-section { padding: 0 0 80px; border-top: 0; }
+.cs-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.cs-glance > div { background: var(--surface); padding: 24px; }
+.cs-glance dt { font: 600 40px/1.1 var(--font-display, var(--font-sans)); letter-spacing: -0.04em; }
+.cs-glance dd { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+/* Situation */
+.cs-two-columns { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; }
+.cs-two-columns > :only-child { grid-column: 1 / -1; }
+.cs-two-columns .h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.12; }
+.cs-two-columns .intro { margin-bottom: 0; }
+.cs-tools { list-style: none; display: grid; gap: 18px; }
+.cs-tools li { display: grid; gap: 8px; }
+.cs-tools-job { font-size: 12px; color: var(--muted); }
+.cs-tools img { border-radius: 5px; padding: 2px; background: var(--logo-tile, transparent); object-fit: contain; }
+
+/* Task */
+.cs-page .cs-statement { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; max-width: 900px; margin-bottom: 36px; }
+
+/* Action: the plain list is the default, so phones and no-JavaScript readers see every graphic above its step. */
+.cs-steps { list-style: none; display: grid; gap: 48px; max-width: 620px; }
+.cs-step { display: flex; flex-direction: column; }
+.cs-step-graphic, .cs-sticky-stack { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
+.cs-step-graphic { margin-bottom: 20px; }
+.cs-step-number { font-size: 13px; color: var(--brand); }
+.cs-step h3 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 6px 0 8px; }
+.cs-step p { color: var(--muted); max-width: 460px; }
+.cs-sticky { display: none; }
+
+@media (min-width: 900px) {
+  .cs-action[data-following-scroll="true"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
+  .cs-action[data-following-scroll="true"] .cs-step-graphic { display: none; }
+  .cs-action[data-following-scroll="true"] .cs-steps { gap: 0; }
+  .cs-action[data-following-scroll="true"] .cs-step { min-height: 52vh; justify-content: center; opacity: 0.4; transition: opacity 0.3s; }
+  .cs-action[data-following-scroll="true"] .cs-step[data-active="true"] { opacity: 1; }
+  .cs-action[data-following-scroll="true"] .cs-sticky { display: block; position: sticky; top: max(84px, calc(50vh - 210px)); }
+  .cs-sticky-stack { display: grid; padding: 24px; }
+  .cs-sticky-graphic { grid-area: 1 / 1; opacity: 0; transform: translateY(10px) scale(0.98); transition: opacity 0.35s, transform 0.35s; }
+  .cs-sticky-graphic[data-active="true"] { opacity: 1; transform: none; }
+  .cs-sticky-progress { font-size: 12px; color: var(--muted); margin-top: 14px; }
+}
+
+/* The graphics sit on .on-surface (globals.css), which gives them the card colours on a coloured page. */
+/* Step graphics: small SVG diagrams. A tone names what a shape is about; quiet is the default. */
+.cs-g { display: block; width: 100%; height: auto; --tone: var(--muted); }
+.cs-g [data-tone="brand"] { --tone: var(--brand); }
+.cs-g [data-tone="email"] { --tone: var(--email); }
+.cs-g [data-tone="linkedin"] { --tone: var(--linkedin); }
+.cs-g [data-tone="voice"] { --tone: var(--voice); }
+.cs-g [data-tone="dialer"] { --tone: var(--dialer); }
+.cs-g [data-tone="success"] { --tone: var(--success); }
+.cs-g [data-tone="error"] { --tone: var(--error); }
+.cs-g [data-tone="waiting"] { --tone: var(--warning, var(--muted)); }
+.cs-g text { font: 10px var(--font-mono); fill: var(--muted); }
+.cs-g text.cs-g-title { font-size: 12px; font-weight: 500; fill: var(--text); }
+.cs-g text.cs-g-heading { font-size: 9.5px; letter-spacing: 0.08em; }
+.cs-g text.cs-g-toned { fill: var(--tone); }
+.cs-g-block rect { fill: color-mix(in srgb, var(--tone) 16%, var(--surface)); stroke: var(--tone); stroke-width: 1.2; }
+.cs-g-block[data-off="true"] rect { fill: none; stroke-dasharray: 3 3; }
+.cs-g-person { fill: var(--tone); }
+.cs-g-person[data-tone="quiet"] { opacity: 0.35; }
+.cs-g-arrow line { stroke: var(--tone); stroke-width: 1.5; }
+.cs-g-arrow polygon { fill: var(--tone); }
+.cs-g-wire, .cs-g-wait { stroke: var(--line-strong); stroke-width: 1.5; }
+.cs-g-wait { stroke-dasharray: 3 3; }
+.cs-g-track { fill: var(--surface-2); stroke: var(--line); }
+.cs-g-meter { fill: var(--tone); }
+.cs-g-tick { stroke: var(--brand); stroke-width: 2; stroke-linecap: round; }
+.cs-g-check circle { fill: var(--success); }
+.cs-g-check path { fill: none; stroke: var(--surface); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Decisions */
+.cs-decisions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 32px; }
+.cs-decision h3 { font-size: 22px; line-height: 1.2; margin: 0 0 10px; }
+.cs-decision .mono { font-size: 12px; }
+.cs-decision .cs-over { margin-bottom: 14px; }
+.cs-decision .cs-because { color: var(--brand); }
+
+/* Result */
+.cs-before-after { list-style: none; margin-top: 24px; border-top: 1px solid var(--line); }
+.cs-before-after li { display: grid; grid-template-columns: 1fr 32px 1.3fr; gap: 16px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.cs-before-after .mono { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.cs-before { color: var(--muted); }
+.cs-after { font-size: 19px; font-weight: 500; }
+.cs-arrow { color: var(--brand); font-size: 20px; }
+.cs-outcomes { list-style: none; display: grid; gap: 8px; margin-top: 32px; }
+.cs-outcomes li::before { content: "→ "; color: var(--brand); }
+
+/* Next product */
+.cs-next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; }
+.cs-next .intro { margin-bottom: 0; }
+.cs-next-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 899px) {
+  .cs-page .wrap { padding: 0 16px; }
+  .cs-page main > section { padding: 56px 0; }
+  .cs-hero { padding: 48px 0; }
+  .cs-two-columns, .cs-decisions { grid-template-columns: 1fr; }
+  .cs-two-columns { gap: 28px; }
+  .cs-before-after li { grid-template-columns: 1fr; gap: 6px; }
+  .cs-arrow { display: none; }
+  .cs-step-graphic { padding: 10px; }
+}
+.cs-illustrative { display: block; margin-top: 12px; text-align: right; font: 10px var(--font-mono); letter-spacing: 0.04em; color: var(--muted); }

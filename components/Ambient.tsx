@@ -2,31 +2,38 @@
 
 import { useEffect, useRef } from "react";
 
-// One pointer listener drives the page glow and the card border glow; touch devices skip it entirely.
+// Pauses every CSS animation inside a section while it is off screen (globals.css › [data-offscreen]).
+function usePauseOffscreenSections() {
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) entry.target.toggleAttribute("data-offscreen", !entry.isIntersecting);
+      },
+      { rootMargin: "100px 0px" },
+    );
+    document.querySelectorAll("main > header, main > section").forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+}
+
+// The page glow follows the pointer with a transform only; touch devices skip it entirely.
 export default function Ambient() {
   const spotlightRef = useRef<HTMLDivElement>(null);
+  usePauseOffscreenSections();
 
   useEffect(() => {
     if (!window.matchMedia("(hover: hover)").matches) return;
     let frame = 0;
-    let lastEvent: PointerEvent | null = null;
+    let pointer = { x: 0, y: 0 };
 
-    function paintPointer() {
+    function moveSpotlight() {
       frame = 0;
-      if (!lastEvent) return;
-      const { clientX, clientY, target } = lastEvent;
-      const card = (target as Element | null)?.closest?.<HTMLElement>(".card");
-      const cardBox = card?.getBoundingClientRect(); // read layout before any writes
-
-      spotlightRef.current?.style.setProperty("transform", `translate(${clientX}px, ${clientY}px)`);
-      if (!card || !cardBox) return;
-      card.style.setProperty("--mx", `${clientX - cardBox.left}px`);
-      card.style.setProperty("--my", `${clientY - cardBox.top}px`);
+      spotlightRef.current?.style.setProperty("transform", `translate(${pointer.x}px, ${pointer.y}px)`);
     }
 
     function onPointerMove(event: PointerEvent) {
-      lastEvent = event;
-      if (!frame) frame = requestAnimationFrame(paintPointer);
+      pointer = { x: event.clientX, y: event.clientY };
+      if (!frame) frame = requestAnimationFrame(moveSpotlight);
     }
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });

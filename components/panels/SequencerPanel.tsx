@@ -5,66 +5,103 @@ import SequencerViz, { type SequencerFocus } from "@/components/sequencer/Sequen
 import { PanelFrame, type BeltStep, type Highlight } from "./PanelFrame";
 
 const STEPS: (BeltStep & { focus: SequencerFocus })[] = [
-  {
-    pill: "Email",
-    focus: "email",
-    caption: "Emails go out from many inboxes, a few at a time, so they land in the inbox and not in spam.",
-  },
-  {
-    pill: "LinkedIn",
-    focus: "linkedin",
-    caption: "Connection requests and messages go out from each rep's own account, at a pace LinkedIn is comfortable with.",
-  },
-  {
-    pill: "AI calls",
-    focus: "voice",
-    caption: "An AI voice agent can make a call as one step in the plan, right between the emails.",
-  },
-  {
-    pill: "Dialer",
-    focus: "dialer",
-    caption: "When a personal call is the right next step, it lands in a rep's call list.",
-  },
-  {
-    pill: "Replies",
-    focus: "reply",
-    caption: "The moment someone replies, their plan stops. Nobody gets a follow-up after they have already answered.",
-  },
+  { pill: "Email", focus: "email", caption: "Many inboxes, a few emails at a time." },
+  { pill: "LinkedIn", focus: "linkedin", caption: "From each rep's own account, at a safe pace." },
+  { pill: "AI calls", focus: "voice", caption: "An AI voice agent calls mid-plan." },
+  { pill: "Dialer", focus: "dialer", caption: "A personal call lands in a rep's list." },
+  { pill: "Replies", focus: "reply", caption: "Someone replies, their plan stops." },
 ];
 
 const HIGHLIGHTS: Highlight[] = [
   { value: "100M", label: "outreaches a month it is built for" },
-  { value: "100K+", label: "events handled every week" },
-  { value: "4 channels", label: "run from one plan" },
+  { value: "100K+", label: "events a week" },
+  { value: "4", label: "channels, one plan" },
 ];
 
-const REPLACED_TOOLS: { tone: string; job: string; tools: string[] }[] = [
-  { tone: "email", job: "Email", tools: ["Smartlead", "Instantly", "lemlist"] },
-  { tone: "linkedin", job: "LinkedIn", tools: ["HeyReach", "Expandi"] },
-  { tone: "voice", job: "Calls", tools: ["Orum", "Aircall"] },
-  { tone: "brand", job: "Running the plan", tools: ["Outreach", "Apollo"] },
+type ReplacedTool = { name: string; logo: string };
+
+const REPLACED_STACK: { job: string; tools: ReplacedTool[] }[] = [
+  {
+    job: "Email",
+    tools: [
+      { name: "Smartlead", logo: "smartlead.png" },
+      { name: "Instantly", logo: "instantly.png" },
+      { name: "lemlist", logo: "lemlist.png" },
+    ],
+  },
+  {
+    job: "LinkedIn",
+    tools: [
+      { name: "HeyReach", logo: "heyreach.png" },
+      { name: "Expandi", logo: "expandi.png" },
+      { name: "Dripify", logo: "dripify.png" },
+      { name: "Waalaxy", logo: "waalaxy.png" },
+    ],
+  },
+  {
+    job: "Calls",
+    tools: [
+      { name: "Orum", logo: "orum.png" },
+      { name: "Aircall", logo: "aircall.png" },
+      { name: "Gong", logo: "gong.png" },
+    ],
+  },
+  {
+    job: "Sequencing",
+    tools: [
+      { name: "Outreach", logo: "outreach.png" },
+      { name: "Salesloft", logo: "salesloft.png" },
+      { name: "Apollo", logo: "apollo.png" },
+    ],
+  },
+  {
+    job: "CRM & data",
+    tools: [
+      { name: "HubSpot", logo: "hubspot.png" },
+      { name: "Salesforce", logo: "salesforce.svg" },
+      { name: "Pipedrive", logo: "pipedrive.png" },
+      { name: "Clay", logo: "clay.png" },
+    ],
+  },
 ];
 
-const REPLACED_TOOL_COUNT = REPLACED_TOOLS.reduce((count, group) => count + group.tools.length, 0);
+const REPLACED_TOOL_COUNT = REPLACED_STACK.reduce((count, group) => count + group.tools.length, 0);
+
+// One line per job group, all ending at the Sequencer mark. The grid has five equal columns, so the lines start at their centres.
+const GROUP_CENTRES = [10, 30, 50, 70, 90];
 
 const REPLACES_ROW = (
   <div className="pn-replaces">
-    <span className="pn-points-label">Replaces</span>
-    <div className="pn-replaces-title">One plan instead of {REPLACED_TOOL_COUNT} subscriptions</div>
-    <ul className="pn-replaces-groups">
-      {REPLACED_TOOLS.map((group) => (
-        <li key={group.job} data-tone={group.tone}>
-          <span className="pn-replaces-job">{group.job}</span>
-          <span className="chips">
+    <ul className="pn-stack" aria-label="Tools Sequencer replaces">
+      {REPLACED_STACK.map((group) => (
+        <li key={group.job}>
+          <span className="pn-stack-job">{group.job}</span>
+          <span className="pn-logos">
             {group.tools.map((tool) => (
-              <span key={tool} className="chip pn-replaced">
-                {tool}
-              </span>
+              <img key={tool.name} className="pn-logo" src={`/logos/${tool.logo}`} alt={tool.name} title={tool.name} width={40} height={40} loading="lazy" />
             ))}
           </span>
         </li>
       ))}
     </ul>
+    <svg className="pn-funnel" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+      {GROUP_CENTRES.map((centre) => (
+        <path key={centre} d={`M${centre} 0 C${centre} 26 50 14 50 40`} />
+      ))}
+    </svg>
+    <div className="pn-one-plan">
+      <span className="pn-sequencer-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+          <rect x="3" y="5" width="11" height="3.2" rx="1.6" />
+          <rect x="6.5" y="10.4" width="11" height="3.2" rx="1.6" />
+          <rect x="10" y="15.8" width="11" height="3.2" rx="1.6" />
+        </svg>
+      </span>
+      <p className="pn-punchline">
+        Their whole stack. <span className="mark">One plan.</span>
+      </p>
+      <p className="pn-stack-count">{REPLACED_TOOL_COUNT} tools → 1 Sequencer</p>
+    </div>
   </div>
 );
 
@@ -75,8 +112,8 @@ export default function SequencerPanel() {
       accent="brand"
       company="Graph8 · Sequencer"
       title="One plan, every channel, thousands of people"
-      pitch="Write the plan once - email, LinkedIn, a call, a follow-up - and Sequencer runs it for thousands of people at a safe pace, and stops the moment someone replies."
-      visitUrl="https://graph8.com"
+      pitch="Email, LinkedIn and calls from one plan. It stops when someone replies."
+      slug="sequencer"
       highlights={HIGHLIGHTS}
       steps={STEPS}
       belt={belt}

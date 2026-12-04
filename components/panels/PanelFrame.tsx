@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BeltPills } from "@/components/belt/BeltPills";
 import type { Belt } from "@/components/belt/useBelt";
@@ -12,12 +13,11 @@ type PanelFrameProps = {
   isHeadline?: boolean;
   company: string;
   title: string;
+  /** One line, 12 words at most. The longer story lives on the case-study page. */
   pitch: string;
-  myRole?: string;
-  visitUrl?: string;
+  /** The case study at /work/<slug>. */
+  slug: string;
   highlights?: Highlight[];
-  pointsLabel?: string;
-  points?: string[];
   steps: BeltStep[];
   belt: Belt;
   /** The stage is a real, labelled diagram rather than a mock screen: no frame, and screen readers may read it. */
@@ -52,21 +52,9 @@ export function PanelFrame(props: PanelFrameProps) {
         <div className="pn-intro">
           <div className="pn-head">
             <span className="pn-company">{props.company}</span>
-            {props.visitUrl && (
-              <a
-                className="pn-visit"
-                href={props.visitUrl}
-                target="_blank"
-                rel="noopener"
-                aria-label={`Visit ${new URL(props.visitUrl).hostname} (opens in a new tab)`}
-              >
-                Visit ↗
-              </a>
-            )}
           </div>
           <h3 className="pn-title">{props.title}</h3>
           <p className="pn-pitch">{props.pitch}</p>
-          {props.myRole && <p className="pn-role">{props.myRole}</p>}
           {props.highlights && (
             <ul className="pn-highlights">
               {props.highlights.map((highlight) => (
@@ -77,6 +65,9 @@ export function PanelFrame(props: PanelFrameProps) {
               ))}
             </ul>
           )}
+          <Link className="pn-more" href={`/work/${props.slug}`} aria-label={`See how it works: ${props.title}`}>
+            See how it works <span aria-hidden="true">→</span>
+          </Link>
         </div>
 
         <div className="pn-demo">
@@ -89,19 +80,6 @@ export function PanelFrame(props: PanelFrameProps) {
             {!props.isLiveDiagram && <span className="pn-illustrative">illustrative</span>}
           </div>
         </div>
-
-        {props.points && (
-          <div className="pn-points">
-            <span className="pn-points-label">{props.pointsLabel}</span>
-            <div className="chips">
-              {props.points.map((point) => (
-                <span key={point} className="chip">
-                  {point}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
       {props.footer}
     </article>

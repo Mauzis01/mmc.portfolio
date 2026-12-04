@@ -1,103 +1,142 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import "./sequencer.css";
 import {
   CHANNELS,
   DAY_SECONDS,
-  LEG_SECONDS,
-  MAILBOXES_TOTAL,
   PERSONAS,
-  POLL_SECONDS,
+  QUEUE_SLOTS,
+  SIGNAL_SECONDS,
+  STAGE_SECONDS,
   advanceSimulation,
+  channelOf,
   createSimulation,
   fastForward,
-  feedStatsOf,
+  isSendWindowOpen,
   type ChannelId,
-  type Packet,
-  type PacketLeg,
+  type Person,
+  type Signal,
   type Simulation,
+  type Stage,
 } from "./simulation";
 
-type Box = { x: number; y: number; width: number; height: number };
+// Every position is in hundredths of the stage width (CSS `cqw`), so the whole graphic scales with its box.
+type Point = { x: number; y: number };
+
+type Station = "qualified" | "meeting" | "deal" | "stopped";
 
 type Layout = {
-  viewBoxWidth: number;
-  viewBoxHeight: number;
-  personaBoxes: Box[];
-  workerBox: Box;
-  channelBoxes: Box[];
-  personaPaths: string[];
-  channelPaths: string[];
+  height: number;
+  audienceLabel: Point;
+  poolSpots: Point[];
+  workerCard: { x: number; y: number; width: number; height: number };
+  workerLabel: Point;
+  queueLabel: Point;
+  queueSpots: Point[];
+  laneStarts: Point[];
+  laneHeads: Point[];
+  signalStarts: Point[];
+  signalEnds: Point[];
+  seats: Point[];
+  outcomeWords: Point[];
+  stations: Record<Station, Point>;
+  stationLabels: Record<Station, Point>;
+  // People from different channels stand side by side at a station instead of on top of each other.
+  stationStackStep: number;
 };
 
-const PACKET_POOL_SIZE = 20;
-const QUEUE_DOT_COUNT = 12;
-const WORKER_HEIGHT = 168;
-// The fill stops at the limit marker, short of the end of the track (the provider's ceiling).
-const LIMIT_MARKER_AT = 0.85;
-// Start from a mid-day frame so the first view (and the reduced-motion still) is not empty.
-const WARM_START_SECONDS = 33;
-const LONGEST_FRAME_SECONDS = 0.1;
-const MIN_FRAME_MS = 1000 / 30;
-
-function stackBoxes(count: number, first: Box, pitch: number): Box[] {
-  return Array.from({ length: count }, (_, index) => ({ ...first, y: first.y + index * pitch }));
+function gridSpots(columns: number, rows: number, first: Point, step: Point): Point[] {
+  return Array.from({ length: columns * rows }, (_, index) => {
+    const row = Math.floor(index / columns);
+    const isShiftedRow = row % 2 === 1;
+    return {
+      x: first.x + (index % columns) * step.x + (isShiftedRow ? step.x / 2 : 0),
+      y: first.y + row * step.y,
+    };
+  });
 }
 
-function middleOf(box: Box): number {
-  return box.y + box.height / 2;
-}
-
-// Desktop: three columns, curves fan into and out of the worker.
+// Desktop: left to right. Audience, Sequencer, one horizontal lane per channel, outcomes.
 function createWideLayout(): Layout {
-  const personaBoxes = stackBoxes(PERSONAS.length, { x: 0, y: 34, width: 200, height: 50 }, 64);
-  const channelBoxes = stackBoxes(CHANNELS.length, { x: 670, y: 34, width: 210, height: 66 }, 80);
-  const workerBox = { x: 330, y: 103, width: 220, height: WORKER_HEIGHT };
-  const workerMiddle = middleOf(workerBox);
+  const laneYs = [8, 17, 26, 35];
+  const onEachLane = (x: number) => laneYs.map((y) => ({ x, y }));
   return {
-    viewBoxWidth: 880,
-    viewBoxHeight: 346,
-    personaBoxes,
-    workerBox,
-    channelBoxes,
-    personaPaths: personaBoxes.map((box, index) => {
-      const portY = workerMiddle + (index - 2) * 12;
-      return `M200,${middleOf(box)} C265,${middleOf(box)} 265,${portY} 330,${portY}`;
-    }),
-    channelPaths: channelBoxes.map((box, index) => {
-      const portY = workerMiddle + (index - 1.5) * 14;
-      return `M550,${portY} C610,${portY} 610,${middleOf(box)} 670,${middleOf(box)}`;
-    }),
+    height: 42,
+    audienceLabel: { x: 0, y: 9.5 },
+    poolSpots: gridSpots(4, 3, { x: 1.8, y: 15 }, { x: 4.2, y: 5.6 }),
+    workerCard: { x: 21, y: 2.5, width: 17, height: 37 },
+    workerLabel: { x: 22.6, y: 6 },
+    queueLabel: { x: 22.6, y: 15.5 },
+    queueSpots: gridSpots(3, 2, { x: 24.2, y: 21 }, { x: 4.2, y: 5.6 }),
+    laneStarts: onEachLane(38),
+    laneHeads: onEachLane(40),
+    signalStarts: onEachLane(39.5),
+    signalEnds: onEachLane(66.8),
+    seats: onEachLane(70),
+    outcomeWords: onEachLane(66.5),
+    stations: { qualified: { x: 80, y: 8 }, meeting: { x: 80, y: 17 }, deal: { x: 80, y: 26 }, stopped: { x: 80, y: 35 } },
+    stationLabels: { qualified: { x: 86.6, y: 8 }, meeting: { x: 86.6, y: 17 }, deal: { x: 86.6, y: 26 }, stopped: { x: 86.6, y: 35 } },
+    stationStackStep: 1.1,
   };
 }
 
-// Phone: one column, rows join a shared bus line down the right, then down the left.
+// Phone: top to bottom. Audience, Sequencer, one vertical lane per channel, outcomes.
 function createNarrowLayout(): Layout {
-  const personaBoxes = stackBoxes(PERSONAS.length, { x: 0, y: 24, width: 280, height: 40 }, 48);
-  const channelBoxes = stackBoxes(CHANNELS.length, { x: 40, y: 494, width: 280, height: 62 }, 70);
-  const workerBox = { x: 0, y: 290, width: 320, height: WORKER_HEIGHT };
-  const workerBottom = workerBox.y + workerBox.height;
+  const laneXs = [13, 38, 62, 87];
+  const onEachLane = (y: number) => laneXs.map((x) => ({ x, y }));
   return {
-    viewBoxWidth: 320,
-    viewBoxHeight: 770,
-    personaBoxes,
-    workerBox,
-    channelBoxes,
-    personaPaths: personaBoxes.map((box) => {
-      const y = middleOf(box);
-      return `M280,${y} H292 Q302,${y} 302,${y + 10} V${workerBox.y}`;
-    }),
-    channelPaths: channelBoxes.map((box) => {
-      const y = middleOf(box);
-      return `M18,${workerBottom} V${y - 10} Q18,${y} 28,${y} H40`;
-    }),
+    height: 151,
+    audienceLabel: { x: 0, y: 3 },
+    poolSpots: gridSpots(6, 2, { x: 7, y: 13 }, { x: 15.5, y: 9 }),
+    workerCard: { x: 0, y: 30, width: 100, height: 28 },
+    workerLabel: { x: 4, y: 36 },
+    queueLabel: { x: 4, y: 48 },
+    queueSpots: gridSpots(QUEUE_SLOTS, 1, { x: 27, y: 48 }, { x: 12.6, y: 0 }),
+    laneStarts: onEachLane(58),
+    laneHeads: onEachLane(67),
+    signalStarts: onEachLane(80),
+    signalEnds: onEachLane(96),
+    seats: onEachLane(105),
+    outcomeWords: onEachLane(114),
+    stations: { qualified: { x: 14, y: 128 }, meeting: { x: 46, y: 128 }, deal: { x: 78, y: 128 }, stopped: { x: 14, y: 145 } },
+    stationLabels: { qualified: { x: 18, y: 136 }, meeting: { x: 50, y: 136 }, deal: { x: 82, y: 136 }, stopped: { x: 30, y: 145 } },
+    stationStackStep: 2.6,
   };
 }
 
 const WIDE_LAYOUT = createWideLayout();
 const NARROW_LAYOUT = createNarrowLayout();
 const INITIAL_SIMULATION = createSimulation();
+
+// Start from a busy mid-day frame so the first view (and the reduced-motion still) already tells the story.
+const WARM_START_SECONDS = 34;
+const LONGEST_FRAME_SECONDS = 0.1;
+const MIN_FRAME_MS = 1000 / 30;
+const FADE_SECONDS = 0.5;
+const ARRIVE_SECONDS = 0.7;
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+const STATIONS: { id: Station; label: string }[] = [
+  { id: "qualified", label: "Qualified" },
+  { id: "meeting", label: "Meeting" },
+  { id: "deal", label: "Deal" },
+  { id: "stopped", label: "Stopped" },
+];
+
+// Which part of the story each stage belongs to, so a focus can light up the right people.
+const PART_BY_STAGE: Record<Stage, string | null> = {
+  audience: "audience",
+  toQueue: "audience worker",
+  queued: "worker",
+  toSeat: null,
+  seated: null,
+  backToQueue: null,
+  qualified: "deal",
+  meeting: "deal",
+  deal: "deal",
+  stopped: "reply",
+  unanswered: "reply",
+};
 
 function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
@@ -111,334 +150,294 @@ function useMediaQuery(query: string): boolean {
   );
 }
 
-type DiagramElements = {
-  packets: SVGGElement[];
-  personaPaths: SVGPathElement[];
-  personaPathLengths: number[];
-  channelPaths: SVGPathElement[];
-  channelPathLengths: number[];
-  channelNodes: SVGGElement[];
-  meterFills: SVGRectElement[];
-  meterCounts: SVGTextElement[];
-  replyRings: SVGRectElement[];
-  queueDots: SVGCircleElement[];
-  workerGlow: SVGRectElement;
-  pollPulse: SVGCircleElement;
-  pollBar: SVGRectElement;
-  pollCountdown: SVGTextElement;
-  roundRobin: SVGTextElement;
-  capacityCheck: SVGTextElement;
-  queuedCount: SVGTextElement;
-  dayReset: SVGTextElement;
-  statSent: HTMLElement;
-  statReplies: HTMLElement;
-  statQueued: HTMLElement;
-  statWarm: HTMLElement;
-};
+function placeAt(point: Point): CSSProperties {
+  return { left: `${point.x}cqw`, top: `${point.y}cqw` };
+}
 
-function collectElements(root: HTMLElement): DiagramElements {
-  const all = <ElementType extends Element>(name: string) =>
-    Array.from(root.querySelectorAll<ElementType>(`[data-sq="${name}"]`));
-  const one = <ElementType extends Element>(name: string) => all<ElementType>(name)[0];
-  const personaPaths = all<SVGPathElement>("persona-path");
-  const channelPaths = all<SVGPathElement>("channel-path");
+function moveTo(point: Point): string {
+  return `translate(${point.x}cqw, ${point.y}cqw)`;
+}
+
+// Lanes are straight: either across (desktop) or down (phone).
+function lineBetween(from: Point, to: Point): CSSProperties {
+  if (from.y === to.y) return { ...placeAt(from), width: `${to.x - from.x}cqw` };
+  return { ...placeAt(from), height: `${to.y - from.y}cqw` };
+}
+
+type Stop = { point: Point; opacity: number; at: number };
+
+type Motion = { key: string; stops: Stop[]; seconds: number; secondsIn: number };
+
+function fadeAt(point: Point, fromOpacity: number, toOpacity: number): Stop[] {
+  return [
+    { point, opacity: fromOpacity, at: 0 },
+    { point, opacity: toOpacity, at: 1 },
+  ];
+}
+
+// Two stops even when standing still: with one, the browser would drift back to where the token was first drawn.
+function restAt(point: Point): Stop[] {
+  return fadeAt(point, 1, 1);
+}
+
+// Spreads the stops by distance so the token keeps one speed around a corner.
+function travelAlong(points: Point[]): Stop[] {
+  const distances = points.map((point, index) => {
+    if (index === 0) return 0;
+    return Math.hypot(point.x - points[index - 1].x, point.y - points[index - 1].y);
+  });
+  const totalDistance = distances.reduce((total, distance) => total + distance, 0);
+  let travelled = 0;
+  return points.map((point, index) => {
+    travelled += distances[index];
+    return { point, opacity: 1, at: totalDistance === 0 ? index : travelled / totalDistance };
+  });
+}
+
+// Walk to a station, stand there, and fade away if this is as far as the person goes.
+function arriveAt(from: Point, station: Point, stageSeconds: number, leavesAfter: boolean): Stop[] {
+  const arrived = { point: station, opacity: 1, at: ARRIVE_SECONDS / stageSeconds };
+  if (!leavesAfter) return [{ point: from, opacity: 1, at: 0 }, arrived, { ...arrived, at: 1 }];
+  return [
+    { point: from, opacity: 1, at: 0 },
+    arrived,
+    { ...arrived, at: 1 - FADE_SECONDS / stageSeconds },
+    { point: station, opacity: 0, at: 1 },
+  ];
+}
+
+function stopsOfPerson(person: Person, personIndex: number, layout: Layout): Stop[] {
+  const laneIndex = CHANNELS.findIndex((channel) => channel.id === channelOf(person));
+  const pool = layout.poolSpots[personIndex];
+  const queue = layout.queueSpots[person.queueSlot];
+  const laneStart = layout.laneStarts[laneIndex];
+  const seat = layout.seats[laneIndex];
+  const stationSpot = (station: Station) => ({
+    x: layout.stations[station].x + laneIndex * layout.stationStackStep,
+    y: layout.stations[station].y,
+  });
+  const stageSeconds = STAGE_SECONDS[person.stage] ?? 0;
+  const isFurthestStage = person.furthestDealStage === person.stage;
+
+  if (person.stage === "audience") return fadeAt(pool, 0, 1);
+  if (person.stage === "toQueue") return travelAlong([pool, queue]);
+  if (person.stage === "queued") return restAt(queue);
+  if (person.stage === "toSeat") return travelAlong([queue, laneStart, seat]);
+  if (person.stage === "seated") return restAt(seat);
+  if (person.stage === "backToQueue") return travelAlong([seat, laneStart, queue]);
+  if (person.stage === "qualified") return arriveAt(seat, stationSpot("qualified"), stageSeconds, isFurthestStage);
+  if (person.stage === "meeting") return arriveAt(stationSpot("qualified"), stationSpot("meeting"), stageSeconds, isFurthestStage);
+  if (person.stage === "deal") return arriveAt(stationSpot("meeting"), stationSpot("deal"), stageSeconds, true);
+  if (person.stage === "stopped") return arriveAt(seat, stationSpot("stopped"), stageSeconds, true);
+  return fadeAt(seat, 1, 0);
+}
+
+function motionOfPerson(simulation: Simulation, personIndex: number, layout: Layout): Motion {
+  const person = simulation.people[personIndex];
   return {
-    packets: all("packet"),
-    personaPaths,
-    personaPathLengths: personaPaths.map((path) => path.getTotalLength()),
-    channelPaths,
-    channelPathLengths: channelPaths.map((path) => path.getTotalLength()),
-    channelNodes: all("channel"),
-    meterFills: all("meter-fill"),
-    meterCounts: all("meter-count"),
-    replyRings: all("reply-ring"),
-    queueDots: all("queue-dot"),
-    workerGlow: one("worker-glow"),
-    pollPulse: one("poll-pulse"),
-    pollBar: one("poll-bar"),
-    pollCountdown: one("poll-countdown"),
-    roundRobin: one("round-robin"),
-    capacityCheck: one("capacity-check"),
-    queuedCount: one("queued-count"),
-    dayReset: one("day-reset"),
-    statSent: one("stat-sent"),
-    statReplies: one("stat-replies"),
-    statQueued: one("stat-queued"),
-    statWarm: one("stat-warm"),
+    key: `${person.stage} ${person.stageStartedAt}`,
+    stops: stopsOfPerson(person, personIndex, layout),
+    seconds: person.stage === "audience" ? FADE_SECONDS : (STAGE_SECONDS[person.stage] ?? 0),
+    secondsIn: simulation.clockSeconds - person.stageStartedAt,
   };
 }
 
-const ROUTE_BY_LEG: Record<PacketLeg, { isBetweenPersonaAndWorker: boolean; isReply: boolean }> = {
-  toWorker: { isBetweenPersonaAndWorker: true, isReply: false },
-  toChannel: { isBetweenPersonaAndWorker: false, isReply: false },
-  replyToWorker: { isBetweenPersonaAndWorker: false, isReply: true },
-  replyToPersona: { isBetweenPersonaAndWorker: true, isReply: true },
-};
-
-function easeInOut(fraction: number): number {
-  return fraction * fraction * (3 - 2 * fraction);
+function hasDeparted(signal: Signal | undefined): signal is Signal {
+  return signal !== undefined && signal.secondsTravelled >= 0;
 }
 
-function fadeSince(simulation: Simulation, happenedAt: number, fadeSeconds: number): number {
-  const fraction = (simulation.clockSeconds - happenedAt) / fadeSeconds;
-  return Math.max(0, 1 - fraction);
+function motionOfSignal(signal: Signal | undefined, laneIndex: number, layout: Layout): Motion {
+  const start = layout.signalStarts[laneIndex];
+  const end = layout.signalEnds[laneIndex];
+  if (!hasDeparted(signal)) return { key: "hidden", stops: fadeAt(start, 0, 0), seconds: 0, secondsIn: 0 };
+  return {
+    key: `signal ${signal.id}`,
+    stops: travelAlong(signal.leg === "toPerson" ? [start, end] : [end, start]),
+    seconds: SIGNAL_SECONDS,
+    secondsIn: signal.secondsTravelled,
+  };
+}
+
+type Playing = Map<Element, string>;
+
+type Painter = { playing: Playing; isStill: boolean };
+
+// The browser runs each move on its own; we only speak up when something starts a new move.
+function playOnce(
+  painter: Painter,
+  element: HTMLElement,
+  key: string,
+  keyframes: Keyframe[],
+  seconds: number,
+  secondsIn: number,
+): void {
+  if (painter.playing.get(element) === key) return;
+  painter.playing.set(element, key);
+  for (const previous of element.getAnimations()) previous.cancel();
+  const animation = element.animate(keyframes, { duration: Math.max(seconds, 0.001) * 1000, fill: "both" });
+  animation.currentTime = Math.min(Math.max(secondsIn, 0), seconds) * 1000;
+  if (painter.isStill) animation.pause();
+}
+
+function playMotion(painter: Painter, element: HTMLElement, motion: Motion): void {
+  const keyframes = motion.stops.map((stop) => ({
+    transform: moveTo(stop.point),
+    opacity: stop.opacity,
+    offset: Math.min(1, stop.at),
+    easing: "ease-in-out",
+  }));
+  playOnce(painter, element, motion.key, keyframes, motion.seconds, motion.secondsIn);
+}
+
+function setData(element: HTMLElement, name: string, value: string): void {
+  if (element.dataset[name] !== value) element.dataset[name] = value;
 }
 
 function showText(element: Element, text: string): void {
   if (element.textContent !== text) element.textContent = text;
 }
 
-function formatCount(count: number): string {
-  return count.toLocaleString("en-US");
+type DiagramElements = {
+  people: HTMLElement[];
+  signals: HTMLElement[];
+  outcomeWords: HTMLElement[];
+  laneHeads: HTMLElement[];
+  weekdays: HTMLElement[];
+  needle: HTMLElement;
+  sendingStatus: HTMLElement;
+  counters: Record<"sent" | "replies" | "positive" | "meetings", HTMLElement>;
+};
+
+function collectElements(root: HTMLElement): DiagramElements {
+  const all = (name: string) => Array.from(root.querySelectorAll<HTMLElement>(`[data-sq="${name}"]`));
+  return {
+    people: all("person"),
+    signals: all("signal"),
+    outcomeWords: all("outcome-word"),
+    laneHeads: all("lane-head"),
+    weekdays: all("weekday"),
+    needle: all("needle")[0],
+    sendingStatus: all("sending-status")[0],
+    counters: {
+      sent: all("count-sent")[0],
+      replies: all("count-replies")[0],
+      positive: all("count-positive")[0],
+      meetings: all("count-meetings")[0],
+    },
+  };
 }
 
-function formatWarmMailboxes(warm: number): string {
-  return `${formatCount(warm)} / ${formatCount(MAILBOXES_TOTAL)}`;
+function paintPeople(painter: Painter, elements: DiagramElements, simulation: Simulation, layout: Layout): void {
+  simulation.people.forEach((person, personIndex) => {
+    const element = elements.people[personIndex];
+    playMotion(painter, element, motionOfPerson(simulation, personIndex, layout));
+    setData(element, "stage", person.stage);
+    setData(element, "part", PART_BY_STAGE[person.stage] ?? channelOf(person));
+  });
 }
 
-function paintPacket(elements: DiagramElements, node: SVGGElement, packet: Packet | undefined): void {
-  if (!packet) {
-    node.setAttribute("visibility", "hidden");
-    return;
-  }
-  const route = ROUTE_BY_LEG[packet.leg];
-  const channelIndex = CHANNELS.findIndex((channel) => channel.id === packet.channelId);
-  const path = route.isBetweenPersonaAndWorker
-    ? elements.personaPaths[packet.personaIndex]
-    : elements.channelPaths[channelIndex];
-  const pathLength = route.isBetweenPersonaAndWorker
-    ? elements.personaPathLengths[packet.personaIndex]
-    : elements.channelPathLengths[channelIndex];
-  const travelled = easeInOut(Math.min(1, packet.secondsTravelled / LEG_SECONDS));
-  // Replies run the same line backwards: channel to worker to persona.
-  const point = path.getPointAtLength(pathLength * (route.isReply ? 1 - travelled : travelled));
-  node.setAttribute("transform", `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`);
-  node.setAttribute("visibility", "visible");
-  node.dataset.tone = route.isReply ? "reply" : packet.channelId;
-}
+function paintLanes(painter: Painter, elements: DiagramElements, simulation: Simulation, layout: Layout): void {
+  CHANNELS.forEach((channel, laneIndex) => {
+    const signal = simulation.signals.find((candidate) => candidate.channelId === channel.id);
+    const signalElement = elements.signals[laneIndex];
+    playMotion(painter, signalElement, motionOfSignal(signal, laneIndex, layout));
+    const outcome = hasDeparted(signal) ? signal.outcome : null;
+    setData(signalElement, "kind", outcome ?? "sent");
+    setData(signalElement, "part", outcome ? `reply ${channel.id}` : channel.id);
 
-function paintChannels(elements: DiagramElements, simulation: Simulation): void {
-  CHANNELS.forEach((channel, index) => {
+    const word = elements.outcomeWords[laneIndex];
+    setData(word, "shown", String(outcome !== null));
+    if (outcome) {
+      showText(word, channel.outcomeWords[outcome]);
+      setData(word, "kind", outcome);
+    }
+
     const sentToday = simulation.sentTodayByChannel[channel.id];
-    const isAtLimit = sentToday >= channel.dailyLimit;
-    const filled = (sentToday / channel.dailyLimit) * LIMIT_MARKER_AT;
-    elements.meterFills[index].style.transform = `scaleX(${filled.toFixed(3)})`;
-    elements.channelNodes[index].dataset.atLimit = String(isAtLimit);
-    const count = `${sentToday}/${channel.dailyLimit}`;
-    showText(elements.meterCounts[index], isAtLimit ? `${count} · full today` : count);
+    const head = elements.laneHeads[laneIndex];
+    setData(head, "sent", String(sentToday));
+    setData(head, "full", String(sentToday >= channel.dailyLimit));
   });
-  const hoursUntilReset = Math.ceil((simulation.secondsUntilNewDay / DAY_SECONDS) * 24);
-  showText(elements.dayReset, `limits reset in ${String(hoursUntilReset).padStart(2, "0")}h`);
 }
 
-function paintWorker(elements: DiagramElements, simulation: Simulation): void {
-  const pulse = fadeSince(simulation, simulation.lastPolledAt, 0.9);
-  elements.pollPulse.setAttribute("r", (4 + (1 - pulse) * 10).toFixed(1));
-  elements.pollPulse.style.opacity = pulse.toFixed(2);
-  elements.workerGlow.style.opacity = (pulse * 0.7).toFixed(2);
+function paintCampaign(painter: Painter, elements: DiagramElements, simulation: Simulation): void {
+  const acrossTheDay = [{ transform: "translateX(0%)" }, { transform: "translateX(100%)" }];
+  playOnce(painter, elements.needle, `day ${simulation.dayIndex}`, acrossTheDay, DAY_SECONDS, simulation.secondsIntoDay);
+  const today = simulation.dayIndex % WEEKDAYS.length;
+  elements.weekdays.forEach((weekday, index) => setData(weekday, "today", String(index === today)));
+  const isSending = isSendWindowOpen(simulation);
+  showText(elements.sendingStatus, isSending ? "Sending" : "After hours");
+  setData(elements.sendingStatus, "sending", String(isSending));
+  showText(elements.counters.sent, String(simulation.totals.sent));
+  showText(elements.counters.replies, String(simulation.totals.replies));
+  showText(elements.counters.positive, String(simulation.totals.positive));
+  showText(elements.counters.meetings, String(simulation.totals.meetings));
+}
 
-  const waited = 1 - Math.max(0, simulation.secondsUntilNextPoll) / POLL_SECONDS;
-  elements.pollBar.style.transform = `scaleX(${waited.toFixed(3)})`;
-  const realSecondsUntilPoll = Math.ceil((1 - waited) * 30);
-  showText(elements.pollCountdown, `next check ${String(realSecondsUntilPoll).padStart(2, "0")}s`);
-  showText(elements.roundRobin, `→ ${PERSONAS[simulation.nextPersonaIndex].organization}`);
+function paintSimulation(painter: Painter, elements: DiagramElements, simulation: Simulation, layout: Layout): void {
+  paintPeople(painter, elements, simulation, layout);
+  paintLanes(painter, elements, simulation, layout);
+  paintCampaign(painter, elements, simulation);
+}
 
-  const check = simulation.lastCapacityCheck;
-  if (check) {
-    const channelName = CHANNELS.find((channel) => channel.id === check.channelId)?.name ?? check.channelId;
-    showText(elements.capacityCheck, `${channelName} → ${check.wasDispatched ? "send" : "wait"}`);
-    elements.capacityCheck.dataset.tone = check.wasDispatched ? check.channelId : "held";
+// Moves already handed to the browser keep running on their own, so freeze and thaw them with the loop.
+function freezeMoves(root: HTMLElement): void {
+  for (const animation of root.getAnimations({ subtree: true })) {
+    if (animation.playState === "running") animation.pause();
   }
-
-  showText(elements.queuedCount, String(simulation.queuedSteps.length));
-  elements.queueDots.forEach((dot, index) => {
-    const queuedStep = simulation.queuedSteps[index];
-    dot.setAttribute("visibility", queuedStep ? "visible" : "hidden");
-    if (queuedStep) dot.dataset.tone = queuedStep.channelId;
-  });
 }
 
-function paintStats(elements: DiagramElements, simulation: Simulation): void {
-  const stats = feedStatsOf(simulation);
-  showText(elements.statSent, formatCount(stats.sentToday));
-  showText(elements.statReplies, formatCount(stats.replies));
-  showText(elements.statQueued, formatCount(stats.queuedByLimit));
-  showText(elements.statWarm, formatWarmMailboxes(stats.mailboxesWarm));
+function thawMoves(root: HTMLElement): void {
+  for (const animation of root.getAnimations({ subtree: true })) {
+    if (animation.playState === "paused") animation.play();
+  }
 }
 
-function paintSimulation(elements: DiagramElements, simulation: Simulation): void {
-  const departedPackets = simulation.packets.filter((packet) => packet.secondsTravelled >= 0);
-  elements.packets.forEach((node, index) => paintPacket(elements, node, departedPackets[index]));
-  elements.replyRings.forEach((ring, personaIndex) => {
-    const repliedAt = simulation.lastRepliedAtByPersona[personaIndex];
-    ring.style.opacity = fadeSince(simulation, repliedAt, 2).toFixed(2);
-  });
-  paintChannels(elements, simulation);
-  paintWorker(elements, simulation);
-  paintStats(elements, simulation);
-}
+type GlyphName = ChannelId | "person" | "positive" | "negative" | "noAnswer";
 
-function PersonaNode({ personaIndex, box }: { personaIndex: number; box: Box }) {
-  const persona = PERSONAS[personaIndex];
-  const middle = middleOf(box);
-  const channelMix = Array.from(new Set(persona.sequence));
+const GLYPH_PATHS: Record<GlyphName, string> = {
+  person: "M8 8.2a2.9 2.9 0 1 0 0-5.8 2.9 2.9 0 0 0 0 5.8ZM2.6 14.6c.5-3 2.6-4.6 5.4-4.6s4.9 1.6 5.4 4.6Z",
+  email: "M2 4h12v8.5H2zM2.3 4.4 8 9l5.7-4.6",
+  linkedin: "M3.6 7v6M3.6 3.6v.4M7.4 13V7M7.4 9.6a2.6 2.6 0 0 1 5.2 0V13",
+  voice: "M3 6.5v3M6.3 4v8M9.7 2v12M13 5.5v5",
+  dialer: "M4.2 2h2.6l1.2 3.4-1.7 1.1a7.5 7.5 0 0 0 3.2 3.2l1.1-1.7L14 9.2v2.6c0 1.2-1 2.2-2.2 2.2A9.8 9.8 0 0 1 2 4.2C2 3 3 2 4.2 2Z",
+  positive: "M3 8.5l3.2 3.2L13 4.8",
+  negative: "M4 4l8 8M12 4l-8 8",
+  noAnswer: "M4 8h8",
+};
+
+function Glyph({ name }: { name: GlyphName }) {
   return (
-    <g>
-      <rect className="sq-node" x={box.x} y={box.y} width={box.width} height={box.height} rx={10} />
-      <rect
-        className="sq-reply-ring"
-        data-sq="reply-ring"
-        x={box.x}
-        y={box.y}
-        width={box.width}
-        height={box.height}
-        rx={10}
-      />
-      <circle className="sq-avatar" cx={box.x + 20} cy={middle} r={9} />
-      <circle className="sq-avatar-head" cx={box.x + 20} cy={middle} r={3} />
-      <text className="sq-title" x={box.x + 38} y={middle - 2}>
-        {persona.title}
-      </text>
-      <text className="sq-detail" x={box.x + 38} y={middle + 12}>
-        team · {persona.organization}
-      </text>
-      {channelMix.map((channelId, order) => (
-        <circle
-          key={channelId}
-          className="sq-tone-dot"
-          data-tone={channelId}
-          cx={box.x + box.width - 14 - order * 11}
-          cy={middle}
-          r={3.5}
-        />
-      ))}
-    </g>
-  );
-}
-
-function ChannelNode({ channelIndex, box }: { channelIndex: number; box: Box }) {
-  const channel = CHANNELS[channelIndex];
-  const trackX = box.x + 14;
-  const trackWidth = box.width - 28;
-  const meterY = box.y + box.height - 16;
-  const limitX = trackX + trackWidth * LIMIT_MARKER_AT;
-  return (
-    <g className="sq-channel" data-sq="channel" data-tone={channel.id} data-at-limit="false">
-      <rect className="sq-node" x={box.x} y={box.y} width={box.width} height={box.height} rx={10} />
-      <circle className="sq-tone-dot" cx={box.x + 18} cy={box.y + 19} r={4} />
-      <text className="sq-title" x={box.x + 30} y={box.y + 23}>
-        {channel.name}
-      </text>
-      <text className="sq-detail sq-meter-count" data-sq="meter-count" x={box.x + box.width - 14} y={box.y + 23} textAnchor="end">
-        0/{channel.dailyLimit}
-      </text>
-      <text className="sq-detail" x={box.x + 14} y={box.y + 39}>
-        {channel.providers}
-      </text>
-      <rect className="sq-meter-track" x={trackX} y={meterY} width={trackWidth} height={4} rx={2} />
-      <rect className="sq-meter-fill" data-sq="meter-fill" x={trackX} y={meterY} width={trackWidth} height={4} rx={2} />
-      <line className="sq-limit-marker" x1={limitX} x2={limitX} y1={meterY - 4} y2={meterY + 8} />
-    </g>
-  );
-}
-
-function WorkerNode({ box }: { box: Box }) {
-  const left = box.x + 16;
-  const right = box.x + box.width - 16;
-  const rowY = (row: number) => box.y + 62 + row * 22;
-  return (
-    <g>
-      <rect className="sq-node sq-worker" x={box.x} y={box.y} width={box.width} height={box.height} rx={12} />
-      <rect
-        className="sq-worker-glow"
-        data-sq="worker-glow"
-        x={box.x}
-        y={box.y}
-        width={box.width}
-        height={box.height}
-        rx={12}
-      />
-      <circle className="sq-poll-pulse" data-sq="poll-pulse" cx={left + 4} cy={box.y + 22} r={4} />
-      <circle className="sq-heartbeat" cx={left + 4} cy={box.y + 22} r={4} />
-      <text className="sq-worker-name" x={left + 16} y={box.y + 26}>
-        Sequencer
-      </text>
-      <text className="sq-detail" data-sq="poll-countdown" x={right} y={box.y + 26} textAnchor="end">
-        next check 30s
-      </text>
-      <rect className="sq-meter-track" x={left} y={box.y + 37} width={right - left} height={2} />
-      <rect className="sq-poll-bar" data-sq="poll-bar" x={left} y={box.y + 37} width={right - left} height={2} />
-
-      <text className="sq-detail" x={left} y={rowY(0)}>
-        taking turns
-      </text>
-      <text className="sq-value" data-sq="round-robin" x={right} y={rowY(0)} textAnchor="end">
-        → {PERSONAS[0].organization}
-      </text>
-      <text className="sq-detail" x={left} y={rowY(1)}>
-        room today?
-      </text>
-      <text className="sq-value sq-toned" data-sq="capacity-check" x={right} y={rowY(1)} textAnchor="end">
-        checking
-      </text>
-      <text className="sq-detail" x={left} y={rowY(2)}>
-        plans ahead
-      </text>
-      <text className="sq-value" x={right} y={rowY(2)} textAnchor="end">
-        next 2 steps
-      </text>
-      <text className="sq-detail" x={left} y={rowY(3)}>
-        waiting for tomorrow
-      </text>
-      <text className="sq-value" data-sq="queued-count" x={right} y={rowY(3)} textAnchor="end">
-        0
-      </text>
-      {Array.from({ length: QUEUE_DOT_COUNT }, (_, index) => (
-        <circle
-          key={index}
-          className="sq-queue-dot"
-          data-sq="queue-dot"
-          cx={left + 4 + index * 12}
-          cy={box.y + 146}
-          r={3.5}
-          visibility="hidden"
-        />
-      ))}
-    </g>
+    <svg className="sq-glyph" data-glyph={name} viewBox="0 0 16 16" aria-hidden="true">
+      <path d={GLYPH_PATHS[name]} />
+    </svg>
   );
 }
 
 const DIAGRAM_DESCRIPTION =
-  "Animated diagram of Sequencer. Five kinds of people to reach - VP Sales, Head of Talent, Founder, " +
-  "RevOps Lead and CTO - flow into Sequencer, which takes turns across customer teams and checks each " +
-  "channel has room today before sending by email, LinkedIn, AI call or a rep's dialer. Each channel " +
-  "has a daily safe limit; when it is full, the next steps wait for tomorrow. Replies flow back and " +
-  "stop that person's plan.";
+  "Animated diagram of a Sequencer campaign. People from the audience - VP Sales, RevOps and Founders - " +
+  "are released in small batches during the send window. Each gets an email, a LinkedIn message, an AI call " +
+  "or a dialer task, within that channel's daily limit. A positive reply moves the person to Qualified, " +
+  "then Meeting, then Deal. A negative reply stops their plan.";
 
-const LEGEND: { tone: string; label: string }[] = [
-  ...CHANNELS.map((channel) => ({ tone: channel.id, label: channel.name })),
-  { tone: "reply", label: "Replied" },
-];
+/** Which part of the campaign to light up; everything else steps back. */
+export type SequencerFocus = ChannelId | "audience" | "schedule" | "worker" | "reply" | "deal";
 
-export type SequencerFocus = ChannelId | "reply";
-
-/** `focus` dims everything except one channel (or the replies) so a caption can talk about it. */
 export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const simulationRef = useRef<Simulation | null>(null);
   const isNarrow = useMediaQuery("(max-width: 820px)");
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const layout = isNarrow ? NARROW_LAYOUT : WIDE_LAYOUT;
-  const initialStats = feedStatsOf(INITIAL_SIMULATION);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const elements = collectElements(root);
+    const painter: Painter = { playing: new Map(), isStill: prefersReducedMotion };
     if (!simulationRef.current) {
       simulationRef.current = fastForward(createSimulation(), WARM_START_SECONDS, Math.random);
     }
-    paintSimulation(elements, simulationRef.current);
+    paintSimulation(painter, elements, simulationRef.current, layout);
     if (prefersReducedMotion) return;
 
     let frameRequest = 0;
@@ -452,12 +451,16 @@ export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
       lastFrameAt = now;
       const advanced = advanceSimulation(simulationRef.current ?? createSimulation(), elapsedSeconds, Math.random);
       simulationRef.current = advanced;
-      paintSimulation(elements, advanced);
+      paintSimulation(painter, elements, advanced, layout);
     };
 
     const runOnlyWhileVisible = () => {
       cancelAnimationFrame(frameRequest);
-      if (!isOnScreen || document.hidden) return;
+      if (!isOnScreen || document.hidden) {
+        freezeMoves(root);
+        return;
+      }
+      thawMoves(root);
       lastFrameAt = performance.now();
       frameRequest = requestAnimationFrame(drawFrame);
     };
@@ -471,102 +474,205 @@ export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
 
     return () => {
       cancelAnimationFrame(frameRequest);
+      root.getAnimations({ subtree: true }).forEach((move) => move.cancel());
       observer.disconnect();
       document.removeEventListener("visibilitychange", runOnlyWhileVisible);
     };
-  }, [isNarrow, prefersReducedMotion]);
+  }, [layout, prefersReducedMotion]);
 
-  const channelColumn = layout.channelBoxes[0];
+  const card = layout.workerCard;
+  const stageStyle = { aspectRatio: `100 / ${layout.height}` };
+  const cardStyle = { ...placeAt(card), width: `${card.width}cqw`, height: `${card.height}cqw` };
 
   return (
-    <div className="sq-root" ref={rootRef} data-narrow={isNarrow} data-focus={focus}>
-      <svg
-        className="sq-diagram"
-        viewBox={`0 0 ${layout.viewBoxWidth} ${layout.viewBoxHeight}`}
-        role="img"
-        aria-label={DIAGRAM_DESCRIPTION}
-      >
-        <text className="sq-heading" x={layout.personaBoxes[0].x} y={layout.personaBoxes[0].y - 12}>
-          PEOPLE TO REACH
-        </text>
-        <text className="sq-heading" x={layout.workerBox.x} y={layout.workerBox.y - 12}>
-          RUNS THE PLAN
-        </text>
-        <text className="sq-heading" x={channelColumn.x} y={channelColumn.y - 12}>
-          CHANNELS
-        </text>
-        <text
-          className="sq-detail"
-          data-sq="day-reset"
-          x={channelColumn.x + channelColumn.width}
-          y={channelColumn.y - 12}
-          textAnchor="end"
-        >
-          limits reset in 24h
-        </text>
-
-        {layout.personaPaths.map((path, index) => (
-          <path key={index} className="sq-wire" data-sq="persona-path" d={path} />
-        ))}
-        {layout.channelPaths.map((path, index) => (
-          <path key={index} className="sq-wire" data-sq="channel-path" data-tone={CHANNELS[index].id} d={path} />
-        ))}
-
-        {layout.personaBoxes.map((box, index) => (
-          <PersonaNode key={index} personaIndex={index} box={box} />
-        ))}
-        <WorkerNode box={layout.workerBox} />
-        {layout.channelBoxes.map((box, index) => (
-          <ChannelNode key={index} channelIndex={index} box={box} />
-        ))}
-
-        {Array.from({ length: PACKET_POOL_SIZE }, (_, index) => (
-          <g key={index} className="sq-packet" data-sq="packet" visibility="hidden">
-            <circle className="sq-packet-halo" r={7} />
-            <circle className="sq-packet-core" r={3} />
-          </g>
-        ))}
-      </svg>
-
-      <ul className="sq-legend">
-        {LEGEND.map((entry) => (
-          <li key={entry.tone} data-tone={entry.tone}>
-            <span className="sq-swatch" />
-            {entry.label}
-          </li>
-        ))}
-        <li data-tone="held">
-          <span className="sq-swatch sq-swatch-ring" />
-          Waiting for tomorrow
-        </li>
-        <li>
-          <span className="sq-swatch-limit" />
-          Daily safe limit
-        </li>
-      </ul>
-
-      <dl className="sq-stats">
-        <div>
-          <dt>sent today</dt>
-          <dd data-sq="stat-sent">{formatCount(initialStats.sentToday)}</dd>
+    <div className="sq-root on-surface" ref={rootRef} data-narrow={isNarrow} data-focus={focus}>
+      <div className="sq-campaign">
+        <div className="sq-campaign-name" data-part="schedule">
+          <span className="sq-heading">Campaign</span>
+          <span className="sq-sending" data-sq="sending-status" data-sending="true">
+            Sending
+          </span>
         </div>
-        <div>
-          <dt>replies</dt>
-          <dd data-sq="stat-replies">{formatCount(initialStats.replies)}</dd>
+        <div className="sq-schedule" data-part="schedule">
+          <div className="sq-weekdays">
+            {WEEKDAYS.map((weekday, index) => (
+              <span key={weekday} data-sq="weekday" data-today={index === 0}>
+                {weekday}
+              </span>
+            ))}
+          </div>
+          <div className="sq-day">
+            <span className="sq-send-window" />
+            <span className="sq-needle" data-sq="needle" />
+          </div>
+          <div className="sq-hours">
+            <span>09:00</span>
+            <span>17:00</span>
+          </div>
         </div>
-        <div>
-          <dt>waiting for tomorrow</dt>
-          <dd data-sq="stat-queued">{formatCount(initialStats.queuedByLimit)}</dd>
-        </div>
-        <div>
-          <dt>inboxes ready to send</dt>
-          <dd data-sq="stat-warm">{formatWarmMailboxes(initialStats.mailboxesWarm)}</dd>
-        </div>
-      </dl>
-      <div className="sq-caption">
-        <span>illustrative · one day plays in about {DAY_SECONDS} seconds</span>
+        <dl className="sq-counters">
+          <div>
+            <dt>Sent</dt>
+            <dd data-sq="count-sent">{INITIAL_SIMULATION.totals.sent}</dd>
+          </div>
+          <div>
+            <dt>Replies</dt>
+            <dd data-sq="count-replies">{INITIAL_SIMULATION.totals.replies}</dd>
+          </div>
+          <div data-kind="positive">
+            <dt>Positive</dt>
+            <dd data-sq="count-positive">{INITIAL_SIMULATION.totals.positive}</dd>
+          </div>
+          <div>
+            <dt>Meetings</dt>
+            <dd data-sq="count-meetings">{INITIAL_SIMULATION.totals.meetings}</dd>
+          </div>
+        </dl>
       </div>
 
+      <div className="sq-stage" style={stageStyle} role="img" aria-label={DIAGRAM_DESCRIPTION}>
+        <span className="sq-heading sq-label" data-part="audience" style={placeAt(layout.audienceLabel)}>
+          Audience
+        </span>
+
+        <div className="sq-worker" data-part="worker" style={cardStyle} />
+        <span className="sq-worker-name sq-label" data-part="worker" style={placeAt(layout.workerLabel)}>
+          Sequencer
+        </span>
+        <span className="sq-heading sq-label" data-part="worker" style={placeAt(layout.queueLabel)}>
+          Queue
+        </span>
+        {layout.queueSpots.map((spot, index) => (
+          <span key={index} className="sq-spot" data-part="worker" style={placeAt(spot)} />
+        ))}
+
+        {CHANNELS.map((channel, laneIndex) => (
+          <div key={channel.id} className="sq-lane-parts" data-tone={channel.id}>
+            <span
+              className="sq-lane"
+              data-part={channel.id}
+              style={lineBetween(layout.laneStarts[laneIndex], layout.seats[laneIndex])}
+            />
+            <span className="sq-spot" data-part={channel.id} style={placeAt(layout.seats[laneIndex])} />
+            <span
+              className="sq-lane-head"
+              data-sq="lane-head"
+              data-part={`${channel.id} limits`}
+              data-sent="0"
+              data-full="false"
+              style={placeAt(layout.laneHeads[laneIndex])}
+            >
+              <span className="sq-lane-name">
+                <Glyph name={channel.id} />
+                {channel.name}
+              </span>
+              <span className="sq-gauge">
+                <span>
+                  {Array.from({ length: channel.dailyLimit }, (_, pipIndex) => (
+                    <i key={pipIndex} />
+                  ))}
+                </span>
+                <b>Full</b>
+              </span>
+            </span>
+            <span
+              className="sq-outcome-word"
+              data-sq="outcome-word"
+              data-part={`reply ${channel.id}`}
+              data-shown="false"
+              style={placeAt(layout.outcomeWords[laneIndex])}
+            />
+          </div>
+        ))}
+
+        <span
+          className="sq-deal-path"
+          data-part="deal"
+          style={lineBetween(layout.stations.qualified, layout.stations.deal)}
+        />
+        {STATIONS.map((station) => (
+          <div key={station.id} className="sq-station" data-station={station.id} data-part={station.id === "stopped" ? "reply" : "deal"}>
+            <span className="sq-spot" style={placeAt(layout.stations[station.id])}>
+              {station.id === "deal" && <Glyph name="positive" />}
+            </span>
+            <span className="sq-station-name sq-label" style={placeAt(layout.stationLabels[station.id])}>
+              {station.label}
+            </span>
+          </div>
+        ))}
+
+        {INITIAL_SIMULATION.people.map((person, personIndex) => (
+          <div
+            key={personIndex}
+            className="sq-mover sq-person"
+            data-sq="person"
+            data-persona={person.personaIndex}
+            data-stage="audience"
+            data-part="audience"
+            style={{ transform: moveTo(layout.poolSpots[personIndex]) }}
+          >
+            <span className="sq-face">
+              <Glyph name="person" />
+            </span>
+            <span className="sq-mark sq-mark-deal">
+              <Glyph name="positive" />
+            </span>
+            <span className="sq-mark sq-mark-stopped">
+              <Glyph name="negative" />
+            </span>
+          </div>
+        ))}
+
+        {CHANNELS.map((channel, laneIndex) => (
+          <div
+            key={channel.id}
+            className="sq-mover sq-signal"
+            data-sq="signal"
+            data-tone={channel.id}
+            data-kind="sent"
+            data-part={channel.id}
+            style={{ transform: moveTo(layout.signalStarts[laneIndex]), opacity: 0 }}
+          >
+            <span className="sq-signal-body">
+              <Glyph name={channel.id} />
+              <Glyph name="positive" />
+              <Glyph name="negative" />
+              <Glyph name="noAnswer" />
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <ul className="sq-legend">
+        {PERSONAS.map((persona, personaIndex) => (
+          <li key={persona.name} data-part="audience">
+            <span className="sq-person sq-legend-person" data-persona={personaIndex}>
+              <span className="sq-face">
+                <Glyph name="person" />
+              </span>
+            </span>
+            {persona.name}
+          </li>
+        ))}
+        <li data-kind="positive" data-part="reply">
+          <span className="sq-signal-body">
+            <Glyph name="positive" />
+          </span>
+          Positive
+        </li>
+        <li data-kind="negative" data-part="reply">
+          <span className="sq-signal-body">
+            <Glyph name="negative" />
+          </span>
+          Negative
+        </li>
+        <li data-kind="noAnswer" data-part="reply">
+          <span className="sq-signal-body">
+            <Glyph name="noAnswer" />
+          </span>
+          No answer
+        </li>
+      </ul>
     </div>
   );
 }

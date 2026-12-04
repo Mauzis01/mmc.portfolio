@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { useBelt } from "@/components/belt/useBelt";
-import { PanelFrame, SceneStack, riseOrder, type BeltStep } from "./PanelFrame";
+import { PanelFrame, SceneStack, riseOrder, type BeltStep, type Highlight } from "./PanelFrame";
 
 type SeatActivity = { text: string; tone: "accent" | "success" | "warning" };
 
@@ -10,7 +10,7 @@ type SeatActivity = { text: string; tone: "accent" | "success" | "warning" };
 const STEPS: (BeltStep & { budgetInFocus?: string; activity: SeatActivity[] })[] = [
   {
     pill: "Connect",
-    caption: "Connection requests go out with a personal note, and never more than the seat's budget for the day.",
+    caption: "Requests with a note, inside the daily budget.",
     budgetInFocus: "Connection requests",
     activity: [
       { text: "Connection request sent to Daniel R., with a note", tone: "accent" },
@@ -20,7 +20,7 @@ const STEPS: (BeltStep & { budgetInFocus?: string; activity: SeatActivity[] })[]
   },
   {
     pill: "InMail",
-    caption: "Messages and InMail go out from the rep's own account, so every conversation stays with them.",
+    caption: "Sent from the rep's own account.",
     budgetInFocus: "Messages & InMail",
     activity: [
       { text: "InMail sent to a Head of Talent", tone: "accent" },
@@ -30,7 +30,7 @@ const STEPS: (BeltStep & { budgetInFocus?: string; activity: SeatActivity[] })[]
   },
   {
     pill: "Engage",
-    caption: "Likes, comments and posts keep each account active and human between messages.",
+    caption: "Likes, comments and posts keep accounts human.",
     budgetInFocus: "Likes & comments",
     activity: [
       { text: "Liked Maya's post about hiring", tone: "accent" },
@@ -40,7 +40,7 @@ const STEPS: (BeltStep & { budgetInFocus?: string; activity: SeatActivity[] })[]
   },
   {
     pill: "Warm leads",
-    caption: "Find everyone who engaged with a post, or search and export a list. The warmest people come first.",
+    caption: "People who engaged with a post come first.",
     budgetInFocus: "Profile views",
     activity: [
       { text: "Found 37 people who engaged with your post", tone: "success" },
@@ -50,7 +50,7 @@ const STEPS: (BeltStep & { budgetInFocus?: string; activity: SeatActivity[] })[]
   },
   {
     pill: "Sequencer sync",
-    caption: "The moment someone connects or replies, Sequencer knows and takes the right next step.",
+    caption: "Connections and replies reach Sequencer right away.",
     activity: [
       { text: "Priya M. connected → Sequencer sends her next step", tone: "success" },
       { text: "Omar T. replied → Sequencer stops his plan", tone: "success" },
@@ -66,14 +66,9 @@ const DAILY_BUDGETS = [
   { action: "Likes & comments", used: 9, limit: 45 },
 ];
 
-const ACTIONS = [
-  "Connection requests with notes",
-  "Messages & InMail",
-  "Profile views",
-  "People search & export",
-  "Likes & comments",
-  "People who engaged with a post",
-  "Publishing posts",
+const HIGHLIGHTS: Highlight[] = [
+  { value: "7", label: "LinkedIn actions per seat" },
+  { value: "4", label: "daily limits on every seat" },
 ];
 
 const ACTIVITY_SCENES = STEPS.map((step) => (
@@ -94,10 +89,9 @@ export default function NetrionPanel() {
       accent="secondary"
       company="Netrion Labs · Outbound that books meetings"
       title="Every Sales Navigator seat, run from one place"
-      pitch="I built Netrion so a team can run every LinkedIn Sales Navigator seat it pays for from one place, plugged straight into Sequencer. Each seat has daily safety limits and a warm-up ramp, so accounts don't get restricted."
-      visitUrl="https://netrionlabs.com"
-      pointsLabel="What each seat can do"
-      points={ACTIONS}
+      pitch="Each seat works LinkedIn inside safe daily limits, synced with Sequencer."
+      slug="netrion"
+      highlights={HIGHLIGHTS}
       steps={STEPS}
       belt={belt}
     >

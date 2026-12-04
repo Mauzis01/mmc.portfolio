@@ -5,19 +5,17 @@ import { useBelt } from "@/components/belt/useBelt";
 import { PanelFrame, SceneStack, riseOrder, type BeltStep, type Highlight } from "./PanelFrame";
 
 const STEPS: BeltStep[] = [
-  { pill: "Write", caption: "Write visually or straight in HTML. The preview updates as you type." },
-  { pill: "Preview", caption: "See exactly how it looks on a desktop and on a phone before anyone receives it." },
-  { pill: "AI edit", caption: "Ask for a change in plain words, or let AI rewrite a section. Every version is kept." },
-  { pill: "Schedule", caption: "Pick a time and it goes out to the whole list, delivered at scale through Amazon SES." },
-  { pill: "Subscribers", caption: "New subscribers confirm by email first, so the list stays clean and keeps landing in inboxes." },
+  { pill: "Write", caption: "Visual or HTML, with a live preview." },
+  { pill: "Preview", caption: "Desktop and phone, before anyone receives it." },
+  { pill: "AI edit", caption: "Ask for a change in plain words." },
+  { pill: "Schedule", caption: "Pick a time. Amazon SES delivers it." },
+  { pill: "Subscribers", caption: "Double opt-in keeps the list clean." },
 ];
 
 const HIGHLIGHTS: Highlight[] = [
   { value: "900+", label: "organizations send with it" },
-  { value: "End to end", label: "editor, sending and subscribers, built by me" },
+  { value: "Solo", label: "built end to end" },
 ];
-
-const FEATURES = ["Live preview", "Editable HTML", "AI rewrite and chat-to-edit", "Double opt-in", "Version history"];
 
 const HEADLINE = "What's new in March";
 const HTML_LINES = [`<h1>${HEADLINE}</h1>`, "<p>Three updates worth", "your two minutes.</p>", '<a class="button">Read more</a>'];
@@ -120,11 +118,9 @@ export default function NewsletterPanel() {
       accent="secondary"
       company="Graph8 · Newsletter"
       title="Write it, check it, send it to everyone"
-      pitch="A complete newsletter product I built end to end: an editor with live preview, AI that rewrites on request, scheduling, sending at scale and a subscriber list that stays clean."
-      visitUrl="https://graph8.com"
+      pitch="Editor, AI rewrites, scheduling and a clean subscriber list."
+      slug="newsletter"
       highlights={HIGHLIGHTS}
-      pointsLabel="In the box"
-      points={FEATURES}
       steps={STEPS}
       belt={belt}
     >

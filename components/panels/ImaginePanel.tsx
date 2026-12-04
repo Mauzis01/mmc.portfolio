@@ -7,25 +7,25 @@ import { PanelFrame, SceneStack, riseOrder, type BeltStep } from "./PanelFrame";
 const STEPS: (BeltStep & { result: string; resultLabel: string })[] = [
   {
     pill: "SDKs",
-    caption: "I rebuilt the TypeScript and Python SDKs so companies could buy and build on Imagine's GenAI.",
+    caption: "TypeScript and Python SDKs, rebuilt for sale.",
     result: "1,000+",
     resultLabel: "enterprise customers",
   },
   {
     pill: "Payments",
-    caption: "A payments dashboard that made resolving customer disputes four times faster.",
+    caption: "A dashboard that settles disputes 4x faster.",
     result: "4x",
     resultLabel: "faster dispute resolution",
   },
   {
     pill: "Tracing",
-    caption: "Tracing follows a request across every service, which cut the time spent debugging by 30%.",
+    caption: "One request, followed across every service.",
     result: "30%",
     resultLabel: "less time spent debugging",
   },
   {
     pill: "Flags",
-    caption: "Feature flags stay in sync for more than 20 million users, so everyone gets the right version of the app.",
+    caption: "Every user gets the right version.",
     result: "20M+",
     resultLabel: "users kept in sync",
   },
@@ -104,7 +104,8 @@ export default function ImaginePanel() {
       accent="brand"
       company="Vyro.ai · Imagine"
       title="Consumer GenAI, made ready to sell to enterprises"
-      pitch="Imagine is a consumer GenAI app with tens of millions of users. I rebuilt its SDKs so the same GenAI could be sold commercially, and built the tools the team needed to run it."
+      pitch="Rebuilt the SDKs, and the tools the team runs on."
+      slug="imagine"
       steps={STEPS}
       belt={belt}
     >

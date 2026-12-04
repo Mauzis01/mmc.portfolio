@@ -8,11 +8,131 @@ export type Palette = {
   swatches: string[];
   defaultPrimary: number;
   defaultSecondary: number;
+  /** A coloured page behind the cards, with the text and accent that read on it. Without it the page uses the card colours. */
+  desk?: { bg: string; text: string; muted: string; line: string; lineStrong: string; accent: string; success: string; error: string };
+  /** Good and bad reply colours on the cards. Without it the mode's defaults apply. */
+  status?: { success: string; warning: string; error: string };
 };
 
-export type ThemeChoice = { paletteId: string; primary: number; secondary: number };
+/** display, body and mono name the CSS variables next/font defines in app/layout.tsx. */
+export type FontPair = { id: string; name: string; display: string; body: string; mono: string };
+
+export const FONT_PAIRS: FontPair[] = [
+  { id: "bricolage", name: "Bricolage Grotesque · IBM Plex Mono", display: "--font-bricolage", body: "--font-bricolage", mono: "--font-plex-mono" },
+  { id: "space-grotesk", name: "Space Grotesk · JetBrains Mono", display: "--font-space-grotesk", body: "--font-space-grotesk", mono: "--font-jetbrains-mono" },
+  { id: "sora", name: "Sora · Space Mono", display: "--font-sora", body: "--font-sora", mono: "--font-space-mono" },
+  { id: "unbounded", name: "Unbounded + Inter · JetBrains Mono", display: "--font-unbounded", body: "--font-inter", mono: "--font-jetbrains-mono" },
+  { id: "chakra", name: "Chakra Petch · IBM Plex Mono", display: "--font-chakra", body: "--font-chakra", mono: "--font-plex-mono" },
+  { id: "geist", name: "Geist · Geist Mono", display: "--font-geist", body: "--font-geist", mono: "--font-geist-mono" },
+];
+
+export type ThemeChoice = { paletteId: string; primary: number; secondary: number; fontPairId: string };
+
+const INK = { bg: "#0d0c0a", surface: "#181613", surface2: "#22201c", line: "#35312b", lineStrong: "#4d483f", text: "#f6f1e7", muted: "#aba393" };
+const PAPER = { bg: "#ece6d8", surface: "#fbf7ee", surface2: "#f1ecdf", line: "#d9d2c1", lineStrong: "#bfb7a3", text: "#1a1712", muted: "#5b5548" };
+const ON_INK = { success: "#5fe08a", warning: "#ffc24a", error: "#ff8577" };
+const ON_PAPER = { success: "#1a6b35", warning: "#8a5a00", error: "#b8321f" };
 
 export const PALETTES: Palette[] = [
+  {
+    id: "safety-orange",
+    name: "Safety Orange",
+    mode: "dark",
+    desk: { bg: "#ff5f1f", text: "#160d06", muted: "#3b1705", line: "#160d0633", lineStrong: "#160d06b3", accent: "#160d06", success: "#05250d", error: "#4a0410" },
+    base: INK,
+    status: ON_INK,
+    swatches: ["#ff6a2b", "#c8f04a", "#6fd3ff", "#ffd23f"],
+    defaultPrimary: 0,
+    defaultSecondary: 1,
+  },
+  {
+    id: "acid-lime",
+    name: "Acid Lime",
+    mode: "dark",
+    desk: { bg: "#c6f432", text: "#121a05", muted: "#35420f", line: "#121a0533", lineStrong: "#121a05b3", accent: "#121a05", success: "#14521f", error: "#8f1420" },
+    base: { bg: "#0b0e07", surface: "#151a0f", surface2: "#1e2416", line: "#2f3723", lineStrong: "#454f34", text: "#f2f6e6", muted: "#a5ad94" },
+    status: ON_INK,
+    swatches: ["#c6f432", "#ff7ad9", "#6fd3ff", "#ffb84a"],
+    defaultPrimary: 0,
+    defaultSecondary: 1,
+  },
+  {
+    id: "signal-yellow",
+    name: "Signal Yellow",
+    mode: "dark",
+    desk: { bg: "#ffd60a", text: "#17140a", muted: "#473c05", line: "#17140a33", lineStrong: "#17140ab3", accent: "#17140a", success: "#14521f", error: "#8f1420" },
+    base: INK,
+    status: ON_INK,
+    swatches: ["#ffd60a", "#ff6b4a", "#7cc4ff", "#b8a1ff"],
+    defaultPrimary: 0,
+    defaultSecondary: 1,
+  },
+  {
+    id: "cobalt",
+    name: "Cobalt + Paper",
+    mode: "light",
+    desk: { bg: "#1f44ff", text: "#ffffff", muted: "#dbe1ff", line: "#ffffff40", lineStrong: "#ffffffb3", accent: "#ffe14a", success: "#9dffb0", error: "#ffd0c9" },
+    base: PAPER,
+    status: ON_PAPER,
+    swatches: ["#1f44ff", "#d6401a", "#0f7a55", "#7a35e0"],
+    defaultPrimary: 0,
+    defaultSecondary: 1,
+  },
+  {
+    id: "forest-lime",
+    name: "Forest + Lime",
+    mode: "dark",
+    desk: { bg: "#0f5c3a", text: "#f1f7e4", muted: "#c5d9c2", line: "#f1f7e42e", lineStrong: "#f1f7e4b3", accent: "#c6f432", success: "#9dffb0", error: "#ffc2b8" },
+    base: { bg: "#08110c", surface: "#0f1a14", surface2: "#17241c", line: "#26372c", lineStrong: "#3a5143", text: "#f1f7e4", muted: "#a3b3a4" },
+    status: ON_INK,
+    swatches: ["#c6f432", "#ffb84a", "#7fd6ff", "#ff8fb1"],
+    defaultPrimary: 0,
+    defaultSecondary: 1,
+  },
+  {
+    id: "terracotta",
+    name: "Terracotta + Paper",
+    mode: "light",
+    desk: { bg: "#dd6a45", text: "#1c0d07", muted: "#3d1608", line: "#1c0d0733", lineStrong: "#1c0d07b3", accent: "#1c0d07", success: "#05250d", error: "#4a0410" },
+    base: PAPER,
+    status: ON_PAPER,
+    swatches: ["#b8432b", "#1f6f5c", "#2d4a8a", "#8a5a00"],
+    defaultPrimary: 0,
+    defaultSecondary: 1,
+  },
+  {
+    id: "lilac",
+    name: "Lilac",
+    mode: "dark",
+    desk: { bg: "#b9a5ff", text: "#150f2e", muted: "#35296b", line: "#150f2e33", lineStrong: "#150f2eb3", accent: "#150f2e", success: "#0f4a1c", error: "#7a0f1c" },
+    base: { bg: "#0d0b1c", surface: "#161330", surface2: "#201c40", line: "#322c5c", lineStrong: "#49427d", text: "#f3f0ff", muted: "#aea7d1" },
+    status: ON_INK,
+    swatches: ["#b9a5ff", "#ffd23f", "#5fe0c0", "#ff8fb1"],
+    defaultPrimary: 0,
+    defaultSecondary: 1,
+  },
+  {
+    id: "mint",
+    name: "Mint",
+    mode: "dark",
+    desk: { bg: "#5fe3b3", text: "#06231a", muted: "#0f4534", line: "#06231a33", lineStrong: "#06231ab3", accent: "#06231a", success: "#0b4a1f", error: "#7a0f1c" },
+    base: { bg: "#07120f", surface: "#0e1b17", surface2: "#162621", line: "#253b34", lineStrong: "#3a564d", text: "#eefaf5", muted: "#9fb5ad" },
+    status: ON_INK,
+    swatches: ["#5fe3b3", "#ffb84a", "#8fb4ff", "#ff8fb1"],
+    defaultPrimary: 0,
+    defaultSecondary: 1,
+  },
+  {
+    id: "sky-blueprint",
+    name: "Sky Blueprint",
+    mode: "light",
+    desk: { bg: "#4fb6ff", text: "#061a2e", muted: "#0f3557", line: "#061a2e33", lineStrong: "#061a2eb3", accent: "#061a2e", success: "#0b4a1f", error: "#7a0f1c" },
+    base: PAPER,
+    status: ON_PAPER,
+    swatches: ["#0b5cad", "#d6401a", "#0f7a55", "#7a35e0"],
+    defaultPrimary: 0,
+    defaultSecondary: 1,
+  },
   {
     id: "sunny-beach",
     name: "Sunny Beach Day",
@@ -82,6 +202,7 @@ export const DEFAULT_CHOICE: ThemeChoice = {
   paletteId: PALETTES[0].id,
   primary: PALETTES[0].defaultPrimary,
   secondary: PALETTES[0].defaultSecondary,
+  fontPairId: FONT_PAIRS[0].id,
 };
 
 const STATUS_COLOURS = {
@@ -98,7 +219,7 @@ function readableTextOn(hexColour: string): string {
   const channels = [1, 3, 5].map((start) => parseInt(hexColour.slice(start, start + 2), 16) / 255);
   const [red, green, blue] = channels.map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
   const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-  return luminance > 0.35 ? "#14110a" : "#ffffff";
+  return luminance > 0.19 ? "#14110a" : "#ffffff";
 }
 
 /** Primary and secondary first, then the remaining swatches, cycling if the palette is short. */
@@ -108,37 +229,61 @@ function channelColours(palette: Palette, primary: string, secondary: string): s
   return [0, 1, 2, 3].map((index) => ordered[index % ordered.length]);
 }
 
+type SceneColours = {
+  bg: string; text: string; muted: string; line: string; lineStrong: string;
+  brand: string; secondary: string; success: string; warning: string; error: string;
+};
+
+/** The same colour roles exist twice: on the page ("--") and on cards ("--card-"). globals.css swaps them inside a card. */
+function sceneVariables(prefix: "--" | "--card-", colours: SceneColours): Record<string, string> {
+  return {
+    [`${prefix}bg`]: colours.bg,
+    [`${prefix}text`]: colours.text,
+    [`${prefix}muted`]: colours.muted,
+    [`${prefix}line`]: colours.line,
+    [`${prefix}line-strong`]: colours.lineStrong,
+    [`${prefix}brand`]: colours.brand,
+    [`${prefix}on-brand`]: readableTextOn(colours.brand),
+    [`${prefix}secondary`]: colours.secondary,
+    [`${prefix}success`]: colours.success,
+    [`${prefix}warning`]: colours.warning,
+    [`${prefix}error`]: colours.error,
+  };
+}
+
 export function themeVariables(choice: ThemeChoice): Record<string, string> {
   const palette = findPalette(choice.paletteId);
+  const fontPair = FONT_PAIRS.find((pair) => pair.id === choice.fontPairId) ?? FONT_PAIRS[0];
   const primary = palette.swatches[choice.primary] ?? palette.swatches[0];
   const secondary = palette.swatches[choice.secondary] ?? palette.swatches[1] ?? primary;
   const [email, linkedin, voice, dialer] = channelColours(palette, primary, secondary);
-  const status = STATUS_COLOURS[palette.mode];
+  const status = palette.status ?? STATUS_COLOURS[palette.mode];
+  const onCards: SceneColours = { ...palette.base, brand: primary, secondary, ...status };
+  const desk = palette.desk;
+  const onPage: SceneColours = desk
+    ? { ...desk, brand: desk.accent, secondary: desk.accent, warning: desk.text }
+    : onCards;
 
   return {
     "--scheme": palette.mode,
-    "--bg": palette.base.bg,
+    ...sceneVariables("--", onPage),
+    ...sceneVariables("--card-", onCards),
     "--surface": palette.base.surface,
     "--surface-2": palette.base.surface2,
-    "--line": palette.base.line,
-    "--line-strong": palette.base.lineStrong,
-    "--text": palette.base.text,
-    "--muted": palette.base.muted,
-    "--faint": palette.base.muted,
-    "--brand": primary,
-    "--on-brand": readableTextOn(primary),
-    "--secondary": secondary,
     "--email": email,
     "--linkedin": linkedin,
     "--voice": voice,
     "--dialer": dialer,
-    "--success": status.success,
-    "--warning": status.warning,
-    "--error": status.error,
+    // Third-party logos are drawn for a white background, whatever the palette.
+    "--logo-tile": "#ffffff",
+    "--font-display": `var(${fontPair.display}), system-ui, sans-serif`,
+    "--font-sans": `var(${fontPair.body}), system-ui, sans-serif`,
+    "--font-mono": `var(${fontPair.mono}), ui-monospace, monospace`,
   };
 }
 
-export const THEME_STORAGE_KEY = "portfolio-theme";
+// v2: saved themes from before the page/card split lack the card colours, so they are not read.
+export const THEME_STORAGE_KEY = "portfolio-theme-v2";
 
 /** Runs before first paint so a saved theme never flashes the default. Kept tiny and dependency-free. */
 export const APPLY_SAVED_THEME_SCRIPT = `try{var s=JSON.parse(localStorage.getItem("${THEME_STORAGE_KEY}"));if(s&&s.vars){var r=document.documentElement.style;for(var k in s.vars)r.setProperty(k,s.vars[k])}}catch(e){}`;

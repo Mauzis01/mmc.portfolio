@@ -1,7 +1,7 @@
 export const EMAIL = "mmchughtai9@gmail.com";
 export const LINKEDIN_URL = "https://linkedin.com/in/mmchughtai";
 
-// Floating palette picker for choosing the final colours. Set to false once a palette is picked.
+// Floating picker for choosing the final colours and fonts. Set to false once a palette is picked.
 export const SHOW_THEME_PICKER = true;
 
 export const PRODUCTS_BELT = [
@@ -15,10 +15,10 @@ export const PRODUCTS_BELT = [
 ];
 
 export const HEADLINE_STATS = [
-  { value: "100M", label: "outreaches a month, the scale Sequencer was built for" },
-  { value: "900+", label: "organizations on the newsletter product I built" },
-  { value: "60M+", label: "profiles searchable in under 60 seconds" },
-  { value: "20M+", label: "users behind a feature-flag service I wrote" },
+  { value: "100M", label: "outreaches a month Sequencer is built for" },
+  { value: "900+", label: "organizations on my newsletter product" },
+  { value: "60M+", label: "profiles searched in under a minute" },
+  { value: "20M+", label: "users on my feature-flag service" },
 ];
 
 export const BUILD_STEPS = [

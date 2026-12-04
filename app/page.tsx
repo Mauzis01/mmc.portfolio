@@ -86,13 +86,10 @@ export default function Home() {
             <span className="badge mono"><i />Open to product engineering roles · Remote</span>
             <h1 className="hero-title">
               I imagine products.<br />
-              <span className="hero-accent">Then I ship them.</span>
+              <span className="mark">Then I ship them.</span>
             </h1>
             <p className="hero-lede">
-              I&apos;m Musa, a <strong>product engineer</strong>. For five years I&apos;ve turned rough ideas from founders
-              and customers into products people pay for: <strong>AI search that finds the right executive in under a
-              minute</strong>, and an <strong>outreach engine</strong> that runs a sales team&apos;s email, LinkedIn and calls
-              from one plan.
+              I&apos;m Musa, a product engineer. I turn rough ideas into products people pay for.
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary" href="#graph8">See the work →</a>
@@ -103,7 +100,7 @@ export default function Home() {
             <div className="hero-live mono">
               <span className="pulse" aria-hidden="true" />
               <LiveOutreachCounter />
-              <span className="muted">outreaches this month at Sequencer scale · ~38 every second</span>
+              <span className="muted">outreaches this month at Sequencer scale</span>
             </div>
 
             <dl className="stats">
@@ -125,7 +122,7 @@ export default function Home() {
               number="01"
               company="Graph8"
               title="Everything a sales team needs to reach people, in one place."
-              intro="Sales teams were paying for a different tool for every channel. At Graph8 I built the products that replace that stack: one plan for every channel, a newsletter any team can run, and every LinkedIn seat under one roof."
+              intro="The products that replace a sales team's stack of tools."
             />
             <SequencerPanel />
             <NewsletterPanel />
@@ -140,7 +137,7 @@ export default function Home() {
               number="02"
               company="Qlu.ai"
               title="Recruiting research, from days to seconds."
-              intro="I started at Qlu.ai in QA and became its founding engineer, leading a small team. I built the AI search recruiters use to find executives, and the growth loop that brought them in."
+              intro="From QA to founding engineer: AI search, and the loop that grew it."
             />
             <QluSearchPanel />
             <YoriPanel />
@@ -154,7 +151,7 @@ export default function Home() {
               number="03"
               company="Vyro.ai"
               title="Taking a consumer AI app to enterprise."
-              intro="Imagine had millions of users. I helped turn its AI into something businesses could buy, and made the platform easier to run."
+              intro="Millions of users already. I made it something businesses could buy."
             />
             <ImaginePanel />
           </div>
@@ -168,9 +165,7 @@ export default function Home() {
                 <h2 className="h2">From a sentence a customer said to a product that scales.</h2>
               </div>
               <p className="muted">
-                Most of my projects started with a client describing a problem out loud. I talk to sales, PMs and
-                customers directly, ship the smallest version that proves the idea, then build in the limits and
-                visibility that let it grow.
+                I talk to customers, ship the smallest proof, then build in the limits that let it grow.
               </p>
             </div>
             <ol className="steps card reveal">
@@ -187,7 +182,7 @@ export default function Home() {
                 <article key={domain.name} className="card reveal">
                   <span className="label">{domain.company}</span>
                   <h3>{domain.name}</h3>
-                  <ul className="domain-list">{domain.points.map((point) => <li key={point}>{point}</li>)}</ul>
+                  <Chips items={domain.points} />
                 </article>
               ))}
             </div>
@@ -233,7 +228,7 @@ export default function Home() {
         <section id="contact" className="contact">
           <div className="wrap">
             <p className="label">07 / Contact</p>
-            <h2 className="h2">Have an idea? <span className="hero-accent">Let&apos;s build it.</span></h2>
+            <h2 className="h2">Have an idea? <span className="mark">Let&apos;s build it.</span></h2>
             <p className="intro">I&apos;m looking for teams where engineers own the product. Remote, worldwide.</p>
             <div className="hero-actions">
               <a className="btn btn-primary" href={`mailto:${EMAIL}`}>Email me</a>

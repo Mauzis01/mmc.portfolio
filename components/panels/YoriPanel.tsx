@@ -5,19 +5,17 @@ import { useBelt } from "@/components/belt/useBelt";
 import { PanelFrame, SceneStack, riseOrder, type BeltStep, type Highlight } from "./PanelFrame";
 
 const STEPS: BeltStep[] = [
-  { pill: "Summarize", caption: "One click turns a long LinkedIn profile into a summary you can read at a glance." },
-  { pill: "Share", caption: "Summaries are easy to pass along, so each one introduces Yori to someone new." },
-  { pill: "Refer", caption: "Every new user gets their own invite link as part of onboarding." },
-  { pill: "Reward", caption: "Each friend who joins unlocks a reward, which is a reason to keep inviting." },
-  { pill: "Grow", caption: "The referral loop lifted signups 400% and took Yori to 250 users, each one a step away from Qlu." },
+  { pill: "Summarize", caption: "One click, one readable summary." },
+  { pill: "Share", caption: "Every shared summary introduces Yori." },
+  { pill: "Refer", caption: "Every new user gets an invite link." },
+  { pill: "Reward", caption: "Friends who join unlock a reward." },
+  { pill: "Grow", caption: "Signups up 400%, feeding Qlu." },
 ];
 
 const HIGHLIGHTS: Highlight[] = [
-  { value: "+400%", label: "signups from the referral loop I designed and built" },
+  { value: "+400%", label: "signups from the referral loop" },
   { value: "250", label: "users, funnelled into Qlu" },
 ];
-
-const ALSO_BUILT = ["ChatGPT-in-Google: a second extension that turns a Google search into a ChatGPT conversation"];
 
 const STRENGTHS = [
   { name: "Engineering leadership", level: 0.92 },
@@ -124,10 +122,9 @@ export default function YoriPanel() {
       accent="dialer"
       company="Qlu.ai · Yori.ai Chrome extension"
       title="Any LinkedIn profile, summed up in one click"
-      pitch="A Chrome extension that turns a long LinkedIn profile into a visual summary and brings its users into Qlu. I designed and built the referral onboarding and rewards loop that made it grow."
+      pitch="A Chrome extension that grew through its own referral loop."
+      slug="yori"
       highlights={HIGHLIGHTS}
-      pointsLabel="Also built here"
-      points={ALSO_BUILT}
       steps={STEPS}
       belt={belt}
     >
