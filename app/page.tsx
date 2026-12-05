@@ -82,50 +82,33 @@ export default function Home() {
 
       <main>
         <header className="hero">
-          <div className="hero-glow" aria-hidden="true" />
-          {/* The name comes before the cut-out so he stands in front of it. */}
-          <h1 className="hero-name">
-            <span>Musa</span> <span>Chughtai</span>
-          </h1>
-          <img className="hero-cutout" src="/musa-cutout.webp" width={370} height={555} alt="Musa, smiling, hands in his jacket pockets" fetchPriority="high" />
-          <div className="hero-copy">
-            <p className="label">Product engineer</p>
-            <p className="hero-punchline">
-              I turn rough ideas into <span className="mark">products people use.</span>
-            </p>
-            <p className="hero-note">
-              Mechanical engineer by training, product engineer by curiosity. I build sales tools, recruiting search
-              and AI apps used by millions.
-            </p>
-          </div>
-          <a className="scroll-cue mono" href="#graph8">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 9l7 7 7-7" />
-            </svg>
-            Scroll to begin
-          </a>
-        </header>
-
-        <section id="about" className="about">
+          <div className="hero-grid" aria-hidden="true" />
           <div className="wrap">
-            <div className="split">
-              <div>
-                <p className="label">About</p>
+            <div className="hero-top">
+              <div className="hero-intro">
+                <p className="label">Musa Chughtai · Product engineer</p>
+                <h1 className="hero-title">
+                  I turn rough ideas into <span className="mark">products people use.</span>
+                </h1>
                 {/* Placeholder about-me: Musa will write his own. */}
-                <p className="about-lede">
+                <p className="hero-lede">
                   I&apos;m Musa, a product engineer. I trained as a mechanical engineer at GIKI, followed my
                   curiosity into software, and never looked back. Since then I&apos;ve built products for sales
                   teams and recruiters, and AI apps used by millions, from multi-channel outreach to AI search.
                   My favourite part is the start: finding the real problem and shaping it into something people
                   will pay for. The reward is watching it get built and seeing people use it.
                 </p>
+                <div className="hero-live mono">
+                  <span className="pulse" aria-hidden="true" />
+                  <LiveOutreachCounter />
+                  <span className="muted">outreaches this month at Sequencer scale</span>
+                </div>
               </div>
-              <div className="about-live mono">
-                <span className="pulse" aria-hidden="true" />
-                <LiveOutreachCounter />
-                <span className="muted">outreaches this month at Sequencer scale</span>
-              </div>
+              <figure className="hero-photo">
+                <img src="/musa-cutout.webp" width={370} height={555} alt="Musa, smiling, hands in his jacket pockets" fetchPriority="high" />
+              </figure>
             </div>
+
             <dl className="stats">
               {HEADLINE_STATS.map((stat) => (
                 <div key={stat.value} className="stat">
@@ -136,7 +119,13 @@ export default function Home() {
             </dl>
           </div>
           <ProductsMarquee />
-        </section>
+          <a className="scroll-cue mono" href="#graph8">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 9l7 7 7-7" />
+            </svg>
+            Scroll to begin
+          </a>
+        </header>
 
         <section>
           <div className="wrap chapter">
