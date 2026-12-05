@@ -7,7 +7,7 @@ import { PanelFrame, SceneStack, riseOrder, type BeltStep } from "./PanelFrame";
 const STEPS: (BeltStep & { result: string; resultLabel: string })[] = [
   {
     pill: "SDKs",
-    caption: "TypeScript and Python SDKs, rebuilt for sale.",
+    caption: "SDKs reworked, with new commercial APIs.",
     result: "1,000+",
     resultLabel: "enterprise customers",
   },
@@ -104,7 +104,7 @@ export default function ImaginePanel() {
       accent="brand"
       company="Vyro.ai · Imagine"
       title="Consumer GenAI, made ready to sell to enterprises"
-      pitch="Rebuilt the SDKs, and the tools the team runs on."
+      pitch="Reworked the SDKs with new commercial APIs, and built the tools the team runs on."
       slug="imagine"
       steps={STEPS}
       belt={belt}

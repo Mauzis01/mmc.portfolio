@@ -436,11 +436,11 @@ export const CASE_STUDIES: CaseStudy[] = [
       pain: "The SDKs were not ready to sell, payment disputes were slow to resolve, and a failing request was hard to follow across services.",
     },
     task: {
-      whatIOwned: "The TypeScript and Python SDKs, a payments dashboard, tracing across services and a feature-flag service.",
+      whatIOwned: "Reworking the TypeScript and Python SDKs, a payments dashboard, tracing across services and a feature-flag service.",
       constraints: ["1,000+ enterprise customers", "20M+ users", "Many microservices"],
     },
     actionSteps: [
-      { title: "SDKs", detail: "Rebuilt the TypeScript and Python SDKs so companies could buy and build on Imagine's GenAI." },
+      { title: "SDKs", detail: "Reworked the TypeScript and Python SDKs and added new features and commercial APIs they did not have before." },
       { title: "Payments", detail: "A payments dashboard that made resolving customer disputes four times faster." },
       { title: "Tracing", detail: "OpenTelemetry and Tempo follow a request across every service." },
       { title: "Feature flags", detail: "Per-user flag state stays in sync for 20M+ users." },

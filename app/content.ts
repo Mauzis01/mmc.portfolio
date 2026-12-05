@@ -111,7 +111,7 @@ export const CAREER: CareerCard[] = [
     moves: [
       { did: "Built the payments and reconciliation dashboard in Go and Next.js", number: "4x", unit: "faster disputes" },
       { did: "Built a feature-flag service that keeps user state in sync", number: "20M+", unit: "users" },
-      { did: "Shipped commercial TypeScript and Python SDKs", number: "1,000+", unit: "enterprise customers" },
+      { did: "Reworked the TypeScript and Python SDKs, adding new commercial APIs", number: "1,000+", unit: "enterprise customers" },
     ],
   },
   {
