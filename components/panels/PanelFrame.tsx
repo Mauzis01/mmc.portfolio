@@ -71,12 +71,15 @@ export function PanelFrame(props: PanelFrameProps) {
 
         <div className="pn-demo">
           <BeltPills belt={belt} labels={steps.map((step) => step.pill)} groupLabel={`${props.title}: what it does`} />
-          <div className="pn-captions">
-            <SceneStack activeIndex={belt.activeIndex} scenes={steps.map((step) => step.caption)} />
-          </div>
-          <div className="pn-stage" data-bare={props.isLiveDiagram} aria-hidden={props.isLiveDiagram ? undefined : true}>
-            {props.children}
-            <span className="pn-illustrative">{props.isLiveDiagram ? "simulation · illustrative numbers" : "illustrative"}</span>
+          {/* On phones this is its own card: the caption and the graphic it explains. */}
+          <div className="pn-graphic">
+            <div className="pn-captions">
+              <SceneStack activeIndex={belt.activeIndex} scenes={steps.map((step) => step.caption)} />
+            </div>
+            <div className="pn-stage" data-bare={props.isLiveDiagram} aria-hidden={props.isLiveDiagram ? undefined : true}>
+              {props.children}
+              <span className="pn-illustrative">{props.isLiveDiagram ? "simulation · illustrative numbers" : "illustrative"}</span>
+            </div>
           </div>
         </div>
       </div>

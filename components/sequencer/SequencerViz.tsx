@@ -95,10 +95,12 @@ function createWideLayout(): Layout {
 }
 
 // Phone: top to bottom. Audience, the Sequencer, a rail down the left that feeds one row per channel, then outcomes.
+// Rows are packed as close as the tokens allow, so the whole graphic fits on one phone screen.
 function createNarrowLayout(): Layout {
-  const laneYs = [69, 81, 93, 105, 117, 129];
+  const laneYs = [47, 55.5, 64, 72.5, 81, 89.5];
   const railX = 3;
-  const cardBottom = 53;
+  const cardTop = 21.5;
+  const cardBottom = 34;
   const onEachLane = (x: number) => laneYs.map((y) => ({ x, y }));
   const stationXs = { qualified: 8, meeting: 34, deal: 60, stopped: 87 };
   const onEachStation = (xOffset: number, y: number) => ({
@@ -108,15 +110,15 @@ function createNarrowLayout(): Layout {
     stopped: { x: stationXs.stopped + xOffset, y },
   });
   return {
-    height: 171,
-    audienceLabel: { x: 0, y: 3 },
-    channelsLabel: { x: 9, y: 58.5 },
-    outcomesLabel: { x: 0, y: 141 },
-    poolSpots: gridSpots(6, 2, { x: 7, y: 12 }, { x: 15.5, y: 11 }),
-    workerCard: { x: 0, y: 31, width: 100, height: cardBottom - 31 },
-    workerLabel: { x: 3, y: 36 },
-    queueLabel: { x: 3, y: 45 },
-    queueSpots: gridSpots(QUEUE_SLOTS, 1, { x: 26, y: 45 }, { x: 9.7, y: 0 }),
+    height: 115,
+    audienceLabel: { x: 0, y: 2 },
+    channelsLabel: { x: 9, y: 37.5 },
+    outcomesLabel: { x: 0, y: 95 },
+    poolSpots: gridSpots(6, 2, { x: 7, y: 8.5 }, { x: 15.5, y: 7 }),
+    workerCard: { x: 0, y: cardTop, width: 100, height: cardBottom - cardTop },
+    workerLabel: { x: 3, y: 25.3 },
+    queueLabel: { x: 3, y: 30.2 },
+    queueSpots: gridSpots(QUEUE_SLOTS, 1, { x: 35.5, y: 27.75 }, { x: 8.5, y: 0 }),
     laneGates: laneYs.map(() => ({ x: railX, y: cardBottom })),
     rail: { from: { x: railX, y: cardBottom }, to: { x: railX, y: laneYs[laneYs.length - 1] } },
     laneStarts: onEachLane(railX),
@@ -125,8 +127,8 @@ function createNarrowLayout(): Layout {
     signalEnds: onEachLane(85.5),
     seats: onEachLane(93.5),
     outcomeWords: onEachLane(86.5),
-    stations: onEachStation(0, 158),
-    stationLabels: onEachStation(2.4, 149),
+    stations: onEachStation(0, 106),
+    stationLabels: onEachStation(2.4, 100),
     stationStackStep: 1.6,
   };
 }

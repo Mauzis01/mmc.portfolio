@@ -7,7 +7,7 @@
   margin-top: 8px; padding: 20px; border: 1px solid var(--line); border-radius: 14px;
   background: var(--surface); font: 11px/1.2 var(--font-mono); color: var(--muted);
 }
-.sq-root[data-narrow="true"] { --sq-token: 7.4cqw; padding: 12px; max-width: 420px; margin-inline: auto; }
+.sq-root[data-narrow="true"] { --sq-token: 6.2cqw; padding: 12px; max-width: 420px; margin-inline: auto; }
 
 /* Colour means one thing each: a channel, or how a reply went. People stay ink-coloured. */
 .sq-root [data-tone="email"] { --sq-tone: var(--email); }
@@ -205,14 +205,18 @@
 .sq-root[data-narrow="true"] .sq-station-name { transform: translate(-50%, -50%); font-size: 11px; }
 .sq-root[data-narrow="true"] .sq-steps i { width: 3px; height: 3px; }
 .sq-root[data-narrow="true"] .sq-name-tag { top: calc(100% + 8px); }
+.sq-root[data-narrow="true"] .sq-campaign { gap: 8px 12px; padding-bottom: 8px; }
 .sq-root[data-narrow="true"] .sq-counters { margin-left: 0; width: 100%; grid-template-columns: repeat(4, 1fr); gap: 6px 10px; }
-.sq-root[data-narrow="true"] .sq-counters dd { font-size: 17px; }
-.sq-root[data-narrow="true"] .sq-schedule { max-width: none; }
-.sq-root[data-narrow="true"] .sq-wide-only { display: none; }
+.sq-root[data-narrow="true"] .sq-counters dd { margin-top: 1px; font-size: 15px; }
+.sq-root[data-narrow="true"] .sq-schedule { flex-basis: 150px; max-width: none; }
+/* Kept short so the whole graphic fits one phone screen: the status sits beside the week, and the sentence above the plan already says the day. */
+.sq-root[data-narrow="true"] :is(.sq-wide-only, .sq-campaign-name .sq-heading, .sq-journey-day) { display: none; }
 .sq-root[data-narrow="true"] .sq-worker-name { font-size: 11px; gap: 5px; }
-.sq-root[data-narrow="true"] .sq-journey-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.sq-root[data-narrow="true"] .sq-journey-steps li { padding: 6px 8px; }
-.sq-root[data-narrow="true"] .sq-journey-line { min-height: 2.8em; }
+.sq-root[data-narrow="true"] .sq-journey { gap: 8px; padding: 8px 0; }
+.sq-root[data-narrow="true"] .sq-journey-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.sq-root[data-narrow="true"] .sq-journey-steps li { padding: 4px 8px; }
+.sq-root[data-narrow="true"] .sq-journey-line { min-height: 2.8em; font-size: 12px; }
+.sq-root[data-narrow="true"] .sq-stage { margin-top: 10px; }
 
 @media (prefers-reduced-motion: reduce) {
   .sq-root * { transition: none !important; }

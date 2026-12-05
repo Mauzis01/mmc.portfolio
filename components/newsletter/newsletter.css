@@ -124,6 +124,7 @@
 
 /* Narrow: the same story top to bottom */
 @container lv (max-width: 599px) {
+  .nl-issue { gap: 8px 28px; padding-bottom: 10px; }
   .nl-counters { width: 100%; margin-left: 0; grid-template-columns: repeat(4, 1fr); gap: 6px 10px; }
   .nl-counters dd { font-size: 17px; }
   .nl-code { padding: 10px 8px; font-size: 9.5px; }
