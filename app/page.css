@@ -65,6 +65,13 @@
 .contact .h2 { margin-inline: auto; font-size: clamp(40px, 7vw, 80px); }
 .contact .intro { margin-inline: auto; }
 .contact .hero-actions { justify-content: center; }
+/* Social links: the logo is a mask, so it takes the link's colour in every palette. 44px tall for thumbs. */
+.social { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 20px; list-style: none; }
+.social a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 500; color: var(--muted); transition: color .2s; }
+.social a:hover { color: var(--brand); }
+.social a::before { content: ""; width: 20px; height: 20px; background: currentColor; mask-size: contain; mask-repeat: no-repeat; mask-position: center; }
+.social-linkedin::before { mask-image: url(/logos/social/linkedin.svg); }
+.social-github::before { mask-image: url(/logos/social/github.svg); }
 .footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: 13px; }
 .footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 

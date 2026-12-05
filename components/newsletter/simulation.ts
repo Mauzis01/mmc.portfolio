@@ -4,34 +4,38 @@
 export type Phase = "write" | "preview" | "schedule" | "send" | "engagement" | "suppression" | "optIn";
 
 export const PHASES: { id: Phase; seconds: number }[] = [
-  { id: "write", seconds: 2.6 },
-  { id: "preview", seconds: 2.8 },
-  { id: "schedule", seconds: 1.8 },
-  { id: "send", seconds: 2 },
+  { id: "write", seconds: 2.2 },
+  { id: "preview", seconds: 2.4 },
+  { id: "schedule", seconds: 1.4 },
+  { id: "send", seconds: 2.6 },
   { id: "engagement", seconds: 3 },
-  { id: "suppression", seconds: 2.2 },
-  { id: "optIn", seconds: 3.4 },
+  { id: "suppression", seconds: 2 },
+  { id: "optIn", seconds: 2.6 },
 ];
 
 export const SUBSCRIBER_COUNT = 18;
 export const CODE_LINE_COUNT = 3;
 /** Two people leave the list each issue (one bounce, one unsubscribe) and two new ones confirm their way in. */
 export const NEWCOMER_COUNT = 2;
-export const MAIL_FLIGHT_SECONDS = 1.2;
+export const MAIL_FLIGHT_SECONDS = 1;
 
-const FOCUS_REST_SECONDS = 2.5;
-const SECONDS_BETWEEN_TYPED_LINES = 0.8;
+const FOCUS_REST_SECONDS = 0.8;
+const SECONDS_BETWEEN_TYPED_LINES = 0.7;
+// Copies leave the sender one after another, so a stream of mail is in the air at once instead of one burst.
+const SECONDS_BETWEEN_MAILS = 0.05;
+const SIGN_UPS_START_BEFORE_OPT_IN_SECONDS = 0.5;
 const PHONE_PREVIEW = { fromSeconds: 0.4, toSeconds: 2 };
 const ISSUE_REACHES_SCHEDULE_SECONDS = 0.6;
-const MAILS_LEAVE_SECONDS = 0.5;
-const CLICK_FOLLOWS_OPEN_SECONDS = 0.7;
+const MAILS_LEAVE_SECONDS = 0.4;
+const CLICK_FOLLOWS_OPEN_SECONDS = 0.5;
 const BOUNCE_IS_SUPPRESSED_SECONDS = 0.2;
 const UNSUBSCRIBE_IS_SUPPRESSED_SECONDS = 0.7;
-const SECONDS_BETWEEN_SIGN_UPS = 0.4;
-const CONFIRMATION_LEAVES_SECONDS = 0.3;
+const SECONDS_BETWEEN_SIGN_UPS = 0.35;
+const CONFIRMATION_LEAVES_SECONDS = 0.2;
 // The confirmation email flies like any other mail; the person is confirmed when it lands.
 const CONFIRMED_SECONDS = CONFIRMATION_LEAVES_SECONDS + MAIL_FLIGHT_SECONDS;
-const JOINS_LIST_SECONDS = CONFIRMED_SECONDS + 0.5;
+const JOINS_LIST_SECONDS = CONFIRMED_SECONDS + 0.4;
+const LAST_MAIL_LANDS_SECONDS = MAILS_LEAVE_SECONDS + (SUBSCRIBER_COUNT - 1) * SECONDS_BETWEEN_MAILS + MAIL_FLIGHT_SECONDS;
 
 const PHASE_STARTS = Object.fromEntries(
   PHASES.map((phase, index) => [phase.id, PHASES.slice(0, index).reduce((total, earlier) => total + earlier.seconds, 0)]),
@@ -47,7 +51,7 @@ export type IssueStatus = "Draft" | "Scheduled" | "Sending" | "Sent";
 export type SubscriberStatus = "subscribed" | "delivered" | "opened" | "clicked" | "bounced" | "unsubscribed";
 export type Flight = "waiting" | "flying" | "landed";
 
-export type SubscriberView = { status: SubscriberStatus; isSuppressed: boolean; suppressionSlot: number };
+export type SubscriberView = { status: SubscriberStatus; isSuppressed: boolean; suppressionSlot: number; mailFlight: Flight };
 export type NewcomerView = {
   stage: "away" | "signedUp" | "confirmed" | "joined";
   confirmationFlight: Flight;
@@ -62,7 +66,6 @@ export type Frame = {
   typedLines: number;
   device: "desktop" | "phone";
   issueIs: "inEditor" | "scheduled" | "atSender" | "sent";
-  mailFlight: Flight;
   subscribers: SubscriberView[];
   newcomers: NewcomerView[];
   counters: Totals & { subscribers: number };
@@ -96,27 +99,34 @@ function reactionOf(issueNumber: number, subscriberIndex: number): Reaction {
 function subscriberAt(issueNumber: number, subscriberIndex: number, seconds: number): SubscriberView {
   const reaction = reactionOf(issueNumber, subscriberIndex);
   const suppressionSlot = leaversOf(issueNumber).indexOf(subscriberIndex);
-  const landsAt = PHASE_STARTS.send + MAILS_LEAVE_SECONDS + MAIL_FLIGHT_SECONDS;
-  const opensAt = PHASE_STARTS.engagement + 0.2 + chanceFor(issueNumber, subscriberIndex, 2) * 1.8;
-  const still = { isSuppressed: false, suppressionSlot };
+  const leavesAt = PHASE_STARTS.send + MAILS_LEAVE_SECONDS + subscriberIndex * SECONDS_BETWEEN_MAILS;
+  const landsAt = leavesAt + MAIL_FLIGHT_SECONDS;
+  const opensAt = PHASE_STARTS.engagement + 0.1 + chanceFor(issueNumber, subscriberIndex, 2) * 1.9;
+  const mailFlight = flightOf(seconds - leavesAt);
+  const still = { isSuppressed: false, suppressionSlot, mailFlight };
 
   if (seconds < landsAt) return { ...still, status: "subscribed" };
   if (reaction === "bounces") {
-    return { status: "bounced", suppressionSlot, isSuppressed: seconds >= PHASE_STARTS.suppression + BOUNCE_IS_SUPPRESSED_SECONDS };
+    return { status: "bounced", suppressionSlot, mailFlight, isSuppressed: seconds >= PHASE_STARTS.suppression + BOUNCE_IS_SUPPRESSED_SECONDS };
   }
   if (reaction === "ignores" || seconds < opensAt) return { ...still, status: "delivered" };
   if (reaction === "unsubscribes" && seconds >= PHASE_STARTS.suppression) {
-    return { status: "unsubscribed", suppressionSlot, isSuppressed: seconds >= PHASE_STARTS.suppression + UNSUBSCRIBE_IS_SUPPRESSED_SECONDS };
+    return { status: "unsubscribed", suppressionSlot, mailFlight, isSuppressed: seconds >= PHASE_STARTS.suppression + UNSUBSCRIBE_IS_SUPPRESSED_SECONDS };
   }
   if (reaction === "clicks" && seconds >= opensAt + CLICK_FOLLOWS_OPEN_SECONDS) return { ...still, status: "clicked" };
   return { ...still, status: "opened" };
 }
 
+function flightOf(secondsSinceLeaving: number): Flight {
+  if (secondsSinceLeaving < 0) return "waiting";
+  return secondsSinceLeaving < MAIL_FLIGHT_SECONDS ? "flying" : "landed";
+}
+
 function newcomerAt(issueNumber: number, newcomerIndex: number, seconds: number): NewcomerView {
   const takesPlaceOf = leaversOf(issueNumber)[newcomerIndex];
-  const sinceSignUp = seconds - PHASE_STARTS.optIn - newcomerIndex * SECONDS_BETWEEN_SIGN_UPS;
+  const sinceSignUp = seconds - (PHASE_STARTS.optIn - SIGN_UPS_START_BEFORE_OPT_IN_SECONDS) - newcomerIndex * SECONDS_BETWEEN_SIGN_UPS;
   const sinceConfirmationLeft = sinceSignUp - CONFIRMATION_LEAVES_SECONDS;
-  const confirmationFlight = sinceConfirmationLeft < 0 ? "waiting" : sinceConfirmationLeft < MAIL_FLIGHT_SECONDS ? "flying" : "landed";
+  const confirmationFlight = flightOf(sinceConfirmationLeft);
 
   if (sinceSignUp < 0) return { stage: "away", confirmationFlight: "waiting", takesPlaceOf };
   if (sinceSignUp < CONFIRMED_SECONDS) return { stage: "signedUp", confirmationFlight, takesPlaceOf };
@@ -137,7 +147,7 @@ function typedLinesAt(seconds: number): number {
 function issueStatusAt(seconds: number): IssueStatus {
   if (seconds < PHASE_STARTS.schedule + ISSUE_REACHES_SCHEDULE_SECONDS) return "Draft";
   if (seconds < PHASE_STARTS.send) return "Scheduled";
-  if (seconds < PHASE_STARTS.send + MAILS_LEAVE_SECONDS + MAIL_FLIGHT_SECONDS) return "Sending";
+  if (seconds < PHASE_STARTS.send + LAST_MAIL_LANDS_SECONDS) return "Sending";
   return "Sent";
 }
 
@@ -146,12 +156,6 @@ function issueIsAt(seconds: number): Frame["issueIs"] {
   if (seconds < PHASE_STARTS.send) return "scheduled";
   if (seconds < PHASE_STARTS.send + MAILS_LEAVE_SECONDS) return "atSender";
   return "sent";
-}
-
-function mailFlightAt(seconds: number): Flight {
-  const sinceMailsLeft = seconds - PHASE_STARTS.send - MAILS_LEAVE_SECONDS;
-  if (sinceMailsLeft < 0) return "waiting";
-  return sinceMailsLeft < MAIL_FLIGHT_SECONDS ? "flying" : "landed";
 }
 
 const OPENED_STATUSES: SubscriberStatus[] = ["opened", "clicked", "unsubscribed"];
@@ -171,7 +175,6 @@ export function readFrame(simulation: Simulation): Frame {
     typedLines: typedLinesAt(seconds),
     device: phonePreviewSeconds >= PHONE_PREVIEW.fromSeconds && phonePreviewSeconds < PHONE_PREVIEW.toSeconds ? "phone" : "desktop",
     issueIs: issueIsAt(seconds),
-    mailFlight: mailFlightAt(seconds),
     subscribers,
     newcomers,
     counters: {

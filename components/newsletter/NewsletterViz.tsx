@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, type CSSProperties } from "react";
 import "@/components/live/live.css";
 import "./newsletter.css";
 import { Glyph } from "@/components/live/Glyph";
-import { boxVars, moveTo, setData, showText, spotVars, usePrefersReducedMotion, useTickWhileVisible, type Box, type Spot } from "@/components/live/live";
+import { boxVars, flowClasses, moveTo, setData, showText, spotVars, usePrefersReducedMotion, useTickWhileVisible, type Box, type Spot } from "@/components/live/live";
 import {
   MAIL_FLIGHT_SECONDS,
   NEWCOMER_COUNT,
@@ -40,6 +40,7 @@ const LAYOUT = {
   editor: { wide: { x: 0, y: 1, width: 33, height: 29 }, narrow: { x: 0, y: 0, width: 100, height: 60 } } satisfies Box,
   editorToSchedule: { wide: { x: 33, y: 14, width: 8.5, height: 0 }, narrow: { x: 27, y: 60, width: 0, height: 13 } } satisfies Box,
   scheduleToSender: { wide: { x: 41.5, y: 14, width: 10.5, height: 0 }, narrow: { x: 27, y: 73, width: 46, height: 0 } } satisfies Box,
+  senderToList: { wide: { x: 53.5, y: 14, width: 5.5, height: 0 }, narrow: { x: 73, y: 75, width: 0, height: 13 } } satisfies Box,
   issueStart: spot(33, 14, 27, 60),
   schedule: spot(41.5, 14, 27, 73),
   sender: spot(52, 14, 73, 73),
@@ -115,8 +116,8 @@ function paintIssue(elements: DiagramElements, frame: Frame): void {
 function paintList(elements: DiagramElements, frame: Frame): void {
   frame.subscribers.forEach((subscriber, index) => {
     const mail = elements.mails[index];
-    setData(mail, "flight", frame.mailFlight);
-    moveTo(mail, frame.mailFlight === "waiting" ? LAYOUT.sender : SUBSCRIBER_SPOTS[index]);
+    setData(mail, "flight", subscriber.mailFlight);
+    moveTo(mail, subscriber.mailFlight === "waiting" ? LAYOUT.sender : SUBSCRIBER_SPOTS[index]);
 
     const person = elements.subscribers[index];
     setData(person, "status", subscriber.status);
@@ -283,8 +284,9 @@ export default function NewsletterViz({ focus }: { focus?: NewsletterFocus }) {
           </div>
         </div>
 
-        <span className="lv-at lv-box lv-line" data-part="schedule" style={boxVars(LAYOUT.editorToSchedule)} />
-        <span className="lv-at lv-box lv-line" data-part="schedule send" style={boxVars(LAYOUT.scheduleToSender)} />
+        <span className={`lv-at lv-box lv-line ${flowClasses(LAYOUT.editorToSchedule)}`} data-part="schedule" style={boxVars(LAYOUT.editorToSchedule)} />
+        <span className={`lv-at lv-box lv-line ${flowClasses(LAYOUT.scheduleToSender)}`} data-part="schedule send" style={boxVars(LAYOUT.scheduleToSender)} />
+        <span className={`lv-at lv-box lv-line ${flowClasses(LAYOUT.senderToList)}`} data-part="send engagement" style={boxVars(LAYOUT.senderToList)} />
         <span className="nl-schedule lv-at" data-part="schedule" style={spotVars(LAYOUT.schedule)}>
           <Glyph name="clock" />
           Thu 09:00

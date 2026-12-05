@@ -1,5 +1,6 @@
 export const EMAIL = "mmchughtai9@gmail.com";
 export const LINKEDIN_URL = "https://linkedin.com/in/mmchughtai";
+export const GITHUB_URL = "https://github.com/Mauzis01";
 
 // Floating picker for choosing the final colours and fonts. Set to false once a palette is picked.
 export const SHOW_THEME_PICKER = true;
@@ -70,209 +71,64 @@ export const STACK_PRODUCTS: StackProduct[] = [
   { name: "Private assistant", company: "Stealth", tools: ["Python", "Flask", "LangChain", "Ollama", "FAISS", "Next.js", "React"] },
 ];
 
-// The workbench, newest first: every stop is one card on the desk, tagged in its company's colour.
-export type CareerStop = { name: string; headline: string; detail: string; number?: string; /** Hero cards are the large ones. */ isHero?: boolean };
-export type CareerRole = { title?: string; when?: string; stops: CareerStop[] };
-export type CareerCompany = {
+// Experience deck, newest first: one trading card per company. `brand` picks the card's colours, logo and hover effect.
+type CareerMove = { did: string; number?: string; unit?: string };
+export type CareerCard = {
+  brand: "graph8" | "vyro" | "qlu";
   company: string;
   when: string;
-  colour: "brand" | "secondary" | "voice" | "neutral";
-  roles: CareerRole[];
+  industry: string;
+  /** Oldest first; the last one is the role I left with. */
+  roles: string[];
+  moves: CareerMove[];
+  location?: string;
 };
 
-export const CAREER: CareerCompany[] = [
+export const CAREER: CareerCard[] = [
   {
+    brand: "graph8",
     company: "graph8",
     when: "Mar 2025 – now",
-    colour: "brand",
-    roles: [
-      {
-        title: "Full-stack engineer",
-        stops: [
-          {
-            name: "Sequencer",
-            headline: "One plan for every channel.",
-            detail: "Email, LinkedIn, WhatsApp, SMS, AI voice and dialer on one schedule. It looks two steps ahead, so it sends as much as it can and never passes a channel's daily limit.",
-            number: "100K+ events a week",
-            isHero: true,
-          },
-          {
-            name: "Newsletter",
-            headline: "A newsletter any team can run.",
-            detail: "Built end to end: an email editor with live preview, device emulation and an editable code view.",
-            number: "900+ organizations",
-            isHero: true,
-          },
-          {
-            name: "Deliverability",
-            headline: "Mail that lands, opt-outs that stick.",
-            detail: "Double opt-in, bulk address checks and live mailbox health. One opt-out is recorded with where it came from and enforced on every channel.",
-          },
-          {
-            name: "Netrion Labs",
-            headline: "LinkedIn, plugged into anything.",
-            detail: "Every Sales Navigator seat under one roof, open to other systems through API keys, OAuth, webhooks and MCP. Sequencer runs on it.",
-            isHero: true,
-          },
-          {
-            name: "SDR workspace",
-            headline: "Every channel on one desk.",
-            detail: "One workspace where a sales rep works every channel without switching tools.",
-          },
-        ],
-      },
+    industry: "GTM AI · sales platform",
+    roles: ["Full-stack engineer"],
+    moves: [
+      { did: "Built Sequencer: six outreach channels on one schedule", number: "100K+", unit: "events a week" },
+      { did: "Shipped Newsletter end to end, editor to delivery", number: "900+", unit: "organizations" },
+      { did: "Built Netrion Labs: every Sales Navigator seat behind one API" },
+      { did: "Built deliverability: double opt-in, mailbox health, opt-outs on every channel" },
     ],
+    location: "Remote",
   },
   {
-    company: "Stealth AI startup",
-    when: "2025",
-    colour: "neutral",
-    roles: [
-      {
-        stops: [
-          {
-            name: "Private assistant",
-            headline: "Answers from your own documents.",
-            detail: "A Flask service with LangChain and Ollama, FAISS search over private files, and a Next.js app with shared files and chat.",
-          },
-        ],
-      },
-    ],
-  },
-  {
+    brand: "vyro",
     company: "Vyro.ai",
     when: "Jun 2024 – Feb 2025",
-    colour: "secondary",
-    roles: [
-      {
-        title: "Full-stack engineer",
-        stops: [
-          {
-            name: "Imagine SDKs",
-            headline: "AI images, ready to sell.",
-            detail: "Commercial TypeScript and Python SDKs for Imagine's APIs.",
-            number: "1,000+ enterprise customers",
-          },
-          {
-            name: "Payments dashboard",
-            headline: "Payment disputes, settled faster.",
-            detail: "Payments and reconciliation in Go and Next.js, scoped with product, sales and data.",
-            number: "4x faster disputes",
-            isHero: true,
-          },
-          {
-            name: "Tracing",
-            headline: "Follow one request through every service.",
-            detail: "OpenTelemetry and Tempo across the Node services.",
-            number: "−30% debugging time",
-          },
-          {
-            name: "Feature flags",
-            headline: "Switch a feature on, user by user.",
-            detail: "A flag service that keeps every user's state in sync.",
-            number: "20M+ users",
-          },
-          {
-            name: "Webhooks",
-            headline: "One door for Stripe, CleverTap and Mixpanel.",
-            detail: "A single service that receives their events and routes them.",
-          },
-        ],
-      },
+    industry: "Generative AI",
+    roles: ["Full-stack engineer"],
+    moves: [
+      { did: "Built the payments and reconciliation dashboard in Go and Next.js", number: "4x", unit: "faster disputes" },
+      { did: "Built a feature-flag service that keeps user state in sync", number: "20M+", unit: "users" },
+      { did: "Shipped commercial TypeScript and Python SDKs", number: "1,000+", unit: "enterprise customers" },
     ],
   },
   {
+    brand: "qlu",
     company: "Qlu.ai",
     when: "Jun 2022 – Jun 2024",
-    colour: "voice",
-    roles: [
-      {
-        title: "Founding engineer",
-        when: "May 2023 – Jun 2024",
-        stops: [
-          {
-            name: "Yoto.ai",
-            headline: "Built solo, became the testbed.",
-            detail: "A streaming chat that analyses LinkedIn profiles with AI. Qlu's AI search was proven here first.",
-          },
-          {
-            name: "AI search",
-            headline: "Describe the hire, get the shortlist.",
-            detail: "Plain-English search with Node, Postgres and LLMs, with contact details filled in from Apollo.io.",
-            number: "60M+ profiles",
-            isHero: true,
-          },
-          {
-            name: "Assignments",
-            headline: "Recruiters working one search together.",
-            detail: "A team of recruiters shares and splits the work on one search.",
-          },
-          {
-            name: "UI library",
-            headline: "One set of parts for every screen.",
-            detail: "The team's components, published to npm with Storybook.",
-          },
-          {
-            name: "The team",
-            headline: "From requirements to release.",
-            detail: "Owned the whole cycle: requirements, acceptance testing with Sales, sprint planning.",
-            number: "Led a team of 3",
-          },
-        ],
-      },
-      {
-        title: "Full-stack engineer",
-        when: "Nov 2022 – May 2023",
-        stops: [
-          {
-            name: "Yori.ai",
-            headline: "The extension that grew itself.",
-            detail: "A Chrome extension that analyses LinkedIn profiles, with a referral loop built in.",
-            number: "+400% signups",
-            isHero: true,
-          },
-          {
-            name: "ChatGPTinGoogle",
-            headline: "Every Google search, answered by ChatGPT.",
-            detail: "A Chrome extension that turns a search into a ChatGPT chat.",
-          },
-          {
-            name: "Company financials",
-            headline: "Company financials, pulled automatically.",
-            detail: "Reverse-engineered Yahoo Finance to pull company financials.",
-          },
-          {
-            name: "Onboarding",
-            headline: "New engineers, shipping sooner.",
-            detail: "Ran the MERN onboarding for new recruits.",
-          },
-        ],
-      },
-      {
-        title: "QA engineer",
-        when: "Jun – Nov 2022",
-        stops: [
-          {
-            name: "Smoke tests",
-            headline: "The signup funnel, tested by script.",
-            detail: "Selenium runs through the whole conversion funnel.",
-          },
-          {
-            name: "AI accuracy",
-            headline: "A number for how right the AI is.",
-            detail: "Scripts that measured the AI's accuracy.",
-          },
-        ],
-      },
+    industry: "AI recruitment",
+    roles: ["QA engineer", "Full-stack engineer", "Founding engineer"],
+    moves: [
+      { did: "Built plain-English AI search with Node, Postgres and LLMs", number: "60M+", unit: "profiles" },
+      { did: "Shipped Yori.ai, a Chrome extension with a referral loop", number: "+400%", unit: "signups" },
+      { did: "Built Yoto.ai solo; it became the AI search testbed" },
+      { did: "Led the team from requirements to release", number: "3", unit: "engineers led" },
     ],
   },
 ];
 
-// The title block in the corner of the workbench, like the one on an engineering drawing.
-// It is the only place mechanical engineering appears.
+// The small title block under the deck. It is the only place mechanical engineering appears.
 export const TITLE_BLOCK = [
-  { label: "Drawn by", value: "M. Chughtai" },
-  { label: "Trained as", value: "BSc Mechanical Engineering · GIK 2018–22" },
+  { label: "Trained as", value: "BSc Mechanical Engineering · GIK Institute 2018–22" },
+  { label: "Also built", value: "Private-document AI assistant · stealth startup, 2025" },
   { label: "Off the clock", value: "Blade-smithing · Metallurgy · Whittling · Cooking" },
-  { label: "Scale", value: "1:1" },
 ];

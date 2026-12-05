@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, type CSSProperties } from "react";
 import "@/components/live/live.css";
 import "./netrion.css";
 import { Glyph } from "@/components/live/Glyph";
-import { boxVars, moveTo, setData, showText, spotVars, usePrefersReducedMotion, useTickWhileVisible, type Box, type Spot } from "@/components/live/live";
+import { boxVars, flowClasses, moveTo, setData, showText, spotVars, usePrefersReducedMotion, useTickWhileVisible, type Box, type Spot } from "@/components/live/live";
 import {
   SEATS,
   SEAT_DAILY_LIMIT,
@@ -84,8 +84,8 @@ const STILL_SIMULATION = advanceSimulation(INITIAL_SIMULATION, 6.5);
 
 type DiagramElements = {
   root: HTMLElement;
-  token: HTMLElement;
-  tokenText: HTMLElement;
+  tokens: HTMLElement[];
+  tokenTexts: HTMLElement[];
   seats: HTMLElement[];
   gauges: HTMLElement[];
   systems: HTMLElement[];
@@ -96,8 +96,8 @@ function collectElements(root: HTMLElement): DiagramElements {
   const all = (name: string) => Array.from(root.querySelectorAll<HTMLElement>(`[data-nt="${name}"]`));
   return {
     root,
-    token: all("token")[0],
-    tokenText: all("token-text")[0],
+    tokens: all("token"),
+    tokenTexts: all("token-text"),
     seats: all("seat"),
     gauges: all("gauge"),
     systems: all("system"),
@@ -106,18 +106,19 @@ function collectElements(root: HTMLElement): DiagramElements {
 }
 
 function paintFrame(elements: DiagramElements, frame: Frame): void {
-  const { exchange, token } = frame;
-  setData(elements.token, "shown", token.isShown);
-  setData(elements.token, "carries", token.carries);
-  showText(elements.tokenText, token.text);
-  moveTo(elements.token, tokenSpot(token.place, exchange));
+  frame.tokens.forEach((token, index) => {
+    setData(elements.tokens[index], "shown", token.isShown);
+    setData(elements.tokens[index], "carries", token.carries);
+    showText(elements.tokenTexts[index], token.text);
+    moveTo(elements.tokens[index], tokenSpot(token.place, token.exchange));
+  });
 
   setData(elements.root, "operatorSending", frame.isOperatorSending);
   setData(elements.root, "newReply", frame.hasNewReplyInInbox);
-  elements.seats.forEach((seat, seatIndex) => setData(seat, "active", seatIndex === exchange.seatIndex));
+  elements.seats.forEach((seat, seatIndex) => setData(seat, "active", frame.seatsInUse.includes(seatIndex)));
   elements.gauges.forEach((gauge, seatIndex) => setData(gauge, "sent", frame.sentTodayBySeat[seatIndex]));
-  elements.systems.forEach((system, index) => setData(system, "active", SYSTEMS[index].id === exchange.askedBy));
-  elements.connectors.forEach((connector, index) => setData(connector, "inUse", CONNECTORS[index].id === frame.connectorInUse));
+  elements.systems.forEach((system, index) => setData(system, "active", frame.systemsInUse.includes(SYSTEMS[index].id)));
+  elements.connectors.forEach((connector, index) => setData(connector, "inUse", frame.connectorsInUse.includes(CONNECTORS[index].id)));
 }
 
 const INBOX_THREADS = [0, 1, 2];
@@ -169,10 +170,10 @@ export default function NetrionViz({ focus }: { focus?: NetrionFocus }) {
         </span>
 
         {LAYOUT.seats.map((seat, seatIndex) => (
-          <span key={seatIndex} className="nt-seat-lane lv-at lv-box lv-line" data-part="seats actions" style={boxVars(seat.lane)} />
+          <span key={seatIndex} className={`nt-seat-lane lv-at lv-box lv-line ${flowClasses(seat.lane, true)}`} data-part="seats actions" style={boxVars(seat.lane)} />
         ))}
         {LAYOUT.systems.map((system, index) => (
-          <span key={index} className="lv-at lv-box lv-line" data-part="integrations" style={boxVars(system.lane)} />
+          <span key={index} className={`nt-system-lane lv-at lv-box lv-line ${flowClasses(system.lane, true)}`} data-part="integrations" style={boxVars(system.lane)} />
         ))}
 
         <div className="nt-hub lv-at lv-box" style={boxVars(HUB)}>
@@ -235,11 +236,13 @@ export default function NetrionViz({ focus }: { focus?: NetrionFocus }) {
           </div>
         ))}
 
-        <div className="lv-mover nt-token" data-nt="token" data-shown="false" data-carries="action" style={spotVars(tokenSpot(INITIAL_FRAME.token.place, INITIAL_FRAME.exchange))}>
-          <span className="nt-token-body" data-nt="token-text">
-            {INITIAL_FRAME.token.text}
-          </span>
-        </div>
+        {INITIAL_FRAME.tokens.map((token, index) => (
+          <div key={index} className="lv-mover nt-token" data-nt="token" data-shown="false" data-carries={token.carries} style={spotVars(tokenSpot(token.place, token.exchange))}>
+            <span className="nt-token-body" data-nt="token-text">
+              {token.text}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );

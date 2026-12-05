@@ -38,6 +38,17 @@ const ON_PAPER = { success: "#1a6b35", warning: "#8a5a00", error: "#b8321f" };
 
 export const PALETTES: Palette[] = [
   {
+    // Olive Garden's desk dragged dark, with Midnight Mint's accents. Cards are olive-ink: mint only glows on a dark card.
+    id: "olive-mint",
+    name: "Olive Mint",
+    mode: "dark",
+    desk: { bg: "#3a4424", text: "#f6f3df", muted: "#ced1b3", line: "#f6f3df2e", lineStrong: "#f6f3dfb3", accent: "#45e3c8", success: "#b6f07a", error: "#ffc2b8" },
+    base: { bg: "#141809", surface: "#1b2011", surface2: "#242a17", line: "#353d22", lineStrong: "#4d5733", text: "#f1f0dc", muted: "#a9ad8e" },
+    swatches: ["#45e3c8", "#4da3ff", "#a78bfa", "#ff8fb1", "#f3b94c"],
+    defaultPrimary: 0,
+    defaultSecondary: 1,
+  },
+  {
     id: "safety-orange",
     name: "Safety Orange",
     mode: "dark",
@@ -352,8 +363,8 @@ export function themeVariables(choice: ThemeChoice): Record<string, string> {
   };
 }
 
-// v2: saved themes from before the page/card split lack the card colours, so they are not read.
-export const THEME_STORAGE_KEY = "portfolio-theme-v2";
+// Bumping the version drops saved themes. v2: the page/card split. v3: Olive Mint became the default, so everyone sees it once.
+export const THEME_STORAGE_KEY = "portfolio-theme-v3";
 
 /** Runs before first paint so a saved theme never flashes the default. Kept tiny and dependency-free. */
 export const APPLY_SAVED_THEME_SCRIPT = `try{var s=JSON.parse(localStorage.getItem("${THEME_STORAGE_KEY}"));if(s&&s.vars){var r=document.documentElement.style;for(var k in s.vars)r.setProperty(k,s.vars[k])}}catch(e){}`;

@@ -50,4 +50,17 @@ for (const phase of PHASES) {
   }
   assert.ok(focused.issueNumber > 5, `${phase.id} should replay`);
 }
+// A stream of mail: many copies in the air at once, but not all of them at the same instant.
+let mostInTheAir = 0;
+const delivered = new Set();
+for (let step = 0; step < 300; step += 1) {
+  const frame = readFrame(atPhase(createSimulation(), "send", step * 0.01));
+  mostInTheAir = Math.max(mostInTheAir, frame.subscribers.filter((subscriber) => subscriber.mailFlight === "flying").length);
+  delivered.add(frame.counters.delivered);
+}
+const inTheAirAt = (seconds) => readFrame(atPhase(createSimulation(), "send", seconds)).subscribers.filter((subscriber) => subscriber.mailFlight === "flying").length;
+assert.ok(mostInTheAir >= 10, `many copies should be in the air at once (saw ${mostInTheAir})`);
+assert.ok(inTheAirAt(0.6) < mostInTheAir, "copies leave one after another, not in one burst");
+assert.ok(delivered.size > 8, "the delivered counter should tick up a few at a time");
+
 console.log("newsletter simulation ok", readFrame(simulation).counters, "issues", simulation.issueNumber);

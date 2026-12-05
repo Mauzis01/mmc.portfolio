@@ -24,6 +24,13 @@ export function boxVars(box: Box): CSSProperties {
   } as CSSProperties;
 }
 
+/** Classes that make a line carry travelling dashes along its length (live.css). `backOnWide` flows right to left on the wide layout. */
+export function flowClasses(line: Box, backOnWide = false): string {
+  const wideAxis = line.wide.height === 0 ? "lv-fx" : "lv-fy";
+  const narrowAxis = line.narrow.width === 0 ? "lv-nfy" : "lv-nfx";
+  return `lv-flow ${wideAxis} ${narrowAxis}${backOnWide ? " lv-back" : ""}`;
+}
+
 /** Sends an element to a new spot. The CSS transition on the element does the travelling. */
 export function moveTo(element: HTMLElement, spot: Spot): void {
   const spotKey = `${spot.wide.x} ${spot.wide.y} ${spot.narrow.x} ${spot.narrow.y}`;

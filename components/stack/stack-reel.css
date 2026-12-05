@@ -1,12 +1,27 @@
 /* Stack reel. Everything is prefixed reel- and sits on the page (not a card), so only .on-surface parts paint with --surface.
-   Motion is transform, scale and opacity only; the drift is a CSS loop that [data-offscreen] pauses. */
+   Motion is transform, scale and opacity only; the drift is a CSS loop that [data-offscreen] pauses.
+   Two layouts, same parts: the arc down the left side (1000px and up) or across the top (narrower).
+   StackReel.tsx measures the dock and the laser source from the page, so only this file knows which layout is showing. */
 .reel {
   --arc-radius: 520px;
   --arc-centre-x: -400px;
   --arc-step: 8deg;
+  --slab-width: 230px;
+  --dock-left: 388px;
+  --dock-width: 290px;
+  --dock-columns: 2;
+  --dock-slot-drop: 48;
+  --cloud-left: 690px;
+  --held-scale: 1.3;
+  --back-scale: 0.8;
+  --drift-reach: 1;
+  --slab-name-size: 14px;
   --reel-ease: cubic-bezier(0.3, 0.1, 0.2, 1);
   --reel-stagger: 45ms;
   position: relative; height: 720px; max-width: 1400px; margin: 0 auto;
+}
+@media (max-width: 1399px) {
+  .reel { --arc-centre-x: -420px; --slab-width: 214px; --dock-left: 352px; --dock-width: 212px; --cloud-left: 578px; --slab-name-size: 13px; }
 }
 
 /* The line: one big circle whose centre is off screen to the left, clipped to the stage and faded at both ends. */
@@ -16,6 +31,7 @@
   left: calc(var(--arc-centre-x) - var(--arc-radius)); top: calc(50% - var(--arc-radius));
   width: calc(var(--arc-radius) * 2); height: calc(var(--arc-radius) * 2);
 }
+.reel-emitter { display: none; }
 
 /* A seat is a point on the line, turned to face outward. Its slab leans half-way back so the name stays easy to read. */
 .reel-slabs { list-style: none; }
@@ -30,13 +46,15 @@
 .reel-seat::after { left: 0; top: -1px; width: 32px; height: 2px; transform-origin: left; transform: scaleX(0); transition: transform 0.25s ease-out; }
 
 .reel-slab {
-  position: absolute; left: 18px; top: -21px; width: 230px; height: 42px; padding: 0 12px 0 14px;
+  --slab-rest: rotate(calc(var(--tilt) * -0.6));
+  --slab-out: translateX(14px) var(--slab-rest);
+  position: absolute; left: 18px; top: -21px; width: var(--slab-width); height: 42px; padding: 0 12px 0 14px;
   display: flex; align-items: center; justify-content: space-between; gap: 10px; white-space: nowrap;
   border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface);
-  transform-origin: 0 50%; transform: translateX(0) rotate(calc(var(--tilt) * -0.6));
+  transform-origin: 0 50%; transform: var(--slab-rest);
   transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-.reel-slab b { font-weight: 600; font-size: 14px; }
+.reel-slab b { font-weight: 600; font-size: var(--slab-name-size); }
 .reel-slab .mono { font-size: 11px; color: var(--muted); }
 /* The picked slab keeps its surface (the page itself may be the brand colour) and takes the accent as a ring and name. */
 .reel-slab[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
@@ -45,53 +63,71 @@
 
 .reel-seat:has(.reel-slab:focus-visible, .reel-slab[aria-pressed="true"])::before { opacity: 1; }
 .reel-seat:has(.reel-slab:focus-visible, .reel-slab[aria-pressed="true"])::after { transform: scaleX(1); }
-.reel-slab:focus-visible, .reel-slab[aria-pressed="true"] { transform: translateX(14px) rotate(calc(var(--tilt) * -0.6)); }
+.reel-slab:focus-visible, .reel-slab[aria-pressed="true"] { transform: var(--slab-out); }
 @media (hover: hover) {
   .reel-seat:has(.reel-slab:hover)::before { opacity: 1; }
   .reel-seat:has(.reel-slab:hover)::after { transform: scaleX(1); }
-  .reel-slab:hover { transform: translateX(14px) rotate(calc(var(--tilt) * -0.6)); }
+  .reel-slab:hover { transform: var(--slab-out); }
 }
 
-/* The cloud. A tool is a point; its body hangs centred on that point and drifts on its own slow loop. */
-.reel-cloud { position: absolute; inset: 30px 24px 30px 690px; list-style: none; }
+/* The dock: where picked tools gather. Empty, it says so; the words leave once a product is picked. */
+.reel-dock {
+  position: absolute; left: var(--dock-left); width: var(--dock-width); top: 0; bottom: 0; padding: 0 24px;
+  display: grid; place-items: center; text-align: center; font-size: 11px; color: var(--muted); pointer-events: none;
+  transition: opacity 0.3s;
+}
+.reel:has(.reel-slab[aria-pressed="true"]) .reel-dock { opacity: 0; }
+
+/* The cloud. A tool is a point; its body hangs centred on that point and drifts on its own loop. */
+.reel-cloud { position: absolute; inset: 30px 24px 30px var(--cloud-left); list-style: none; container-type: inline-size; }
 .reel-tool {
   position: absolute; left: var(--spot-x); top: var(--spot-y); width: 0; height: 0;
-  /* Same shape as the laser (go to the slab, turn, reach out), so both travel the same path. All zero while floating free. */
+  /* Same shape as the laser (go to the source, turn, reach out), so both travel the same path. All zero while floating free. */
   transform:
-    translate(calc(var(--slab-x, 0) * 1px), calc(var(--slab-y, 0) * 1px))
+    translate(calc(var(--source-x, 0) * 1px), calc(var(--source-y, 0) * 1px))
     rotate(calc(var(--angle, 0) * 1deg)) translateX(calc(var(--reach, 0) * 1px)) rotate(calc(var(--angle, 0) * -1deg));
   transition: transform 0.7s var(--reel-ease), opacity 0.3s;
 }
 .reel-tool-body {
-  position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  font-size: 12.5px; line-height: 1.3; white-space: nowrap;
-  transform-origin: 0 0; transform: translate(-50%, -22px); transition: scale 0.3s;
+  position: absolute; left: 0; top: 0; width: max-content; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: 12.5px; line-height: 1.3; text-align: center;
+  transform-origin: 0 0; transform: translate(-50%, -22px); transition: scale 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
   animation: reel-drift var(--drift-seconds) ease-in-out var(--drift-delay) infinite;
 }
 @keyframes reel-drift {
   0%, 100% { transform: translate(-50%, -22px); }
-  33% { transform: translate(calc(-50% + var(--drift-ax)), calc(-22px + var(--drift-ay))); }
-  66% { transform: translate(calc(-50% + var(--drift-bx)), calc(-22px + var(--drift-by))); }
+  33% { transform: translate(calc(-50% + var(--drift-ax) * var(--drift-reach)), calc(-22px + var(--drift-ay) * var(--drift-reach))); }
+  66% { transform: translate(calc(-50% + var(--drift-bx) * var(--drift-reach)), calc(-22px + var(--drift-by) * var(--drift-reach))); }
 }
 .reel-logo { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line-strong); }
-/* Names carry the page colour behind them so a laser passing underneath never strikes through the text. */
-.reel-tool-name { padding: 0 5px; border-radius: 4px; background: var(--bg); }
-.reel-logo::before { content: ""; width: 22px; height: 22px; background: var(--text); mask: var(--logo) center / contain no-repeat; }
+/* The brand's own colour, leaned a little toward the text colour so pale logos hold on light chips and deep ones on dark chips. */
+.reel-logo::before {
+  content: ""; width: 22px; height: 22px; mask: var(--logo) center / contain no-repeat;
+  background: color-mix(in oklab, var(--logo-colour, var(--text)) 85%, var(--text));
+}
+/* Names carry the page colour behind them so a laser passing underneath never strikes through the text.
+   A long name wraps once the cloud's columns get narrower than it. */
+.reel-tool-name { max-width: max(19cqw, 78px); padding: 0 5px; border-radius: 4px; background: var(--bg); }
 
-/* Picked tools: lit while the laser aims (their travel must not animate yet), then reeled in one after another. */
+/* Picked tools: lit and still while the laser aims (their travel must not animate yet), then reeled in one after another. */
 .reel-tool[data-reel="aiming"] { transition-property: opacity; }
 .reel-tool[data-reel="held"] { transition-delay: calc(var(--order) * var(--reel-stagger)); }
-.reel-tool:is([data-reel="aiming"], [data-reel="held"]) .reel-tool-body { scale: 1.2; }
-.reel-tool:is([data-reel="aiming"], [data-reel="held"]) .reel-logo { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 14%, var(--surface)); }
-/* The rest step back, still readable, and come forward under the pointer. */
+.reel-tool:is([data-reel="aiming"], [data-reel="held"]) .reel-tool-body { scale: var(--held-scale); animation: none; }
+.reel-tool:is([data-reel="aiming"], [data-reel="held"]) .reel-logo { border-color: var(--brand); }
+/* The rest step back, still readable and still drifting. */
 .reel-tool[data-reel="back"] { opacity: 0.7; }
-.reel-tool[data-reel="back"]:hover { opacity: 1; }
-.reel-tool[data-reel="back"] .reel-tool-body { scale: 0.9; }
+.reel-tool[data-reel="back"] .reel-tool-body { scale: var(--back-scale); }
+/* Any tool comes forward under the pointer. */
+@media (hover: hover) {
+  .reel-tool:hover { z-index: 1; opacity: 1; }
+  .reel-tool:hover .reel-tool-body { scale: 1.25; }
+  .reel-tool[data-reel="held"]:hover .reel-tool-body { scale: calc(var(--held-scale) + 0.1); }
+}
 
-/* A laser is a 100px line stretched from the slab's tip; its inside draws out once when it is fired. */
+/* A laser is a 100px line stretched from its source; its inside draws out once when it is fired. */
 .reel-laser {
   position: absolute; left: 0; top: -1px; width: 100px; height: 2px; pointer-events: none; transform-origin: 0 50%;
-  transform: translate(calc(var(--slab-x) * 1px), calc(var(--slab-y) * 1px)) rotate(calc(var(--angle) * 1deg)) scaleX(calc(var(--reach) / 100));
+  transform: translate(calc(var(--source-x) * 1px), calc(var(--source-y) * 1px)) rotate(calc(var(--angle) * 1deg)) scaleX(calc(var(--reach) / 100));
   transition: transform 0.7s var(--reel-ease) calc(var(--order) * var(--reel-stagger));
 }
 .reel-laser i {
@@ -106,15 +142,47 @@
 
 .reel-announce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Narrow screens: the arc becomes a row of slabs and the cloud a wrapped grid; picked tools light up where they are. */
-@media (max-width: 1399px) {
-  .reel { height: auto; padding: 0 24px; }
-  .reel-arc, .reel-lasers, .reel-seat::before, .reel-seat::after { display: none; }
-  .reel-slabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
-  .reel-seat, .reel-slab, .reel-cloud, .reel-tool, .reel-tool-body { position: static; width: auto; height: auto; transform: none; }
-  .reel-slab { height: 42px; }
-  .reel-slab:is(:hover, :focus-visible, [aria-pressed="true"]) { transform: none; }
-  .reel-cloud { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 20px 8px; }
-  .reel-tool-body { animation: none; white-space: normal; text-align: center; transform-origin: center; }
-  .reel-tool:is([data-reel="aiming"], [data-reel="held"]) .reel-tool-body { scale: 1.08; }
+/* Narrow screens: the arc runs across the top. Slabs ride it in a strip you swipe sideways, the dock sits under its top
+   and the cloud drifts below. Lasers fire from the emitter on top of the arc, where the picked slab slides to. */
+@media (max-width: 999px) {
+  .reel { --dock-columns: 4; --dock-slot-drop: 23; --held-scale: 1.2; --back-scale: 0.85; --drift-reach: 0.6; height: 1216px; }
+
+  .reel-arc { inset: 0 0 auto; height: 112px; mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent); }
+  .reel-arc::before { left: -10%; top: 68px; width: 120%; height: 116px; }
+  .reel-emitter {
+    display: block; position: absolute; left: 50%; top: 68px; width: 9px; height: 9px; margin: -4px 0 0 -4px;
+    border-radius: 50%; background: var(--line-strong); transition: scale 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .reel:has(.reel-slab[aria-pressed="true"]) .reel-emitter { background: var(--brand); scale: 1.5; }
+
+  /* Side padding lets the first and last slab reach the middle, so a slab always rests over the emitter. */
+  .reel-slabs {
+    position: absolute; inset: 0 0 auto; height: 100px; padding: 8px calc(50% - 74px) 0;
+    display: flex; gap: 8px; overflow: auto hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+  }
+  .reel-seat { position: static; flex: none; width: 148px; height: 48px; transform: none; scroll-snap-align: center; }
+  .reel-seat::before, .reel-seat::after { display: none; }
+  .reel-slab {
+    --slab-rest: none; --slab-out: translateY(-3px);
+    position: relative; left: 0; top: 0; width: 100%; height: 100%; padding: 0 12px;
+    flex-direction: column; align-items: flex-start; justify-content: center; gap: 0;
+  }
+
+  .reel-dock { inset: 104px 16px auto; width: auto; max-width: 520px; height: 320px; margin: 0 auto; border: 1px dashed var(--line-strong); border-radius: 16px; }
+  .reel-cloud { inset: 448px 16px 8px; }
+  .reel-tool { left: var(--narrow-spot-x); top: var(--narrow-spot-y); }
+  .reel-tool-body { font-size: 11px; }
+  .reel-logo { width: 38px; height: 38px; }
+  .reel-logo::before { width: 19px; height: 19px; }
+}
+/* Where the browser can tie motion to the strip's own scroll, each slab dips and leans as it rides the arc away from the top. */
+@media (max-width: 999px) {
+  @supports (animation-timeline: view()) {
+    .reel-seat { animation: reel-ride linear both; animation-timeline: view(inline); }
+  }
+}
+@keyframes reel-ride {
+  0% { transform: translateY(30px) rotate(8deg); animation-timing-function: ease-out; }
+  50% { transform: none; animation-timing-function: ease-in; }
+  100% { transform: translateY(30px) rotate(-8deg); }
 }

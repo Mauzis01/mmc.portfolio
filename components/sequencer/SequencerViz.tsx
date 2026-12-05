@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
 import "./sequencer.css";
 import {
   CHANNELS,
@@ -178,6 +178,24 @@ function useMediaQuery(query: string): boolean {
     () => window.matchMedia(query).matches,
     () => false,
   );
+}
+
+// The phone layout is chosen by the graphic's own width, so it also fits a narrow column on a wide screen.
+const NARROW_BELOW_PIXELS = 680;
+
+function useIsNarrow(rootRef: RefObject<HTMLElement | null>): boolean {
+  const [isNarrow, setIsNarrow] = useState(false);
+  useLayoutEffect(() => {
+    // The column around the graphic, not the graphic: the phone layout caps its own width.
+    const column = rootRef.current?.parentElement;
+    if (!column) return;
+    const measure = () => setIsNarrow(column.getBoundingClientRect().width < NARROW_BELOW_PIXELS);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(column);
+    return () => observer.disconnect();
+  }, [rootRef]);
+  return isNarrow;
 }
 
 function placeAt(point: Point): CSSProperties {
@@ -532,7 +550,7 @@ export type SequencerFocus = ChannelId | "audience" | "schedule" | "worker" | "r
 export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const simulationRef = useRef<Simulation | null>(null);
-  const isNarrow = useMediaQuery("(max-width: 820px)");
+  const isNarrow = useIsNarrow(rootRef);
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const layout = isNarrow ? NARROW_LAYOUT : WIDE_LAYOUT;
 

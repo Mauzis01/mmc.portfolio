@@ -1,7 +1,7 @@
 import "./page.css";
 import Ambient from "@/components/Ambient";
 import CopyEmailButton from "@/components/CopyEmailButton";
-import Workbench from "@/components/experience/Workbench";
+import ExperienceDeck from "@/components/experience/ExperienceDeck";
 import LiveOutreachCounter from "@/components/LiveOutreachCounter";
 import ImaginePanel from "@/components/panels/ImaginePanel";
 import NetrionPanel from "@/components/panels/NetrionPanel";
@@ -16,6 +16,7 @@ import {
   BUILD_STEPS,
   DOMAINS,
   EMAIL,
+  GITHUB_URL,
   HEADLINE_STATS,
   LINKEDIN_URL,
   PRODUCTS_BELT,
@@ -203,8 +204,8 @@ export default function Home() {
           <div className="wrap">
             <p className="label">06 / Experience</p>
             <h2 className="h2">I imagine it, then I ship it.</h2>
-            <p className="intro">Everything on this desk shipped. Turn a card over for the story.</p>
-            <Workbench />
+            <p className="intro">Three companies, one card each: the role and what I shipped there.</p>
+            <ExperienceDeck />
           </div>
         </section>
 
@@ -216,9 +217,12 @@ export default function Home() {
             <div className="hero-actions">
               <a className="btn btn-primary" href={`mailto:${EMAIL}`}>Email me</a>
               <CopyEmailButton email={EMAIL} />
-              <a className="btn" href={LINKEDIN_URL} rel="noopener" target="_blank">LinkedIn ↗</a>
               <a className="btn" href="/MMChughtai.pdf">Resume</a>
             </div>
+            <ul className="social" aria-label="Find me on">
+              <li><a className="social-linkedin" href={LINKEDIN_URL} rel="noopener" target="_blank">LinkedIn</a></li>
+              <li><a className="social-github" href={GITHUB_URL} rel="noopener" target="_blank">GitHub</a></li>
+            </ul>
           </div>
         </section>
       </main>

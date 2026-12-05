@@ -1,0 +1,129 @@
+/* Experience deck: three trading cards held like a hand. Everything is prefixed deck-.
+   Each card wears its company's own colours, so these hexes are the one place colours are hard-coded
+   (read from the live sites' CSS: graph8.com, qlu.ai, imagine.art). Motion is transform and opacity only. */
+.deck-card[data-brand="graph8"] {
+  --co-bg: #f2efe9; --co-text: #16140f; --co-muted: #16140fc7; --co-accent: #7d2df3; --co-art: #16140f;
+  --co-one: #00caeb; --co-two: #fb62d6; --co-three: #9c73ff;
+}
+.deck-card[data-brand="qlu"] {
+  --co-bg: #0d0c13; --co-text: #fafafa; --co-muted: #999999; --co-accent: #ff9e69; --co-art: #121117;
+  --co-one: #9061f9; --co-two: #fb8989; --co-three: #ff8d4e;
+}
+.deck-card[data-brand="vyro"] {
+  --co-bg: #0b0b0c; --co-text: #f2f2f3; --co-muted: #b3b3b6; --co-accent: #a78bfa; --co-art: #0b0b0c;
+  --co-one: #491d8b; --co-two: #8a3ffc; --co-three: #491d8b;
+}
+
+.deck { list-style: none; display: flex; justify-content: center; padding: 8px 0 20px; }
+
+/* The slot holds a card's place in the fan and never moves under the pointer, so hover cannot flicker.
+   rotate/translate/scale are their own properties, leaving transform to the card's effect. */
+.deck-slot {
+  position: relative; flex: 0 1 330px; min-width: 0; perspective: 700px;
+  rotate: var(--fan-turn, 0deg); translate: var(--fan-shift, 0 0); transition: rotate 0.3s, translate 0.3s, scale 0.3s;
+}
+.deck-slot:first-child { --fan-turn: -4deg; --fan-shift: -10px 14px; }
+.deck-slot:nth-child(2) { z-index: 1; }
+.deck-slot:last-child { --fan-turn: 4deg; --fan-shift: 10px 14px; }
+.deck-slot:is(:hover, :has(:focus-visible)) { z-index: 2; }
+
+/* The card is the coloured frame; the face inside carries the content. */
+.deck-card {
+  position: relative; height: 100%; padding: 5px; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(135deg, var(--co-one), var(--co-two), var(--co-three));
+  box-shadow: 0 18px 36px -22px oklch(from var(--bg) 0.1 0.02 h);
+  transition: transform 0.3s;
+}
+.deck-card:focus-visible { outline-offset: 4px; border-radius: 18px; }
+.deck-face {
+  display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 12px 12px 10px; border-radius: 13px;
+  background: var(--co-bg); color: var(--co-text); font-size: 13px; line-height: 1.35;
+}
+
+.deck-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.deck-name h3 { font: 600 22px/1.1 var(--font-display); letter-spacing: -0.02em; }
+.deck-name span { font-size: 11px; color: var(--co-muted); white-space: nowrap; }
+
+.deck-art {
+  /* The art window takes the slack, so a card with fewer moves gets a taller picture. */
+  display: grid; place-items: center; flex: 1 0 84px; border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--co-text) 16%, transparent);
+  background:
+    radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--co-one) 45%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--co-three) 45%, transparent), transparent 60%),
+    var(--co-art);
+}
+.deck-art img { width: 52px; height: 52px; object-fit: contain; }
+
+.deck-type { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--co-accent); }
+.deck-roles { font-weight: 600; text-wrap: balance; }
+.deck-roles > span:not(:last-child) { font-weight: 400; color: var(--co-muted); }
+.deck-roles i { font-style: normal; }
+.deck-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.deck-moves { list-style: none; }
+.deck-moves li {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 5px 0;
+  border-top: 1px solid color-mix(in srgb, var(--co-text) 14%, transparent); color: var(--co-muted);
+}
+.deck-stat { flex: 0 0 86px; text-align: right; color: var(--co-text); }
+.deck-stat b { display: block; font-size: 16px; line-height: 1.1; }
+.deck-stat small { display: block; font-size: 10.5px; line-height: 1.2; color: var(--co-muted); }
+
+.deck-foot {
+  display: flex; justify-content: space-between; padding-top: 8px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em;
+  border-top: 1px solid color-mix(in srgb, var(--co-text) 14%, transparent); color: var(--co-muted);
+}
+
+/* Title block: the small print under the deck. */
+.deck-title-block { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 40px; margin-top: 12px; font-size: 11px; }
+.deck-title-block dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Phones and tablets: the hand becomes a swipeable row. DeckMotion marks the card snapped to the centre as data-active. */
+@media (max-width: 900px) {
+  .deck {
+    --deck-card-width: min(82vw, 330px);
+    justify-content: flex-start; gap: 12px; margin-inline: -24px; padding: 36px calc((100% + 48px - var(--deck-card-width)) / 2) 28px;
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .deck-slot { flex: 0 0 var(--deck-card-width); scroll-snap-align: center; scale: 0.95; --fan-shift: 0 0; }
+  .deck-slot:nth-child(odd) { --fan-turn: -3deg; }
+  .deck-slot:nth-child(even) { --fan-turn: 3deg; }
+  .deck-slot[data-active] { rotate: 0deg; scale: 1; }
+  .deck-title-block { flex-direction: column; margin-top: 0; }
+}
+
+/* One effect per card. "On" means hovered, focused by keyboard, or snapped to the centre on a phone. */
+@media (prefers-reduced-motion: no-preference) {
+  /* graph8, holo foil: a band of the brand gradient slides across the card once. */
+  [data-effect="foil"]::after {
+    content: ""; position: absolute; inset: -20% auto -20% 0; width: 55%; pointer-events: none; opacity: 0; translate: -130% 0; rotate: 14deg;
+    background: linear-gradient(90deg, transparent, var(--co-one), var(--co-two), var(--co-three), transparent);
+  }
+  .deck-slot:is(:hover, :has(:focus-visible), [data-active]) [data-effect="foil"] { transform: translateY(-6px); }
+  .deck-slot:is(:hover, :has(:focus-visible), [data-active]) [data-effect="foil"]::after {
+    opacity: 0.45; translate: 290% 0; transition: translate 0.9s ease-out;
+  }
+
+  /* Vyro.ai, lift and fan: the card rises and its neighbours swing away from it. */
+  .deck-slot:is(:hover, :has(:focus-visible), [data-active]) [data-effect="lift"] { transform: translateY(-16px) scale(1.04); }
+  .deck-slot:has(+ .deck-slot:is(:hover, [data-active]) [data-effect="lift"], + .deck-slot [data-effect="lift"]:focus-visible) {
+    rotate: calc(var(--fan-turn) - 5deg); translate: -28px 14px;
+  }
+  .deck-slot:is(:hover, :has(:focus-visible), [data-active]):has([data-effect="lift"]) + .deck-slot {
+    rotate: calc(var(--fan-turn) + 5deg); translate: 28px 14px;
+  }
+
+  /* Qlu.ai, 3D tilt: DeckMotion leans the card toward the mouse; keyboard focus gets a fixed lean, a phone gets one sway. */
+  [data-effect="tilt"] { transition: transform 0.15s ease-out; }
+  .deck-slot:has(:focus-visible) [data-effect="tilt"] { transform: rotateX(5deg) rotateY(-11deg); }
+  .deck-slot[data-active] [data-effect="tilt"] { animation: deck-sway 1.3s ease-in-out; }
+}
+@keyframes deck-sway {
+  30% { transform: rotateX(4deg) rotateY(-12deg); }
+  70% { transform: rotateX(-3deg) rotateY(10deg); }
+}
+/* The mouse tilt is an inline style, so it needs switching off by hand. */
+@media (prefers-reduced-motion: reduce) {
+  .deck-card { transform: none !important; }
+}

@@ -1,6 +1,8 @@
-/* Netrion graphic (nt- prefix), built on components/live/live.css. One token travels; everything else only lights up.
+/* Netrion graphic (nt- prefix), built on components/live/live.css. Several tokens travel at once; dashes slide along every lane; everything else only lights up.
    Blue is LinkedIn, green is something good coming back; the rest stays neutral. */
-.nt-root { --nt-accent: var(--pn-accent, var(--secondary)); }
+.nt-root { --nt-accent: var(--pn-accent, var(--secondary)); --lv-flow-seconds: 0.8s; }
+.nt-root .nt-seat-lane { --lv-flow-colour: var(--linkedin); }
+.nt-root .nt-system-lane { --lv-flow-colour: var(--nt-accent); }
 
 .nt-linkedin { display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--linkedin) 60%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--linkedin) 16%, var(--surface)); color: var(--linkedin); }
 .nt-linkedin .lv-glyph { width: 18px; height: 18px; }
@@ -64,8 +66,7 @@
 @container lv (max-width: 599px) {
   .nt-seat-note { flex-direction: column; gap: 4px; padding: 3px 2px; transform: translate(-50%, -50%); background: var(--surface); font-size: 9.5px; }
   .nt-hub { gap: 8px; padding: 10px; }
-  .nt-thread:nth-child(4) { display: none; }
-  .nt-connectors { grid-template-columns: repeat(4, auto); gap: 4px; }
+    .nt-connectors { grid-template-columns: repeat(4, auto); gap: 4px; }
   .nt-connectors li { padding: 4px 5px; font-size: 9.5px; }
   .nt-system { justify-items: center; gap: 2px; padding: 0 4px; }
   .nt-system b { font-size: 11px; }

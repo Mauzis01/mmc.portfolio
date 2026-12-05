@@ -30,7 +30,13 @@ export const EXCHANGES: Exchange[] = [
   { askedBy: "operator", action: "InMail", seatIndex: 2, event: "Replied" },
   { askedBy: "agent", comesInVia: "mcp", action: "Message", seatIndex: 1, event: "Replied" },
   { askedBy: "crm", comesInVia: "oauth", action: "Like", seatIndex: 3 },
+  { askedBy: "sequencer", comesInVia: "apiKeys", action: "Message", seatIndex: 1, event: "Replied" },
+  { askedBy: "agent", comesInVia: "mcp", action: "Connect", seatIndex: 3, event: "Accepted" },
 ];
+
+/** Actions in flight at once, each a little behind the one before. Netrion is the calm one, so three and not more. */
+export const RUNNER_COUNT = 3;
+const SECONDS_BETWEEN_RUNNER_STARTS = 2;
 
 export type NetrionFocus = "seats" | "actions" | "events" | "integrations" | "inbox";
 
@@ -42,6 +48,10 @@ const IS_IN_FOCUS: Record<NetrionFocus, (exchange: Exchange) => boolean> = {
   inbox: (exchange) => exchange.askedBy === "operator",
 };
 
+function isInFocus(exchange: Exchange, focus: NetrionFocus | undefined): boolean {
+  return focus ? IS_IN_FOCUS[focus](exchange) : true;
+}
+
 /** Where the travelling token is. `asker` is the system that asked; the hub has a side facing systems and one facing seats. */
 export type Place = "asker" | "hubSystemSide" | "hubSeatSide" | "linkedIn";
 
@@ -52,22 +62,23 @@ type StepName =
 type Step = { place: Place; isShown: boolean; seconds: number };
 
 /** Seconds a visible token takes between two places (netrion.css reads it too). */
-export const TRAVEL_SECONDS = 1;
+export const TRAVEL_SECONDS = 0.8;
 
+// A token that is not shown jumps to its next spot 0.2s after it hides (netrion.css), so every hidden step that moves it lasts longer than that.
 const STEPS: Record<StepName, Step> = {
   actionWaits: { place: "asker", isShown: false, seconds: 0.3 },
-  actionAppears: { place: "asker", isShown: true, seconds: 0.3 },
+  actionAppears: { place: "asker", isShown: true, seconds: 0.2 },
   actionToHub: { place: "hubSystemSide", isShown: true, seconds: TRAVEL_SECONDS },
-  actionInsideHub: { place: "hubSeatSide", isShown: false, seconds: 0.5 },
-  actionLeavesHub: { place: "hubSeatSide", isShown: true, seconds: 0.3 },
+  actionInsideHub: { place: "hubSeatSide", isShown: false, seconds: 0.3 },
+  actionLeavesHub: { place: "hubSeatSide", isShown: true, seconds: 0.2 },
   actionToLinkedIn: { place: "linkedIn", isShown: true, seconds: TRAVEL_SECONDS },
-  otherPersonDecides: { place: "linkedIn", isShown: false, seconds: 0.8 },
-  eventAppears: { place: "linkedIn", isShown: true, seconds: 0.3 },
+  otherPersonDecides: { place: "linkedIn", isShown: false, seconds: 0.5 },
+  eventAppears: { place: "linkedIn", isShown: true, seconds: 0.2 },
   eventToHub: { place: "hubSeatSide", isShown: true, seconds: TRAVEL_SECONDS },
-  eventInsideHub: { place: "hubSystemSide", isShown: false, seconds: 0.5 },
-  eventLeavesHub: { place: "hubSystemSide", isShown: true, seconds: 0.3 },
+  eventInsideHub: { place: "hubSystemSide", isShown: false, seconds: 0.3 },
+  eventLeavesHub: { place: "hubSystemSide", isShown: true, seconds: 0.2 },
   eventToAsker: { place: "asker", isShown: true, seconds: TRAVEL_SECONDS },
-  eventArrived: { place: "asker", isShown: false, seconds: 0.5 },
+  eventArrived: { place: "asker", isShown: false, seconds: 0.3 },
 };
 
 const ACTION_FROM_A_SYSTEM: StepName[] = ["actionWaits", "actionAppears", "actionToHub", "actionInsideHub", "actionLeavesHub", "actionToLinkedIn", "otherPersonDecides"];
@@ -83,52 +94,68 @@ function stepsOf(exchange: Exchange): StepName[] {
   return [...actionSteps, ...(isFromInbox ? EVENT_TO_THE_INBOX : EVENT_TO_A_SYSTEM)];
 }
 
+/** One action (and what comes back) on its way. Several run side by side. */
+export type Runner = { exchangeIndex: number; stepIndex: number; secondsIntoStep: number };
+
 export type Simulation = {
-  exchangeIndex: number;
-  stepIndex: number;
-  secondsIntoStep: number;
+  runners: Runner[];
   /** Actions each seat has sent since the graphic started. */
   sentBySeat: number[];
 };
 
 export function createSimulation(): Simulation {
-  return { exchangeIndex: 0, stepIndex: 0, secondsIntoStep: 0, sentBySeat: SEATS.map(() => 0) };
+  return {
+    // Later runners start with a negative clock, so they wait their turn before their first step.
+    runners: Array.from({ length: RUNNER_COUNT }, (_, index) => ({
+      exchangeIndex: (index * 2) % EXCHANGES.length,
+      stepIndex: 0,
+      secondsIntoStep: -index * SECONDS_BETWEEN_RUNNER_STARTS,
+    })),
+    sentBySeat: SEATS.map(() => 0),
+  };
 }
 
 function nextExchangeIndex(afterIndex: number, focus: NetrionFocus | undefined): number {
-  const isWanted = focus ? IS_IN_FOCUS[focus] : () => true;
   for (let offset = 1; offset <= EXCHANGES.length; offset += 1) {
     const candidateIndex = (afterIndex + offset) % EXCHANGES.length;
-    if (isWanted(EXCHANGES[candidateIndex])) return candidateIndex;
+    if (isInFocus(EXCHANGES[candidateIndex], focus)) return candidateIndex;
   }
   return (afterIndex + 1) % EXCHANGES.length;
 }
 
-function startNextStep(simulation: Simulation, secondsIntoStep: number, focus: NetrionFocus | undefined): Simulation {
-  const exchange = EXCHANGES[simulation.exchangeIndex];
-  const steps = stepsOf(exchange);
-  const hasJustReachedLinkedIn = steps[simulation.stepIndex] === "actionToLinkedIn";
-  const sentBySeat = hasJustReachedLinkedIn
-    ? simulation.sentBySeat.map((sent, seatIndex) => (seatIndex === exchange.seatIndex ? sent + 1 : sent))
-    : simulation.sentBySeat;
-  if (simulation.stepIndex + 1 < steps.length) return { ...simulation, stepIndex: simulation.stepIndex + 1, secondsIntoStep, sentBySeat };
-  return { exchangeIndex: nextExchangeIndex(simulation.exchangeIndex, focus), stepIndex: 0, secondsIntoStep, sentBySeat };
+function secondsOfCurrentStep(runner: Runner): number {
+  return STEPS[stepsOf(EXCHANGES[runner.exchangeIndex])[runner.stepIndex]].seconds;
 }
 
-function secondsOfCurrentStep(simulation: Simulation): number {
-  return STEPS[stepsOf(EXCHANGES[simulation.exchangeIndex])[simulation.stepIndex]].seconds;
+/** The runner after one finished step, and the seat that has just sent an action if that step was the one reaching LinkedIn. */
+function startNextStep(runner: Runner, secondsIntoStep: number, focus: NetrionFocus | undefined): { runner: Runner; seatThatSent: number | null } {
+  const exchange = EXCHANGES[runner.exchangeIndex];
+  const steps = stepsOf(exchange);
+  const seatThatSent = steps[runner.stepIndex] === "actionToLinkedIn" ? exchange.seatIndex : null;
+  if (runner.stepIndex + 1 < steps.length) return { runner: { ...runner, stepIndex: runner.stepIndex + 1, secondsIntoStep }, seatThatSent };
+  return { runner: { exchangeIndex: nextExchangeIndex(runner.exchangeIndex, focus), stepIndex: 0, secondsIntoStep }, seatThatSent };
+}
+
+function advanceRunner(start: Runner, elapsedSeconds: number, focus: NetrionFocus | undefined): { runner: Runner; seatsThatSent: number[] } {
+  // An exchange that is out of focus is dropped at once.
+  let runner = isInFocus(EXCHANGES[start.exchangeIndex], focus)
+    ? start
+    : { ...start, exchangeIndex: nextExchangeIndex(start.exchangeIndex, focus), stepIndex: 0 };
+  runner = { ...runner, secondsIntoStep: runner.secondsIntoStep + elapsedSeconds };
+  const seatsThatSent: number[] = [];
+  while (runner.secondsIntoStep >= secondsOfCurrentStep(runner)) {
+    const next = startNextStep(runner, runner.secondsIntoStep - secondsOfCurrentStep(runner), focus);
+    runner = next.runner;
+    if (next.seatThatSent !== null) seatsThatSent.push(next.seatThatSent);
+  }
+  return { runner, seatsThatSent };
 }
 
 /** Moves the story on. A focus chooses which exchanges play; one that is out of focus is dropped at once. */
 export function advanceSimulation(simulation: Simulation, elapsedSeconds: number, focus?: NetrionFocus): Simulation {
-  if (focus && !IS_IN_FOCUS[focus](EXCHANGES[simulation.exchangeIndex])) {
-    return { ...simulation, exchangeIndex: nextExchangeIndex(simulation.exchangeIndex, focus), stepIndex: 0, secondsIntoStep: 0 };
-  }
-  let current = { ...simulation, secondsIntoStep: simulation.secondsIntoStep + elapsedSeconds };
-  while (current.secondsIntoStep >= secondsOfCurrentStep(current)) {
-    current = startNextStep(current, current.secondsIntoStep - secondsOfCurrentStep(current), focus);
-  }
-  return current;
+  const advanced = simulation.runners.map((runner) => advanceRunner(runner, elapsedSeconds, focus));
+  const sentBySeat = simulation.sentBySeat.map((sent, seatIndex) => sent + advanced.filter((move) => move.seatsThatSent.includes(seatIndex)).length);
+  return { runners: advanced.map((move) => move.runner), sentBySeat };
 }
 
 /** A seat's day starts again once it is full, so the count shown runs 1, 2, 3, 1, 2, 3. */
@@ -137,11 +164,14 @@ export function sentTodayBy(simulation: Simulation, seatIndex: number): number {
   return sent === 0 ? 0 : ((sent - 1) % SEAT_DAILY_LIMIT) + 1;
 }
 
+export type TokenView = { exchange: Exchange; place: Place; isShown: boolean; text: string; carries: "action" | "event" };
+
 export type Frame = {
-  exchange: Exchange;
-  token: { place: Place; isShown: boolean; text: string; carries: "action" | "event" };
-  /** The way in (or out) that is in use right now. */
-  connectorInUse: ConnectorId | null;
+  tokens: TokenView[];
+  /** The ways in (or out) in use right now. */
+  connectorsInUse: ConnectorId[];
+  seatsInUse: number[];
+  systemsInUse: SystemId[];
   isOperatorSending: boolean;
   hasNewReplyInInbox: boolean;
   sentTodayBySeat: number[];
@@ -157,18 +187,38 @@ function connectorInUse(exchange: Exchange, stepName: StepName): ConnectorId | n
   return STEPS_USING_WEBHOOKS.includes(stepName) ? "webhooks" : null;
 }
 
+function isWaitingForItsTurn(runner: Runner): boolean {
+  return runner.secondsIntoStep < 0;
+}
+
+function withoutRepeats<Item>(items: Item[]): Item[] {
+  return items.filter((item, index) => items.indexOf(item) === index);
+}
+
 /** Everything the picture shows at this moment. */
 export function readFrame(simulation: Simulation): Frame {
-  const exchange = EXCHANGES[simulation.exchangeIndex];
-  const stepName = stepsOf(exchange)[simulation.stepIndex];
-  const step = STEPS[stepName];
-  const carries = stepName.startsWith("event") ? "event" : "action";
+  const moments = simulation.runners.map((runner) => {
+    const exchange = EXCHANGES[runner.exchangeIndex];
+    const stepName = stepsOf(exchange)[runner.stepIndex];
+    const step = STEPS[stepName];
+    const carries = stepName.startsWith("event") ? ("event" as const) : ("action" as const);
+    return { exchange, stepName, carries, step, isWaiting: isWaitingForItsTurn(runner) };
+  });
+  const underway = moments.filter((moment) => !moment.isWaiting);
   return {
-    exchange,
-    token: { place: step.place, isShown: step.isShown, text: carries === "event" ? (exchange.event ?? "") : exchange.action, carries },
-    connectorInUse: connectorInUse(exchange, stepName),
-    isOperatorSending: exchange.askedBy === "operator" && carries === "action" && stepName !== "otherPersonDecides",
-    hasNewReplyInInbox: exchange.event === "Replied" && STEPS_AFTER_EVENT_REACHED_HUB.includes(stepName),
+    tokens: moments.map(({ exchange, step, carries, isWaiting }) => ({
+      exchange,
+      place: step.place,
+      isShown: step.isShown && !isWaiting,
+      text: carries === "event" ? (exchange.event ?? "") : exchange.action,
+      carries,
+    })),
+    connectorsInUse: withoutRepeats(underway.flatMap((moment) => connectorInUse(moment.exchange, moment.stepName) ?? [])),
+    seatsInUse: withoutRepeats(underway.map((moment) => moment.exchange.seatIndex)),
+    // A system lights up only while its own way in (or webhook out) is carrying something.
+    systemsInUse: withoutRepeats(underway.flatMap((moment) => (connectorInUse(moment.exchange, moment.stepName) && moment.exchange.askedBy !== "operator" ? [moment.exchange.askedBy] : []))),
+    isOperatorSending: underway.some((moment) => moment.exchange.askedBy === "operator" && moment.carries === "action" && moment.stepName !== "otherPersonDecides"),
+    hasNewReplyInInbox: underway.some((moment) => moment.exchange.event === "Replied" && STEPS_AFTER_EVENT_REACHED_HUB.includes(moment.stepName)),
     sentTodayBySeat: SEATS.map((_, seatIndex) => sentTodayBy(simulation, seatIndex)),
   };
 }

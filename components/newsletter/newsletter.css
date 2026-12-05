@@ -1,6 +1,6 @@
 /* Newsletter graphic (nl- prefix), built on components/live/live.css.
    The script only flips data attributes and sends tokens to new spots; every move below is a transform or opacity transition. */
-.nl-root { --nl-accent: var(--pn-accent, var(--secondary)); }
+.nl-root { --nl-accent: var(--pn-accent, var(--secondary)); --lv-flow-colour: var(--email); --lv-flow-seconds: 0.45s; }
 
 /* Issue header: status and counters */
 .nl-issue { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
@@ -72,6 +72,16 @@
 .nl-issue-body, .nl-mail-body { display: block; border-radius: 28%; color: var(--surface); }
 .nl-issue-body { width: calc(var(--lv-token) * 0.9); height: calc(var(--lv-token) * 0.9); margin: calc(var(--lv-token) * -0.45) 0 0 calc(var(--lv-token) * -0.45); padding: 14%; background: var(--nl-accent); }
 
+/* A ring pops off a subscriber the moment they open, click, bounce, unsubscribe or confirm. */
+.nl-token .lv-face::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--nl-ring, transparent); opacity: 0; pointer-events: none; }
+.nl-root :is([data-status="opened"], [data-status="bounced"], [data-stage="confirmed"]) .lv-face::before { animation: nl-ping 0.7s ease-out; }
+/* A status that follows "opened" needs its own animation name, or the ring would not replay. */
+.nl-root [data-status="clicked"] .lv-face::before { animation: nl-ping-clicked 0.7s ease-out; }
+.nl-root [data-status="unsubscribed"] .lv-face::before { animation: nl-ping-unsubscribed 0.7s ease-out; }
+@keyframes nl-ping { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(2.4); } }
+@keyframes nl-ping-clicked { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(2.4); } }
+@keyframes nl-ping-unsubscribed { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(2.4); } }
+
 /* One send: every copy leaves the sender in the same instant. Waiting copies jump back unseen. */
 .nl-mail { opacity: 0; }
 .nl-mail[data-flight="flying"] { opacity: 1; transition: transform var(--nl-mail-flight) cubic-bezier(0.3, 0, 0.2, 1), opacity 0.15s; }
@@ -124,5 +134,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nl-root * { transition: none !important; }
+  .nl-root *, .nl-root *::before { transition: none !important; animation: none !important; }
 }

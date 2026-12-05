@@ -19,6 +19,16 @@
 .lv-glyph { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .lv-glyph[data-glyph="person"] { fill: currentColor; stroke: none; }
 
+/* Flow: dashes slide along a line (transform only). One dash period is 16px; the pseudo-element is a period longer than
+   the line and the line clips it, so the loop never shows a seam. `lv-back` runs it the other way on the wide layout. */
+.lv-flow { overflow: hidden; }
+.lv-flow::after { content: ""; position: absolute; animation: lv-flow var(--lv-flow-seconds, 0.6s) linear infinite; }
+.lv-fx::after { inset: 0 0 0 -16px; background: repeating-linear-gradient(90deg, var(--lv-flow-colour, var(--text)) 0 6px, transparent 6px 16px); }
+.lv-fy::after { inset: -16px 0 0 0; background: repeating-linear-gradient(180deg, var(--lv-flow-colour, var(--text)) 0 6px, transparent 6px 16px); }
+.lv-back::after { animation-direction: reverse; }
+@keyframes lv-flow { to { transform: translate(var(--lv-flow-dx, 16px), var(--lv-flow-dy, 0px)); } }
+.lv-fy::after { --lv-flow-dx: 0px; --lv-flow-dy: 16px; }
+
 /* A person, and the empty place where one can stand. Both are centred on their spot. */
 .lv-token { width: var(--lv-token); height: var(--lv-token); margin: calc(var(--lv-token) / -2) 0 0 calc(var(--lv-token) / -2); }
 .lv-face { position: relative; display: block; width: 100%; height: 100%; padding: 14%; border-radius: 50%; background: var(--text); color: var(--surface); }
@@ -37,4 +47,10 @@
   .lv-at { left: calc(var(--nx) * 1cqw); top: calc(var(--ny) * 1cqw); }
   .lv-box { width: calc(var(--nw) * 1cqw); height: calc(var(--nh) * 1cqw); }
   .lv-mover { transform: translate(calc(var(--nx) * 1cqw), calc(var(--ny) * 1cqw)); }
+  .lv-flow.lv-nfx::after { inset: 0 0 0 -16px; background: repeating-linear-gradient(90deg, var(--lv-flow-colour, var(--text)) 0 6px, transparent 6px 16px); --lv-flow-dx: 16px; --lv-flow-dy: 0px; animation-direction: normal; }
+  .lv-flow.lv-nfy::after { inset: -16px 0 0 0; background: repeating-linear-gradient(180deg, var(--lv-flow-colour, var(--text)) 0 6px, transparent 6px 16px); --lv-flow-dx: 0px; --lv-flow-dy: 16px; animation-direction: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-flow::after { animation: none; }
 }
