@@ -80,6 +80,7 @@ export default function CaseStudyDialog({ slug, onClose, onShowStudy }: CaseStud
   return (
     <div
       className="cs-modal"
+      data-lenis-prevent
       data-open={isOpen}
       onPointerDown={(event) => {
         didPressStartOnBackdrop.current = event.target === event.currentTarget;

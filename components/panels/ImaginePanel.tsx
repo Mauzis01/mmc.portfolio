@@ -102,7 +102,7 @@ export default function ImaginePanel() {
   return (
     <PanelFrame
       accent="brand"
-      company="Vyro.ai · Imagine"
+      company="imagine.art"
       title="Consumer GenAI, made ready to sell to enterprises"
       pitch="Reworked the SDKs with new commercial APIs, and built the tools the team runs on."
       slug="imagine"

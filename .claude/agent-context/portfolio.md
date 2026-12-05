@@ -3,7 +3,7 @@
 - Static export only (`output: "export"`): no API routes, middleware, ISR or `next/image` optimisation. Anything dynamic must run client-side. This is what keeps Vercel cost at ~0.
 - Motion must stay compositor-only (transform/opacity). Lag came from nav backdrop-filter, a box-shadow pulse, a masked pointer-following card glow and always-on loops; don't reintroduce any of them.
 - `Ambient.tsx` sets `data-offscreen` on `main > header, main > section`; globals.css pauses every animation inside. New pages must keep `<main>` → `<section>` structure and render `<Ambient />` to get this.
-- A sibling with `will-change: transform` (e.g. `.hero-grid`) paints above non-positioned content; give the content `position: relative`.
+- A sibling with `will-change: transform` paints above non-positioned content; give the content `position: relative`.
 - Scroll reveals are CSS `animation-timeline: view()` behind `@supports`; never hide content until JS runs (crawlers/screenshots saw a blank page).
 - Sequencer sim (`components/sequencer/simulation.ts`): settle `toChannel` arrivals before `toWorker` in the same frame, or the daily limit can be breached by one.
 - `next dev` rewrites `AGENTS.md` (Next's own agent rules); commit it, don't fight it.
@@ -23,4 +23,5 @@
 - Brand is written lowercase "graph8" in all visible copy. Confirmed real: WhatsApp/SMS via Twilio, Netrion MCP server, shared SES pacing.
 - Dev overlay errors after hot reload: Fast Refresh keeps old state objects, so compare products by name, not object identity.
 - Theme is final: `DEFAULT_CHOICE` = Olive Mint, primary mint, secondary violet, Unbounded + Inter, background +15; picker hidden via `SHOW_THEME_PICKER = false` (code kept on purpose). Only the default font pair preloads in layout.tsx; change both together.
-- Hero photo `public/musa.webp`, favicon `app/icon.png` + `app/apple-icon.png`, share image `app/opengraph-image.jpg` are generated from Musa's photo (crop boxes tuned by hand). No resume PDF or copy-email on the site, by Musa's call.
+- Hero cut-out `public/musa-cutout.webp` (macOS Vision subject lift of a 768×1024 photo, so it is soft on big screens; Musa may send the original), favicon `app/icon.png` + `app/apple-icon.png`, share image `app/opengraph-image.jpg` are generated from Musa's photo (crop boxes tuned by hand). No resume PDF or copy-email on the site, by Musa's call.
+- Smooth scroll = Lenis (`components/SmoothScroll.tsx`, lerp 0.1, copied from the noorulainzafer repo). Nested scrollers need `data-lenis-prevent`; Lenis is stopped while a case study is open. Native `scroll-behavior` is off when Lenis runs.

@@ -206,7 +206,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     dates: GRAPH8_DATES,
     externalUrl: "https://graph8.com",
     atAGlance: [
-      { value: "900+", label: "organizations send with it" },
+      { value: "100+", label: "organizations on graph8 send with it" },
       { value: "End to end", label: "editor, subscribers and sending, built by me" },
       { value: "1", label: "suppression list shared with every channel" },
     ],
@@ -297,7 +297,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         { before: "Unsubscribes tracked tool by tool", after: "One suppression list for every channel" },
         { before: "Bad addresses found after sending", after: "The list is verified before the send" },
       ],
-      outcomes: ["Used by 900+ organizations", "Built end to end: editor, subscribers, scheduling and sending"],
+      outcomes: ["Used by 100+ organizations on graph8, built to scale with them", "Built end to end: editor, subscribers, scheduling and sending"],
     },
     builtWith: ["Amazon SES", "Python", "FastAPI", "PostgreSQL", "Redis", "Next.js", "React"],
     todo: ["Real send volume and open rates", "Keep or drop the graph8 link"],
@@ -422,7 +422,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     slug: "imagine",
     name: "Imagine SDKs",
     oneLiner: "Turning a consumer AI app with millions of users into something businesses can buy and build on.",
-    company: "Vyro.ai",
+    company: "imagine.art",
     role: "Full-stack engineer",
     dates: "Jun 2024 – Feb 2025",
     atAGlance: [

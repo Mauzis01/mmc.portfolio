@@ -1,4 +1,4 @@
-import { CAREER, TITLE_BLOCK, type CareerCard } from "@/app/content";
+import { CAREER, type CareerCard } from "@/app/content";
 import DeckMotion from "./DeckMotion";
 import "./deck.css";
 
@@ -58,14 +58,6 @@ export default function ExperienceDeck() {
           </li>
         ))}
       </DeckMotion>
-      <dl className="deck-title-block mono">
-        {TITLE_BLOCK.map((row) => (
-          <div key={row.label}>
-            <dt>{row.label}</dt>
-            <dd>{row.value}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   );
 }

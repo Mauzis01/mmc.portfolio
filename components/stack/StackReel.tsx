@@ -121,12 +121,14 @@ function beamBetween(from: Point, to: Point): Beam {
   };
 }
 
-/** Each slot sits one drop lower than the last and steps across the columns, so a laser to a far slot passes between the nearer tools. */
+/** Each slot sits one drop lower than the last and steps across the columns, so a laser to a far slot passes between the nearer tools.
+    On a short dock the drops shrink so the last slot still lands inside it. */
 function dockSlots(toolCount: number, dock: Dock): Point[] {
-  const firstSlotY = dock.top + dock.height / 2 - ((toolCount - 1) * dock.slotDrop) / 2;
+  const slotDrop = Math.min(dock.slotDrop, dock.height / Math.max(1, toolCount - 1));
+  const firstSlotY = dock.top + dock.height / 2 - ((toolCount - 1) * slotDrop) / 2;
   return Array.from({ length: toolCount }, (_, slot) => ({
     x: dock.left + (((slot % dock.columns) + 0.5) * dock.width) / dock.columns,
-    y: firstSlotY + slot * dock.slotDrop,
+    y: firstSlotY + slot * slotDrop,
   }));
 }
 
@@ -214,21 +216,14 @@ export default function StackReel() {
 
   useEffect(() => {
     const stage = stageRef.current!;
-    // Tool spots are percentages of the stage, so a new stage width needs a fresh measure. Tools stay where they are held.
+    // Tool spots are percentages of the stage, so a new stage width or height needs a fresh measure. Tools stay where they are held.
     const resizeObserver = new ResizeObserver(() => {
       const current = selectionRef.current;
       if (!current) return;
       setSelection({ ...aimLasers(stage, current.product, null), isReeledIn: current.isReeledIn });
     });
     resizeObserver.observe(stage);
-    // The first time the stage scrolls into view, the first product reels its tools in, so nobody has to guess what the arc does.
-    const firstViewObserver = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      firstViewObserver.disconnect();
-      setSelection((current) => current ?? aimLasers(stage, STACK_PRODUCTS[0], null));
-    }, { threshold: 0.25 });
-    firstViewObserver.observe(stage);
-    return () => { resizeObserver.disconnect(); firstViewObserver.disconnect(); };
+    return () => resizeObserver.disconnect();
   }, []);
 
   function pickOrRelease(product: StackProduct, slab: HTMLElement) {
@@ -246,7 +241,7 @@ export default function StackReel() {
     <div className="reel" ref={stageRef} onKeyDown={(event) => event.key === "Escape" && setSelection(null)}>
       <div className="reel-arc" aria-hidden="true" />
       <i className="reel-emitter" aria-hidden="true" />
-      <p className="reel-dock mono" aria-hidden="true">Tools reel in here.</p>
+      <p className="reel-dock mono" aria-hidden="true">Select a project to view the stack</p>
 
       <div className="reel-lasers" aria-hidden="true" data-reeled-in={selection?.isReeledIn} onAnimationEnd={reelToolsIn}>
         {selection?.links.map((link, order) => (
@@ -260,7 +255,7 @@ export default function StackReel() {
         ))}
       </div>
 
-      <ol className="reel-slabs" aria-label="Products" onKeyDown={moveFocusAlongArc}>
+      <ol className="reel-slabs" data-lenis-prevent-horizontal aria-label="Products" onKeyDown={moveFocusAlongArc}>
         {STACK_PRODUCTS.map((product, index) => (
           <li
             key={product.name}

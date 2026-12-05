@@ -12,6 +12,7 @@ import {
   Space_Mono,
   Unbounded,
 } from "next/font/google";
+import SmoothScroll from "@/components/SmoothScroll";
 import { APPLY_SAVED_THEME_SCRIPT, DEFAULT_CHOICE, themeVariables } from "@/components/theme/palettes";
 import "./globals.css";
 
@@ -34,7 +35,7 @@ const FONT_VARIABLE_CLASSES = [bricolage, plexMono, spaceGrotesk, jetbrainsMono,
   .join(" ");
 
 const DESCRIPTION =
-  "Musa Chughtai is a product engineer who imagines products and ships them end to end: multi-channel sales outreach built for 100M a month, a newsletter product for 900+ organizations, LinkedIn automation and AI recruiting search.";
+  "Musa Chughtai is a product engineer who imagines products and ships them end to end: multi-channel sales outreach built for 100M a month, products used by 100+ organizations on graph8, LinkedIn automation and AI recruiting search.";
 
 // Icons and the social preview image come from app/icon.png, app/apple-icon.png and app/opengraph-image.jpg.
 // On Vercel, Next fills in the site's own URL for them.
@@ -65,7 +66,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: APPLY_SAVED_THEME_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   );
 }

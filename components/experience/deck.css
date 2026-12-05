@@ -80,9 +80,6 @@
 .deck-site::after { content: ""; position: absolute; inset: -12px -6px; }
 .deck-site:hover { color: var(--co-text); }
 
-/* Title block: the small print under the deck. */
-.deck-title-block { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 40px; margin-top: 12px; font-size: 11px; }
-.deck-title-block dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 
 /* Phones and tablets: the hand becomes a swipeable row. DeckMotion marks the card snapped to the centre as data-active. */
 @media (max-width: 900px) {
@@ -95,7 +92,6 @@
   .deck-slot:nth-child(odd) { --fan-turn: -3deg; }
   .deck-slot:nth-child(even) { --fan-turn: 3deg; }
   .deck-slot[data-active] { rotate: 0deg; scale: 1; }
-  .deck-title-block { flex-direction: column; margin-top: 0; }
 }
 
 /* One effect per card. "On" means hovered, focused by keyboard, or snapped to the centre on a phone. */
@@ -110,7 +106,7 @@
     opacity: 0.45; translate: 290% 0; transition: translate 0.9s ease-out;
   }
 
-  /* Vyro.ai, lift and fan: the card rises and its neighbours swing away from it. */
+  /* imagine.art, lift and fan: the card rises and its neighbours swing away from it. */
   .deck-slot:is(:hover, :has(:focus-visible), [data-active]) [data-effect="lift"] { transform: translateY(-16px) scale(1.04); }
   .deck-slot:has(+ .deck-slot:is(:hover, [data-active]) [data-effect="lift"], + .deck-slot [data-effect="lift"]:focus-visible) {
     rotate: calc(var(--fan-turn) - 5deg); translate: -28px 14px;

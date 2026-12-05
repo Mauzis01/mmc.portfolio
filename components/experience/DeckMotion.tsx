@@ -64,7 +64,7 @@ export default function DeckMotion({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ol ref={deckRef} className="deck reveal" onPointerMove={onPointerMove} onPointerLeave={standUpright}>
+    <ol ref={deckRef} className="deck reveal" data-lenis-prevent-horizontal onPointerMove={onPointerMove} onPointerLeave={standUpright}>
       {children}
     </ol>
   );

@@ -8,7 +8,7 @@ export const SHOW_THEME_PICKER = false;
 export const PRODUCTS_BELT = [
   { name: "Sequencer", what: "every channel, one plan" },
   { name: "Netrion Labs", what: "LinkedIn seats, one roof" },
-  { name: "Newsletter", what: "900+ organizations" },
+  { name: "Newsletter", what: "100+ organizations on graph8" },
   { name: "Qlu.ai search", what: "60M+ profiles in seconds" },
   { name: "Yoto.ai", what: "built solo, became the platform" },
   { name: "Yori.ai", what: "+400% signups" },
@@ -17,7 +17,7 @@ export const PRODUCTS_BELT = [
 
 export const HEADLINE_STATS = [
   { value: "100M", label: "outreaches a month Sequencer is built for" },
-  { value: "900+", label: "organizations on my newsletter product" },
+  { value: "100+", label: "organizations on graph8 run on features I built" },
   { value: "60M+", label: "profiles searched in under a minute" },
   { value: "20M+", label: "users on my feature-flag service" },
 ];
@@ -65,9 +65,9 @@ export const STACK_PRODUCTS: StackProduct[] = [
   { name: "Netrion Labs", company: "graph8", tools: ["TypeScript", "SQL", "Next.js", "React", "Tailwind", "shadcn/ui", "Node / Express", "Prisma", "PostgreSQL", "Redis", "BullMQ", "Docker"] },
   { name: "Qlu search", company: "Qlu.ai", tools: ["TypeScript", "SQL", "Next.js", "React", "SCSS", "Storybook", "Node / Express", "Zod", "PostgreSQL", "LLM APIs", "Docker"] },
   { name: "Yori extension", company: "Qlu.ai", tools: ["React", "Redux / RTK", "SCSS", "Chrome extensions", "Node / Express", "PostgreSQL", "LLM APIs"] },
-  { name: "Imagine SDKs", company: "Vyro.ai", tools: ["TypeScript", "Python"] },
-  { name: "Payments dashboard", company: "Vyro.ai", tools: ["Go", "Go Chi / Fiber", "Next.js", "React", "Docker"] },
-  { name: "Vyro services", company: "Vyro.ai", tools: ["Node / Express", "OpenTelemetry", "Grafana LGTM", "Stripe", "CleverTap", "Mixpanel", "Docker"] },
+  { name: "Imagine SDKs", company: "imagine.art", tools: ["TypeScript", "Python"] },
+  { name: "Payments dashboard", company: "imagine.art", tools: ["Go", "Go Chi / Fiber", "Next.js", "React", "Docker"] },
+  { name: "Imagine services", company: "imagine.art", tools: ["Node / Express", "OpenTelemetry", "Grafana LGTM", "Stripe", "CleverTap", "Mixpanel", "Docker"] },
   { name: "Private assistant", company: "Stealth", tools: ["Python", "Flask", "LangChain", "Ollama", "FAISS", "Next.js", "React", "Docker"] },
 ];
 
@@ -95,7 +95,7 @@ export const CAREER: CareerCard[] = [
     roles: ["Full-stack engineer"],
     moves: [
       { did: "Built Sequencer: six outreach channels on one schedule", number: "100K+", unit: "events a week" },
-      { did: "Shipped Newsletter end to end, editor to delivery", number: "900+", unit: "organizations" },
+      { did: "Shipped Newsletter end to end, editor to delivery", number: "100+", unit: "organizations" },
       { did: "Built Netrion Labs: every Sales Navigator seat behind one API" },
       { did: "Built deliverability: double opt-in, mailbox health, opt-outs on every channel" },
     ],
@@ -103,8 +103,8 @@ export const CAREER: CareerCard[] = [
   },
   {
     brand: "vyro",
-    site: "https://vyro.ai",
-    company: "Vyro.ai",
+    site: "https://imagine.art",
+    company: "imagine.art",
     when: "Jun 2024 – Feb 2025",
     industry: "Generative AI",
     roles: ["Full-stack engineer"],
@@ -130,9 +130,3 @@ export const CAREER: CareerCard[] = [
   },
 ];
 
-// The small title block under the deck. It is the only place mechanical engineering appears.
-export const TITLE_BLOCK = [
-  { label: "Trained as", value: "BSc Mechanical Engineering · GIK Institute 2018–22" },
-  { label: "Also built", value: "Private-document AI assistant · stealth startup, 2025" },
-  { label: "Off the clock", value: "Blade-smithing · Metallurgy · Whittling · Cooking" },
-];
