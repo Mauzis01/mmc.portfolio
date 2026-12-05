@@ -45,7 +45,12 @@ export default function ExperienceDeck() {
                   ))}
                 </ul>
                 <footer className="deck-foot mono">
-                  <span>{card.location}</span>
+                  <span>
+                    {card.location && `${card.location} · `}
+                    <a className="deck-site" href={card.site} target="_blank" rel="noopener">
+                      {card.site.replace("https://", "")} ↗
+                    </a>
+                  </span>
                   <span aria-hidden="true">{index + 1}/{CAREER.length}</span>
                 </footer>
               </div>

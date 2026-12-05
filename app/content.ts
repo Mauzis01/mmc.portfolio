@@ -60,15 +60,15 @@ export type StackTool = (typeof STACK_LAYERS)[number]["tools"][number];
 export type StackProduct = { name: string; company: string; tools: StackTool[] };
 
 export const STACK_PRODUCTS: StackProduct[] = [
-  { name: "Sequencer", company: "graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "DynamoDB", "Redis", "Twilio"] },
-  { name: "Newsletter", company: "graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "AWS"] },
-  { name: "Netrion Labs", company: "graph8", tools: ["TypeScript", "SQL", "Next.js", "React", "Tailwind", "shadcn/ui", "Node / Express", "Prisma", "PostgreSQL", "Redis", "BullMQ"] },
-  { name: "Qlu search", company: "Qlu.ai", tools: ["TypeScript", "SQL", "Next.js", "React", "SCSS", "Storybook", "Node / Express", "Zod", "PostgreSQL", "LLM APIs"] },
+  { name: "Sequencer", company: "graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "DynamoDB", "Redis", "Twilio", "Docker"] },
+  { name: "Newsletter", company: "graph8", tools: ["TypeScript", "Python", "SQL", "Next.js", "React", "FastAPI", "PostgreSQL", "AWS", "Docker"] },
+  { name: "Netrion Labs", company: "graph8", tools: ["TypeScript", "SQL", "Next.js", "React", "Tailwind", "shadcn/ui", "Node / Express", "Prisma", "PostgreSQL", "Redis", "BullMQ", "Docker"] },
+  { name: "Qlu search", company: "Qlu.ai", tools: ["TypeScript", "SQL", "Next.js", "React", "SCSS", "Storybook", "Node / Express", "Zod", "PostgreSQL", "LLM APIs", "Docker"] },
   { name: "Yori extension", company: "Qlu.ai", tools: ["React", "Redux / RTK", "SCSS", "Chrome extensions", "Node / Express", "PostgreSQL", "LLM APIs"] },
   { name: "Imagine SDKs", company: "Vyro.ai", tools: ["TypeScript", "Python"] },
-  { name: "Payments dashboard", company: "Vyro.ai", tools: ["Go", "Go Chi / Fiber", "Next.js", "React"] },
-  { name: "Vyro services", company: "Vyro.ai", tools: ["Node / Express", "OpenTelemetry", "Grafana LGTM", "Stripe", "CleverTap", "Mixpanel"] },
-  { name: "Private assistant", company: "Stealth", tools: ["Python", "Flask", "LangChain", "Ollama", "FAISS", "Next.js", "React"] },
+  { name: "Payments dashboard", company: "Vyro.ai", tools: ["Go", "Go Chi / Fiber", "Next.js", "React", "Docker"] },
+  { name: "Vyro services", company: "Vyro.ai", tools: ["Node / Express", "OpenTelemetry", "Grafana LGTM", "Stripe", "CleverTap", "Mixpanel", "Docker"] },
+  { name: "Private assistant", company: "Stealth", tools: ["Python", "Flask", "LangChain", "Ollama", "FAISS", "Next.js", "React", "Docker"] },
 ];
 
 // Experience deck, newest first: one trading card per company. `brand` picks the card's colours, logo and hover effect.
@@ -82,11 +82,13 @@ export type CareerCard = {
   roles: string[];
   moves: CareerMove[];
   location?: string;
+  site: string;
 };
 
 export const CAREER: CareerCard[] = [
   {
     brand: "graph8",
+    site: "https://graph8.com",
     company: "graph8",
     when: "Mar 2025 – now",
     industry: "GTM AI · sales platform",
@@ -101,6 +103,7 @@ export const CAREER: CareerCard[] = [
   },
   {
     brand: "vyro",
+    site: "https://vyro.ai",
     company: "Vyro.ai",
     when: "Jun 2024 – Feb 2025",
     industry: "Generative AI",
@@ -113,6 +116,7 @@ export const CAREER: CareerCard[] = [
   },
   {
     brand: "qlu",
+    site: "https://qlu.ai",
     company: "Qlu.ai",
     when: "Jun 2022 – Jun 2024",
     industry: "AI recruitment",

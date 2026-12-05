@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { STACK_LAYERS, STACK_PRODUCTS, type StackProduct, type StackTool } from "@/app/content";
 import "./stack-reel.css";
 
-const LAYERS: readonly { tools: readonly StackTool[] }[] = STACK_LAYERS;
+const LAYERS: readonly { layer: string; tools: readonly StackTool[] }[] = STACK_LAYERS;
 const TOOLS = LAYERS.flatMap((row) => row.tools);
 
 // Files in public/logos/stack: simple-icons (CC0) where one exists, otherwise a lettermark in the same style.
@@ -58,50 +58,63 @@ type Point = { x: number; y: number };
 type Beam = { angle: number; reach: number };
 /** One picked tool: first the laser aims at where the tool sits, then it reels the tool into its dock slot. */
 type Link = { tool: StackTool; sourceFromRestingSpot: Point; aim: Beam; reel: Beam; dockSlot: Point };
-type Selection = { product: StackProduct; laserSource: Point; isReeledIn: boolean; links: Link[] };
-type RestingTool = { tool: StackTool; restingSpot: Point };
-/** Where picked tools gather. stack-reel.css places it for each screen width and says how many columns it has and how far each slot drops. */
-type Dock = { left: number; top: number; width: number; height: number; columns: number; slotDrop: number };
+/** A layer's name over its row of the dock, measured down from the dock's top. */
+type DockLabel = { layer: string; top: number };
+type Selection = { product: StackProduct; laserSource: Point; isReeledIn: boolean; links: Link[]; dockLabels: DockLabel[]; dockHeight: number };
+/** Where picked tools gather, one labelled row per layer. stack-reel.css places it for each screen width and says how wide a slot is and how big a held tool grows. */
+type Dock = { left: number; top: number; width: number; height: number; slotWidth: number; heldScale: number };
+type DockPlan = { slots: Map<StackTool, Point>; labels: DockLabel[]; height: number };
 
-// On narrow screens the cloud has fewer columns and less scatter, so names keep their room; stack-reel.css picks which set of spots to use.
-const WIDE_CLOUD = { columns: 6, scatterShare: 1 };
-const NARROW_CLOUD = { columns: 5, scatterShare: 0.5 };
+// The cloud's loose map. Each letter is one spot and a layer's tools take that layer's spots in reading order, so a layer stays together
+// without any box around it. A dot is a gap. Narrow screens get a taller, thinner map; stack-reel.css picks which one shows.
+const REGION_LETTERS = "LFBDACI"; // In STACK_LAYERS order: Languages, Frontend, Backend, Data & queues, AI & voice, Cloud & ops, Integrations.
+const WIDE_CLOUD_MAP = ["FFFLLB", "FFFLLB", "FFDDBB", "AADDBB", "AADDBC", "AAIICC", "AII.CC"];
+const NARROW_CLOUD_MAP = ["LLFFF", "LLFFF", "BBBFF", "BBDD.", "BBDDA", "I.DDA", "IIAAA", "ICCAA", ".CCC."];
 
 /** A repeatable number between -range and +range, so the cloud looks scattered but renders the same on server and client. */
 function scatter(index: number, seed: number, range: number): number {
   return (((index * seed) % 11) / 5 - 1) * range;
 }
 
-/** Where a tool floats in the cloud, as a share of the cloud. Odd columns sit half a row lower so long names never meet. */
-function restingSpot(index: number, { columns, scatterShare }: typeof WIDE_CLOUD): { x: string; y: string } {
-  const rows = Math.ceil(TOOLS.length / columns) + 0.5;
-  const column = index % columns;
-  const row = Math.floor(index / columns) + (column % 2) / 2;
+/** Where a tool floats on a cloud map (as a share of the cloud) and when its drift starts. Odd columns sit half a row lower so names never meet.
+    Neighbours start their drift a moment apart, so the whole cloud sways like one wave and no tool swings into the next. */
+function restingSpot(tool: StackTool, cloudMap: string[]): { x: string; y: string; driftDelay: string } {
+  const layerIndex = LAYERS.findIndex((layer) => layer.tools.includes(tool));
+  const layerSpots = cloudMap.flatMap((line, row) =>
+    Array.from(line, (letter, column) => ({ letter, row, column })).filter((spot) => spot.letter === REGION_LETTERS[layerIndex]),
+  );
+  const spot = layerSpots[LAYERS[layerIndex].tools.indexOf(tool)];
+  if (!spot) throw new Error(`The cloud map has no spot for ${tool}. Add a "${REGION_LETTERS[layerIndex]}" to it.`);
+
+  const toolIndex = TOOLS.indexOf(tool);
+  const row = spot.row + (spot.column % 2) / 2;
   return {
-    x: `${((column + 0.5) / columns) * 100 + scatter(index, 7, 2 * scatterShare)}%`,
-    y: `${((row + 0.5) / rows) * 100 + scatter(index, 3, 1.5 * scatterShare)}%`,
+    x: `${((spot.column + 0.5) / cloudMap[0].length) * 100 + scatter(toolIndex, 7, 1)}%`,
+    y: `${((row + 0.5) / (cloudMap.length + 0.5)) * 100 + scatter(toolIndex, 3, 0.75)}%`,
+    driftDelay: `${-(spot.column * 0.7 + row * 1.1)}s`,
   };
 }
 
-/** Where a tool floats when nothing is picked, and its own drift. */
-function restingStyle(index: number): CSSProperties {
-  const wideSpot = restingSpot(index, WIDE_CLOUD);
-  const narrowSpot = restingSpot(index, NARROW_CLOUD);
+function restingStyle(tool: StackTool): CSSProperties {
+  const wideSpot = restingSpot(tool, WIDE_CLOUD_MAP);
+  const narrowSpot = restingSpot(tool, NARROW_CLOUD_MAP);
   return {
     "--spot-x": wideSpot.x,
     "--spot-y": wideSpot.y,
+    "--drift-delay": wideSpot.driftDelay,
     "--narrow-spot-x": narrowSpot.x,
     "--narrow-spot-y": narrowSpot.y,
-    "--drift-ax": `${scatter(index, 5, 9)}px`,
-    "--drift-ay": `${scatter(index, 9, 7)}px`,
-    "--drift-bx": `${scatter(index, 2, 8)}px`,
-    "--drift-by": `${scatter(index, 13, 9)}px`,
-    "--drift-seconds": `${10 + ((index * 7) % 11)}s`,
-    "--drift-delay": `${-((index * 5) % 19)}s`,
+    "--narrow-drift-delay": narrowSpot.driftDelay,
   } as CSSProperties;
 }
 
-const RESTING_STYLES = TOOLS.map((_, index) => restingStyle(index));
+const RESTING_STYLES = TOOLS.map(restingStyle);
+
+// Slabs of one company sit together on the arc, with a gap before the next company's. Each product gets its company's place in line (0, 1, 2…).
+const COMPANY_GAP_IN_SEATS = 0.6;
+const COMPANY_ORDER = STACK_PRODUCTS.map((_, index) => new Set(STACK_PRODUCTS.slice(0, index + 1).map((product) => product.company)).size - 1);
+const SEATS = STACK_PRODUCTS.map((_, index) => index + COMPANY_ORDER[index] * COMPANY_GAP_IN_SEATS);
+const MIDDLE_SEAT = SEATS[SEATS.length - 1] / 2;
 
 function beamBetween(from: Point, to: Point): Beam {
   return {
@@ -110,32 +123,41 @@ function beamBetween(from: Point, to: Point): Beam {
   };
 }
 
-/** Each slot sits one drop lower than the last and steps across the columns, so a laser to a far slot passes between the nearer tools. */
-function dockSlots(toolCount: number, dock: Dock): Point[] {
-  const firstSlotY = dock.top + dock.height / 2 - ((toolCount - 1) * dock.slotDrop) / 2;
-  return Array.from({ length: toolCount }, (_, slot) => ({
-    x: dock.left + (((slot % dock.columns) + 0.5) * dock.width) / dock.columns,
-    y: firstSlotY + slot * dock.slotDrop,
-  }));
+const DOCK_LABEL_HEIGHT = 18;
+const DOCK_ROW_GAP = 6;
+// A tool's point sits this far below the top of its body (stack-reel.css hangs the body there).
+const TOOL_POINT_DROP = 22;
+
+/** Lays the picked tools out as a small architecture diagram: one labelled row per layer, in layer order. A row too long for the dock wraps. */
+function planDock(bodyHeights: Map<StackTool, number>, dock: Dock): DockPlan {
+  const slotsAcross = Math.max(1, Math.floor(dock.width / dock.slotWidth));
+  const slots = new Map<StackTool, Point>();
+  const labels: DockLabel[] = [];
+  let height = 0;
+  for (const { layer, tools } of LAYERS) {
+    const layerTools = tools.filter((tool) => bodyHeights.has(tool));
+    if (layerTools.length === 0) continue;
+    labels.push({ layer, top: height });
+    height += DOCK_LABEL_HEIGHT;
+    for (let first = 0; first < layerTools.length; first += slotsAcross) {
+      const line = layerTools.slice(first, first + slotsAcross);
+      line.forEach((tool, slot) => slots.set(tool, { x: dock.left + (slot + 0.5) * dock.slotWidth, y: dock.top + height + TOOL_POINT_DROP * dock.heldScale }));
+      height += Math.max(...line.map((tool) => bodyHeights.get(tool)!)) * dock.heldScale + DOCK_ROW_GAP;
+    }
+  }
+  // A dock taller than its diagram (the side layout) holds the diagram in its middle.
+  const spare = Math.max(0, (dock.height - height) / 2);
+  return {
+    slots: new Map(Array.from(slots, ([tool, slot]) => [tool, { x: slot.x, y: slot.y + spare }])),
+    labels: labels.map((label) => ({ layer: label.layer, top: label.top + spare })),
+    height,
+  };
 }
 
 /** A tool already reeled in by the previous product is picked up from its dock slot, not from the cloud. */
-function whereToolSits(resting: RestingTool, previous: Selection | null): Point {
-  const previousLink = previous?.isReeledIn ? previous.links.find((link) => link.tool === resting.tool) : undefined;
-  return previousLink ? previousLink.dockSlot : resting.restingSpot;
-}
-
-/** Top tools in the cloud take the top dock slots, so the lasers fan out instead of crossing. */
-function linkToolsToSource(laserSource: Point, pickedTools: RestingTool[], dock: Dock, previous: Selection | null): Link[] {
-  const topToBottom = [...pickedTools].sort((a, b) => a.restingSpot.y - b.restingSpot.y);
-  const slots = dockSlots(topToBottom.length, dock);
-  return topToBottom.map((resting, order) => ({
-    tool: resting.tool,
-    sourceFromRestingSpot: { x: laserSource.x - resting.restingSpot.x, y: laserSource.y - resting.restingSpot.y },
-    aim: beamBetween(laserSource, whereToolSits(resting, previous)),
-    reel: beamBetween(laserSource, slots[order]),
-    dockSlot: slots[order],
-  }));
+function whereToolSits(tool: StackTool, restingSpot: Point, previous: Selection | null): Point {
+  const previousLink = previous?.isReeledIn ? previous.links.find((link) => link.tool === tool) : undefined;
+  return previousLink ? previousLink.dockSlot : restingSpot;
 }
 
 function measureDock(stage: HTMLElement): Dock {
@@ -143,8 +165,8 @@ function measureDock(stage: HTMLElement): Dock {
   const dockStyle = getComputedStyle(dock);
   return {
     left: dock.offsetLeft, top: dock.offsetTop, width: dock.offsetWidth, height: dock.offsetHeight,
-    columns: Number(dockStyle.getPropertyValue("--dock-columns")),
-    slotDrop: Number(dockStyle.getPropertyValue("--dock-slot-drop")),
+    slotWidth: Number(dockStyle.getPropertyValue("--dock-slot-width")),
+    heldScale: Number(dockStyle.getPropertyValue("--held-scale")),
   };
 }
 
@@ -152,19 +174,34 @@ function measureDock(stage: HTMLElement): Dock {
 function aimLasers(stage: HTMLElement, product: StackProduct, previous: Selection | null): Selection {
   // Narrow screens fire from the emitter on top of the arc; wide screens hide the emitter and fire from the slab's own tip.
   const emitter = stage.querySelector<HTMLElement>(".reel-emitter")!;
-  const source = emitter.offsetParent ? emitter : stage.querySelectorAll(".reel-slab-tip")[STACK_PRODUCTS.indexOf(product)];
+  const isArcOnTop = emitter.offsetParent !== null;
+  const source = isArcOnTop ? emitter : stage.querySelectorAll(".reel-slab-tip")[STACK_PRODUCTS.indexOf(product)];
   const stageBox = stage.getBoundingClientRect();
   const sourceBox = source.getBoundingClientRect();
   const laserSource = { x: sourceBox.x + sourceBox.width / 2 - stageBox.x, y: sourceBox.y + sourceBox.height / 2 - stageBox.y };
 
   const cloud = stage.querySelector<HTMLElement>(".reel-cloud")!;
-  const toolElements = Array.from(cloud.children) as HTMLElement[];
-  const pickedTools = product.tools.map((tool) => {
-    const element = toolElements[TOOLS.indexOf(tool)];
-    return { tool, restingSpot: { x: cloud.offsetLeft + element.offsetLeft, y: cloud.offsetTop + element.offsetTop } };
+  const elementOf = (tool: StackTool) => cloud.children[TOOLS.indexOf(tool)] as HTMLElement;
+  const bodyHeights = new Map(product.tools.map((tool) => [tool, (elementOf(tool).firstElementChild as HTMLElement).offsetHeight]));
+  const plan = planDock(bodyHeights, measureDock(stage));
+  // With the arc on top, the cloud slides down by the diagram's height to make room for it (stack-reel.css), so tools are picked up from there.
+  const cloudDrop = isArcOnTop ? plan.height : 0;
+
+  const links = Array.from(plan.slots, ([tool, dockSlot]) => {
+    const element = elementOf(tool);
+    const restingSpot = { x: cloud.offsetLeft + element.offsetLeft, y: cloud.offsetTop + element.offsetTop + cloudDrop };
+    return {
+      tool,
+      sourceFromRestingSpot: { x: laserSource.x - restingSpot.x, y: laserSource.y - restingSpot.y },
+      aim: beamBetween(laserSource, whereToolSits(tool, restingSpot, previous)),
+      reel: beamBetween(laserSource, dockSlot),
+      dockSlot,
+    };
   });
 
-  return { product, laserSource, isReeledIn: false, links: linkToolsToSource(laserSource, pickedTools, measureDock(stage), previous) };
+  // With reduced motion nothing travels: the tools are simply shown in their rows.
+  const isReeledIn = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return { product, laserSource, isReeledIn, links, dockLabels: plan.labels, dockHeight: plan.height };
 }
 
 /** The tool and its laser read the same angle and reach, so the laser's end stays on the tool for the whole trip. */
@@ -191,7 +228,7 @@ function toolReelState(selection: Selection | null, link: Link | undefined) {
   return selection.isReeledIn ? "held" : "aiming";
 }
 
-/** Products sit on an arc; picking one fires a laser at each tool it was built with and reels those tools out of the cloud. */
+/** Products sit on an arc; picking one fires a laser at each tool it was built with and reels those tools out of the cloud into a diagram of its layers. */
 export default function StackReel() {
   const stageRef = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
@@ -201,11 +238,14 @@ export default function StackReel() {
 
   useEffect(() => {
     const stage = stageRef.current!;
-    // Tool spots are percentages of the stage, so a new stage width needs a fresh measure. Tools stay where they are held.
+    // Tool spots are shares of the stage, so a new stage width needs a fresh measure. Tools stay where they are held.
+    // Only the width counts: on narrow screens picking a product changes the stage's height.
+    let measuredWidth = stage.offsetWidth;
     const resizeObserver = new ResizeObserver(() => {
       const current = selectionRef.current;
-      if (!current) return;
-      setSelection({ ...aimLasers(stage, current.product, null), isReeledIn: current.isReeledIn });
+      if (stage.offsetWidth === measuredWidth) return;
+      measuredWidth = stage.offsetWidth;
+      if (current) setSelection({ ...aimLasers(stage, current.product, null), isReeledIn: current.isReeledIn });
     });
     resizeObserver.observe(stage);
     // The first time the stage scrolls into view, the first product reels its tools in, so nobody has to guess what the arc does.
@@ -224,18 +264,23 @@ export default function StackReel() {
     setSelection(selection?.product === product ? null : aimLasers(stageRef.current!, product, selection));
   }
 
-  // The first laser to finish drawing starts the reel-in. Under reduced motion it never fires, so tools stay put with still lines.
+  // The first laser to finish drawing starts the reel-in.
   function reelToolsIn() {
     setSelection((current) => (current && !current.isReeledIn ? { ...current, isReeledIn: true } : current));
   }
 
   return (
-    <div className="reel" ref={stageRef} onKeyDown={(event) => event.key === "Escape" && setSelection(null)}>
+    <div
+      className="reel"
+      ref={stageRef}
+      data-reeled-in={selection?.isReeledIn}
+      style={{ "--dock-height": selection?.dockHeight } as CSSProperties}
+      onKeyDown={(event) => event.key === "Escape" && setSelection(null)}
+    >
       <div className="reel-arc" aria-hidden="true" />
       <i className="reel-emitter" aria-hidden="true" />
-      <p className="reel-dock mono" aria-hidden="true">Tools reel in here.</p>
 
-      <div className="reel-lasers" aria-hidden="true" data-reeled-in={selection?.isReeledIn} onAnimationEnd={reelToolsIn}>
+      <div className="reel-lasers" aria-hidden="true" onAnimationEnd={reelToolsIn}>
         {selection?.links.map((link, order) => (
           <i
             key={`${selection.product.name}:${link.tool}`}
@@ -247,9 +292,20 @@ export default function StackReel() {
         ))}
       </div>
 
+      <div className="reel-dock" aria-hidden="true">
+        {selection?.dockLabels.map((label) => (
+          <span key={label.layer} className="reel-dock-label mono" style={{ "--row-top": label.top } as CSSProperties}>{label.layer}</span>
+        ))}
+      </div>
+
       <ol className="reel-slabs" aria-label="Products" onKeyDown={moveFocusAlongArc}>
         {STACK_PRODUCTS.map((product, index) => (
-          <li key={product.name} className="reel-seat" style={{ "--seat": index - (STACK_PRODUCTS.length - 1) / 2 } as CSSProperties}>
+          <li
+            key={product.name}
+            className="reel-seat"
+            data-starts-company={index > 0 && COMPANY_ORDER[index] !== COMPANY_ORDER[index - 1]}
+            style={{ "--seat": SEATS[index] - MIDDLE_SEAT } as CSSProperties}
+          >
             <button type="button" className="reel-slab on-surface" aria-pressed={product === selection?.product} onClick={(event) => pickOrRelease(product, event.currentTarget)}>
               <b>{product.name}</b>
               <span className="mono">{product.company}</span>

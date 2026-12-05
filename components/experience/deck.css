@@ -75,6 +75,11 @@
   border-top: 1px solid color-mix(in srgb, var(--co-text) 14%, transparent); color: var(--co-muted);
 }
 
+/* The company's own site, in its accent; a tall hit area for thumbs without growing the footer. */
+.deck-site { position: relative; color: var(--co-accent, var(--co-text)); text-transform: none; text-decoration: underline; text-underline-offset: 3px; }
+.deck-site::after { content: ""; position: absolute; inset: -12px -6px; }
+.deck-site:hover { color: var(--co-text); }
+
 /* Title block: the small print under the deck. */
 .deck-title-block { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 40px; margin-top: 12px; font-size: 11px; }
 .deck-title-block dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
