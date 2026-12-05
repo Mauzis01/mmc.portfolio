@@ -7,7 +7,7 @@
 
 /* The page can be a coloured desk while cards are ink or paper, so text and accents are different colours on each.
    Anything that paints itself with --surface must be in this list (or carry .on-surface) to get the card colours. */
-.card, .on-surface, .badge, .stats, .chip, .marquee-track li, .tp-panel, .tp-toggle {
+.card, .on-surface, .stats, .chip, .marquee-track li, .tp-panel, .tp-toggle {
   --bg: var(--card-bg);
   --text: var(--card-text);
   --muted: var(--card-muted);

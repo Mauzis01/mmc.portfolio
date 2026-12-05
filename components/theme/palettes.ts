@@ -212,12 +212,14 @@ export const PALETTES: Palette[] = [
   },
 ];
 
+// Musa's final pick (Dec 2026): Olive Mint, mint primary, violet secondary, Unbounded + Inter, background 15% lighter.
+// The other palettes and font pairs stay for the hidden picker (SHOW_THEME_PICKER in app/content.ts).
 export const DEFAULT_CHOICE: ThemeChoice = {
-  paletteId: PALETTES[0].id,
-  primary: PALETTES[0].defaultPrimary,
-  secondary: PALETTES[0].defaultSecondary,
-  fontPairId: FONT_PAIRS[0].id,
-  backgroundShade: 0,
+  paletteId: "olive-mint",
+  primary: 0,
+  secondary: 2,
+  fontPairId: "unbounded",
+  backgroundShade: 15,
 };
 
 const STATUS_COLOURS = {

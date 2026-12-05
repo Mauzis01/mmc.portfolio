@@ -1,6 +1,5 @@
 import "./page.css";
 import Ambient from "@/components/Ambient";
-import CopyEmailButton from "@/components/CopyEmailButton";
 import ExperienceDeck from "@/components/experience/ExperienceDeck";
 import LiveOutreachCounter from "@/components/LiveOutreachCounter";
 import ImaginePanel from "@/components/panels/ImaginePanel";
@@ -85,18 +84,24 @@ export default function Home() {
         <header className="hero">
           <div className="hero-grid" aria-hidden="true" />
           <div className="wrap">
-            <span className="badge mono"><i />Open to product engineering roles · Remote</span>
-            <h1 className="hero-title">
-              I imagine products.<br />
-              <span className="mark">Then I ship them.</span>
-            </h1>
-            <p className="hero-lede">
-              I&apos;m Musa, a product engineer. I turn rough ideas into products people pay for.
-            </p>
-            <div className="hero-actions">
-              <a className="btn btn-primary" href="#graph8">See the work →</a>
-              <a className="btn" href="/MMChughtai.pdf">Resume</a>
-              <CopyEmailButton email={EMAIL} />
+            <div className="hero-top">
+              <div>
+                <p className="label">Musa Chughtai · Product engineer</p>
+                <h1 className="hero-title">
+                  I turn rough ideas into <span className="mark">products people use.</span>
+                </h1>
+                {/* Placeholder about-me: Musa will write his own. */}
+                <p className="hero-lede">
+                  I&apos;m Musa, a product engineer. I trained as a mechanical engineer at GIKI, followed my
+                  curiosity into software, and never looked back. Since then I&apos;ve built products for sales
+                  teams and recruiters, and AI apps used by millions, from multi-channel outreach to AI search.
+                  My favourite part is the start: finding the real problem and shaping it into something people
+                  will pay for. The reward is watching it get built and seeing people use it.
+                </p>
+              </div>
+              <figure className="hero-photo on-surface">
+                <img src="/musa.webp" width={480} height={600} alt="Musa Chughtai" fetchPriority="high" />
+              </figure>
             </div>
 
             <div className="hero-live mono">
@@ -115,6 +120,11 @@ export default function Home() {
             </dl>
           </div>
           <ProductsMarquee />
+          <a className="scroll-cue" href="#graph8" aria-label="See the work">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 4v16M5 13l7 7 7-7" />
+            </svg>
+          </a>
         </header>
 
         <section>
@@ -214,11 +224,7 @@ export default function Home() {
             <p className="label">07 / Contact</p>
             <h2 className="h2">Have an idea? <span className="mark">Let&apos;s build it.</span></h2>
             <p className="intro">I&apos;m looking for teams where engineers own the product. Remote, worldwide.</p>
-            <div className="hero-actions">
-              <a className="btn btn-primary" href={`mailto:${EMAIL}`}>Email me</a>
-              <CopyEmailButton email={EMAIL} />
-              <a className="btn" href="/MMChughtai.pdf">Resume</a>
-            </div>
+            <a className="btn btn-primary" href={`mailto:${EMAIL}`}>Email me</a>
             <ul className="social" aria-label="Find me on">
               <li><a className="social-linkedin" href={LINKEDIN_URL} rel="noopener" target="_blank">LinkedIn</a></li>
               <li><a className="social-github" href={GITHUB_URL} rel="noopener" target="_blank">GitHub</a></li>

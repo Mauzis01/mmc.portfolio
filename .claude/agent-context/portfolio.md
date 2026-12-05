@@ -22,3 +22,5 @@
 - Modal panel: the step observer finds its scroll root via `closest(".cs-panel")`; keep that class. Lightning CSS breaks `light-dark()` here (color-scheme is set via a var), so use relative colour syntax instead.
 - Brand is written lowercase "graph8" in all visible copy. Confirmed real: WhatsApp/SMS via Twilio, Netrion MCP server, shared SES pacing.
 - Dev overlay errors after hot reload: Fast Refresh keeps old state objects, so compare products by name, not object identity.
+- Theme is final: `DEFAULT_CHOICE` = Olive Mint, primary mint, secondary violet, Unbounded + Inter, background +15; picker hidden via `SHOW_THEME_PICKER = false` (code kept on purpose). Only the default font pair preloads in layout.tsx; change both together.
+- Hero photo `public/musa.webp`, favicon `app/icon.png` + `app/apple-icon.png`, share image `app/opengraph-image.jpg` are generated from Musa's photo (crop boxes tuned by hand). No resume PDF or copy-email on the site, by Musa's call.

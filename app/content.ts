@@ -3,7 +3,7 @@ export const LINKEDIN_URL = "https://linkedin.com/in/mmchughtai";
 export const GITHUB_URL = "https://github.com/Mauzis01";
 
 // Floating picker for choosing the final colours and fonts. Set to false once a palette is picked.
-export const SHOW_THEME_PICKER = true;
+export const SHOW_THEME_PICKER = false;
 
 export const PRODUCTS_BELT = [
   { name: "Sequencer", what: "every channel, one plan" },

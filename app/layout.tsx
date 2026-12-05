@@ -15,16 +15,16 @@ import {
 import { APPLY_SAVED_THEME_SCRIPT, DEFAULT_CHOICE, themeVariables } from "@/components/theme/palettes";
 import "./globals.css";
 
-// The default pair (FONT_PAIRS[0]) is preloaded. The others only declare their font-face, so the browser
+// The default pair (DEFAULT_CHOICE: Unbounded + Inter with JetBrains Mono) is preloaded. The others only declare their font-face, so the browser
 // downloads their files when the picker switches to them and not before.
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", preload: false });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", preload: false });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", preload: false });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono", preload: false });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", preload: false });
 const spaceMono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-space-mono", preload: false });
-const unbounded = Unbounded({ subsets: ["latin"], variable: "--font-unbounded", preload: false });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", preload: false });
+const unbounded = Unbounded({ subsets: ["latin"], variable: "--font-unbounded" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const chakraPetch = Chakra_Petch({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-chakra", preload: false });
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", preload: false });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
@@ -33,10 +33,24 @@ const FONT_VARIABLE_CLASSES = [bricolage, plexMono, spaceGrotesk, jetbrainsMono,
   .map((font) => font.variable)
   .join(" ");
 
+const DESCRIPTION =
+  "Musa Chughtai is a product engineer who imagines products and ships them end to end: multi-channel sales outreach built for 100M a month, a newsletter product for 900+ organizations, LinkedIn automation and AI recruiting search.";
+
+// Icons and the social preview image come from app/icon.png, app/apple-icon.png and app/opengraph-image.jpg.
+// On Vercel, Next fills in the site's own URL for them.
 export const metadata: Metadata = {
   title: "Musa Chughtai · Product Engineer",
-  description:
-    "Product engineer who imagines and ships: multi-channel outreach at 100M a month, a newsletter product for 900+ organizations, LinkedIn automation and AI recruiting search.",
+  description: DESCRIPTION,
+  authors: [{ name: "Muhammad Musa Chughtai" }],
+  keywords: ["Musa Chughtai", "product engineer", "full-stack engineer", "graph8", "Sequencer", "sales engagement", "AI"],
+  openGraph: {
+    type: "profile",
+    title: "Musa Chughtai · Product Engineer",
+    description: DESCRIPTION,
+    siteName: "Musa Chughtai",
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image", title: "Musa Chughtai · Product Engineer", description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
