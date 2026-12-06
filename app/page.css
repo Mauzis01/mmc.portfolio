@@ -39,7 +39,8 @@
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .stat { padding: 20px 24px; border-left: 1px solid var(--line); }
 .stat:first-child { border-left: 0; }
-.stat dt { font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.04em; }
+.stat dt { display: flex; align-items: center; gap: 0.3em; font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.04em; }
+.stat .stat-icon { color: var(--brand); }
 .stat dd { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
 /* Laptops and up: the nav (60px + 1px border) and the hero fill exactly one screen. The photo, title, lede and stats

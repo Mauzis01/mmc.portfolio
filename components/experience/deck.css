@@ -67,7 +67,8 @@
   border-top: 1px solid color-mix(in srgb, var(--co-text) 14%, transparent); color: var(--co-muted);
 }
 .deck-stat { flex: 0 0 86px; text-align: right; color: var(--co-text); }
-.deck-stat b { display: block; font-size: 16px; line-height: 1.1; }
+.deck-stat b { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 16px; line-height: 1.1; }
+.deck-stat .stat-icon { width: 0.85em; height: 0.85em; }
 .deck-stat small { display: block; font-size: 10.5px; line-height: 1.2; color: var(--co-muted); }
 
 .deck-foot {

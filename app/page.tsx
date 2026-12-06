@@ -7,6 +7,7 @@ import NetrionPanel from "@/components/panels/NetrionPanel";
 import NewsletterPanel from "@/components/panels/NewsletterPanel";
 import OtherWorkRail from "@/components/panels/OtherWorkRail";
 import SequencerPanel from "@/components/panels/SequencerPanel";
+import StatIcon from "@/components/StatIcon";
 import StackReel from "@/components/stack/StackReel";
 import ThemePicker from "@/components/theme/ThemePicker";
 import CaseStudyModal from "@/components/case-study/CaseStudyModal";
@@ -90,7 +91,10 @@ export default function Home() {
             <dl className="stats">
               {HEADLINE_STATS.map((stat) => (
                 <div key={stat.value} className="stat">
-                  <dt>{stat.value}</dt>
+                  <dt>
+                    <StatIcon kind={stat.icon} isAnimated />
+                    {stat.value}
+                  </dt>
                   <dd>{stat.label}</dd>
                 </div>
               ))}

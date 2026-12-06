@@ -1,10 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import { BeltPills } from "@/components/belt/BeltPills";
+import StatIcon, { type StatKind } from "@/components/StatIcon";
 import type { Belt } from "@/components/belt/useBelt";
 import "./panels.css";
 
 export type BeltStep = { pill: string; caption: string };
-export type Highlight = { value: string; label: string };
+export type Highlight = { value: string; label: string; icon: StatKind };
 
 type PanelFrameProps = {
   /** Which theme colour this product owns. */
@@ -64,7 +65,10 @@ export function PanelFrame(props: PanelFrameProps) {
             <ul className="pn-highlights">
               {props.highlights.map((highlight) => (
                 <li key={highlight.label}>
-                  <strong>{highlight.value}</strong>
+                  <strong>
+                    <StatIcon kind={highlight.icon} />
+                    {highlight.value}
+                  </strong>
                   <span>{highlight.label}</span>
                 </li>
               ))}

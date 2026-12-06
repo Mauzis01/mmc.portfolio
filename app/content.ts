@@ -1,3 +1,5 @@
+import type { StatKind } from "@/components/StatIcon";
+
 export const EMAIL = "mmchughtai9@gmail.com";
 export const LINKEDIN_URL = "https://linkedin.com/in/mmchughtai";
 export const GITHUB_URL = "https://github.com/Mauzis01";
@@ -15,11 +17,12 @@ export const PRODUCTS_BELT = [
   { name: "Imagine SDKs", what: "1,000+ enterprise customers" },
 ];
 
-export const HEADLINE_STATS = [
-  { value: "105M", label: "outreaches Sequencer sent in its peak month" },
-  { value: "118", label: "organizations on graph8 run on features I built" },
-  { value: "60M+", label: "profiles searched in under a minute" },
-  { value: "34M", label: "users on my feature-flag service" },
+// `icon` picks the drawing in components/StatIcon.tsx that shows what the number counts.
+export const HEADLINE_STATS: { value: string; label: string; icon: StatKind }[] = [
+  { value: "105M", label: "outreaches Sequencer sent in its peak month", icon: "outreaches" },
+  { value: "118", label: "organizations on graph8 run on features I built", icon: "organizations" },
+  { value: "60M+", label: "profiles searched in under a minute", icon: "profiles" },
+  { value: "34M", label: "users on my feature-flag service", icon: "users" },
 ];
 
 // How I build: the six steps on the wheel, clockwise. Each name has a drawing in components/how/BuildWheel.tsx.
@@ -60,7 +63,7 @@ export const STACK_PRODUCTS: StackProduct[] = [
 ];
 
 // Experience deck, newest first: one trading card per company. `brand` picks the card's colours, logo and hover effect.
-type CareerMove = { did: string; number?: string; unit?: string };
+type CareerMove = { did: string; number?: string; unit?: string; icon?: StatKind };
 export type CareerCard = {
   brand: "graph8" | "vyro" | "qlu";
   company: string;
@@ -82,8 +85,8 @@ export const CAREER: CareerCard[] = [
     industry: "Go-to-market & sales",
     roles: ["Full-stack engineer"],
     moves: [
-      { did: "Built Sequencer: six outreach channels on one schedule", number: "100K+", unit: "events a week" },
-      { did: "Shipped Newsletter end to end, editor to delivery", number: "118", unit: "organizations" },
+      { did: "Built Sequencer: six outreach channels on one schedule", number: "100K+", unit: "events a week", icon: "events" },
+      { did: "Shipped Newsletter end to end, editor to delivery", number: "118", unit: "organizations", icon: "organizations" },
       { did: "Built Netrion Labs: every Sales Navigator seat behind one API" },
       { did: "Built deliverability: double opt-in, mailbox health, opt-outs on every channel" },
     ],
@@ -97,9 +100,9 @@ export const CAREER: CareerCard[] = [
     industry: "Generative AI",
     roles: ["Full-stack engineer"],
     moves: [
-      { did: "Built the payments and reconciliation dashboard in Go and Next.js", number: "4x", unit: "faster disputes" },
-      { did: "Built a feature-flag service that keeps user state in sync", number: "34M", unit: "users" },
-      { did: "Reworked the TypeScript and Python SDKs, adding new commercial APIs", number: "1,000+", unit: "enterprise customers" },
+      { did: "Built the payments and reconciliation dashboard in Go and Next.js", number: "4x", unit: "faster disputes", icon: "speed" },
+      { did: "Built a feature-flag service that keeps user state in sync", number: "34M", unit: "users", icon: "users" },
+      { did: "Reworked the TypeScript and Python SDKs, adding new commercial APIs", number: "1,000+", unit: "enterprise customers", icon: "customers" },
     ],
   },
   {
@@ -110,10 +113,10 @@ export const CAREER: CareerCard[] = [
     industry: "Recruitment",
     roles: ["QA engineer", "Full-stack engineer", "Founding engineer"],
     moves: [
-      { did: "Built plain-English AI search with Node, Postgres and LLMs", number: "60M+", unit: "profiles" },
-      { did: "Shipped Yori.ai, a Chrome extension with a referral loop", number: "+400%", unit: "signups" },
+      { did: "Built plain-English AI search with Node, Postgres and LLMs", number: "60M+", unit: "profiles", icon: "profiles" },
+      { did: "Shipped Yori.ai, a Chrome extension with a referral loop", number: "+400%", unit: "signups", icon: "signups" },
       { did: "Built Yoto.ai solo; it became the AI search testbed" },
-      { did: "Led the team from requirements to release", number: "3", unit: "engineers led" },
+      { did: "Led the team from requirements to release", number: "3", unit: "engineers led", icon: "users" },
     ],
   },
 ];

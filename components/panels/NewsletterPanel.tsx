@@ -15,8 +15,8 @@ const STEPS: (BeltStep & { focus: NewsletterFocus })[] = [
 ];
 
 const HIGHLIGHTS: Highlight[] = [
-  { value: "118", label: "organizations send with it" },
-  { value: "Solo", label: "built end to end" },
+  { value: "118", label: "organizations send with it", icon: "organizations" },
+  { value: "Solo", label: "built end to end", icon: "solo" },
 ];
 
 export default function NewsletterPanel() {

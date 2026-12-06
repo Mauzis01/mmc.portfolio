@@ -1,32 +1,37 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import StatIcon, { type StatKind } from "@/components/StatIcon";
 import { useBelt } from "@/components/belt/useBelt";
 import { PanelFrame, SceneStack, riseOrder, type BeltStep } from "./PanelFrame";
 
-const STEPS: (BeltStep & { result: string; resultLabel: string })[] = [
+const STEPS: (BeltStep & { result: string; resultLabel: string; icon: StatKind })[] = [
   {
     pill: "SDKs",
     caption: "SDKs reworked, with new commercial APIs.",
     result: "1,000+",
+    icon: "customers",
     resultLabel: "enterprise customers",
   },
   {
     pill: "Payments",
     caption: "A dashboard that settles disputes 4x faster.",
     result: "4x",
+    icon: "speed",
     resultLabel: "faster dispute resolution",
   },
   {
     pill: "Tracing",
     caption: "One request, followed across every service.",
     result: "30%",
+    icon: "debugging",
     resultLabel: "less time spent debugging",
   },
   {
     pill: "Flags",
     caption: "Every user gets the right version.",
     result: "34M",
+    icon: "users",
     resultLabel: "users kept in sync",
   },
 ];
@@ -90,7 +95,10 @@ const VISUALS: ReactNode[] = [
 const SCENES = STEPS.map((step, index) => (
   <div key={step.pill} className="pn-result">
     <div className="pn-result-number">
-      <strong>{step.result}</strong>
+      <strong>
+        <StatIcon kind={step.icon} />
+        {step.result}
+      </strong>
       <span>{step.resultLabel}</span>
     </div>
     {VISUALS[index]}

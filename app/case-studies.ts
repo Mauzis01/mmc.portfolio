@@ -1,3 +1,4 @@
+import type { StatKind } from "@/components/StatIcon";
 // Every case study in the modal (#work/<slug>) is one entry here. Adding a product = adding one entry.
 // Sections with nothing to show are left out; `todo` lists what is still unknown and is never rendered.
 
@@ -18,7 +19,7 @@ export type StepGraphicName =
   | "send-through-ses"
   | "health-and-suppression";
 
-export type CaseStudyStat = { value: string; label: string };
+export type CaseStudyStat = { value: string; label: string; icon: StatKind };
 /** A tool without a logo file is shown by name only. */
 export type ToolGroup = { job: string; tools: { name: string; logo?: string }[] };
 export type ActionStep = { title: string; detail: string; graphic?: StepGraphicName };
@@ -59,9 +60,9 @@ export const CASE_STUDIES: CaseStudy[] = [
     dates: GRAPH8_DATES,
     externalUrl: "https://graph8.com",
     atAGlance: [
-      { value: "105M", label: "outreaches in its peak month" },
-      { value: "100K+", label: "events handled every week" },
-      { value: "6", label: "channels run from one plan" },
+      { value: "105M", label: "outreaches in its peak month", icon: "outreaches" },
+      { value: "100K+", label: "events handled every week", icon: "events" },
+      { value: "6", label: "channels run from one plan", icon: "channels" },
     ],
     situation: {
       customer: "B2B sales teams doing outbound: a few reps, thousands of people to reach, every week.",
@@ -206,9 +207,9 @@ export const CASE_STUDIES: CaseStudy[] = [
     dates: GRAPH8_DATES,
     externalUrl: "https://graph8.com",
     atAGlance: [
-      { value: "118", label: "organizations on graph8 send with it" },
-      { value: "End to end", label: "editor, subscribers and sending, built by me" },
-      { value: "1", label: "suppression list shared with every channel" },
+      { value: "118", label: "organizations on graph8 send with it", icon: "organizations" },
+      { value: "End to end", label: "editor, subscribers and sending, built by me", icon: "solo" },
+      { value: "1", label: "suppression list shared with every channel", icon: "suppression" },
     ],
     situation: {
       customer: "Teams on graph8 who wanted to send a newsletter without buying another tool.",
@@ -311,9 +312,9 @@ export const CASE_STUDIES: CaseStudy[] = [
     dates: GRAPH8_DATES,
     externalUrl: "https://netrionlabs.com",
     atAGlance: [
-      { value: "7", label: "kinds of LinkedIn action per seat" },
-      { value: "4", label: "ways in: API keys, OAuth, webhooks and an MCP server" },
-      { value: "Daily", label: "safety limits and a warm-up ramp on each seat" },
+      { value: "7", label: "kinds of LinkedIn action per seat", icon: "actions" },
+      { value: "4", label: "ways in: API keys, OAuth, webhooks and an MCP server", icon: "integrations" },
+      { value: "Daily", label: "safety limits and a warm-up ramp on each seat", icon: "limits" },
     ],
     situation: {
       customer: "Sales teams paying for several LinkedIn Sales Navigator seats, and the tools they already run.",
@@ -357,9 +358,9 @@ export const CASE_STUDIES: CaseStudy[] = [
     dates: QLU_DATES,
     externalUrl: "https://www.qlu.ai",
     atAGlance: [
-      { value: "60M+", label: "profiles searched in plain English" },
-      { value: "< 60s", label: "to a ranked shortlist" },
-      { value: "200", label: "top matches get contact details automatically" },
+      { value: "60M+", label: "profiles searched in plain English", icon: "profiles" },
+      { value: "< 60s", label: "to a ranked shortlist", icon: "time" },
+      { value: "200", label: "top matches get contact details automatically", icon: "contacts" },
     ],
     situation: {
       customer: "Recruiters running executive searches.",
@@ -392,8 +393,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     role: "Full-stack engineer",
     dates: QLU_DATES,
     atAGlance: [
-      { value: "+400%", label: "signups from the referral loop I designed and built" },
-      { value: "250", label: "users, funnelled into Qlu" },
+      { value: "+400%", label: "signups from the referral loop I designed and built", icon: "signups" },
+      { value: "250", label: "users, funnelled into Qlu", icon: "users" },
     ],
     situation: {
       customer: "Recruiters reading long LinkedIn profiles all day.",
@@ -426,10 +427,10 @@ export const CASE_STUDIES: CaseStudy[] = [
     role: "Full-stack engineer",
     dates: "Jun 2024 – Feb 2025",
     atAGlance: [
-      { value: "1,000+", label: "enterprise customers on the SDKs" },
-      { value: "4x", label: "faster dispute resolution" },
-      { value: "30%", label: "less time spent debugging" },
-      { value: "34M", label: "users kept in sync by feature flags" },
+      { value: "1,000+", label: "enterprise customers on the SDKs", icon: "customers" },
+      { value: "4x", label: "faster dispute resolution", icon: "speed" },
+      { value: "30%", label: "less time spent debugging", icon: "debugging" },
+      { value: "34M", label: "users kept in sync by feature flags", icon: "users" },
     ],
     situation: {
       customer: "Companies that wanted Imagine's GenAI inside their own products, and the team running the platform.",

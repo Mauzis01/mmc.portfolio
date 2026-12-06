@@ -1,6 +1,7 @@
 import { nextCaseStudyAfter, type CaseStudy } from "@/app/case-studies";
 import ActionStepper from "./ActionStepper";
 import HeroGraphic from "./HeroGraphic";
+import StatIcon from "@/components/StatIcon";
 
 // One case study in STAR order: hero, numbers, Situation beside Task, Action, Decisions beside Result and Built with, next product.
 
@@ -40,7 +41,10 @@ function AtAGlance({ study }: { study: CaseStudy }) {
     <dl className="cs-glance on-surface" aria-label="At a glance">
       {study.atAGlance.map((stat) => (
         <div key={stat.label}>
-          <dt>{stat.value}</dt>
+          <dt>
+            <StatIcon kind={stat.icon} isAnimated />
+            {stat.value}
+          </dt>
           <dd>{stat.label}</dd>
         </div>
       ))}

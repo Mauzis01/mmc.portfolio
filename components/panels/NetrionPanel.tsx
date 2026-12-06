@@ -13,8 +13,8 @@ const STEPS: (BeltStep & { focus: NetrionFocus })[] = [
 ];
 
 const HIGHLIGHTS: Highlight[] = [
-  { value: "4", label: "ways to plug in: API keys, OAuth, webhooks, MCP" },
-  { value: "1", label: "inbox for every seat" },
+  { value: "4", label: "ways to plug in: API keys, OAuth, webhooks, MCP", icon: "integrations" },
+  { value: "1", label: "inbox for every seat", icon: "inbox" },
 ];
 
 export default function NetrionPanel() {

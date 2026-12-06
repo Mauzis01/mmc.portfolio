@@ -1,4 +1,5 @@
 import { CAREER, type CareerCard } from "@/app/content";
+import StatIcon from "@/components/StatIcon";
 import DeckMotion from "./DeckMotion";
 import "./deck.css";
 
@@ -37,7 +38,10 @@ export default function ExperienceDeck() {
                       <span>{move.did}</span>
                       {move.number && (
                         <span className="deck-stat mono">
-                          <b>{move.number}</b>
+                          <b>
+                            {move.icon && <StatIcon kind={move.icon} />}
+                            {move.number}
+                          </b>
                           <small>{move.unit}</small>
                         </span>
                       )}
