@@ -22,8 +22,6 @@
 }
 @keyframes belt-fill { from { transform: scaleX(0); } }
 .belt[data-belt-running="true"] .belt-fill { animation-play-state: running; }
-@media (hover: hover) {
-  .belt-zone:hover .belt-fill { animation-play-state: paused; }
-}
-/* :focus-visible, not :focus-within, so a mouse click on a pill does not leave the belt stuck. */
+/* Hovering never pauses (Musa's call); keyboard focus does, so keyboard users can stop it.
+   :focus-visible, not :focus-within, so a mouse click on a pill does not leave the belt stuck. */
 .belt-zone:has(:focus-visible) .belt-fill { animation-play-state: paused; }

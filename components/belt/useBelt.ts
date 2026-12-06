@@ -12,7 +12,7 @@ export type Belt = {
 /**
  * A row of pills that steps through `stepCount` steps on its own.
  * The timer is the active pill's CSS fill animation (belt.css): when it ends, the belt advances.
- * That makes pausing exact and free - off screen, hidden tab, hover, keyboard focus and reduced
+ * That makes pausing exact and free - off screen, hidden tab, keyboard focus and reduced
  * motion all just stop the animation, so no step can fire while nobody is looking.
  */
 export function useBelt(stepCount: number): Belt {
