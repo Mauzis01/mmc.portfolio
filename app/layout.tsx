@@ -35,23 +35,23 @@ const FONT_VARIABLE_CLASSES = [bricolage, plexMono, spaceGrotesk, jetbrainsMono,
   .join(" ");
 
 const DESCRIPTION =
-  "Musa Chughtai is a product engineer who imagines products and ships them end to end: multi-channel sales outreach that sent 105M messages in its peak month, products used by 118 organizations on graph8, LinkedIn automation and AI recruiting search.";
+  "Musa Chughtai the techie that your business always needed. You want to reimagine your brand, automate your sales outreach, want to deal with your business from one screen; have analytics, have control or in short have 'process', he is the guy who will take your action for you";
 
 // Icons and the social preview image come from app/icon.png, app/apple-icon.png and app/opengraph-image.jpg.
 // On Vercel, Next fills in the site's own URL for them.
 export const metadata: Metadata = {
-  title: "Musa Chughtai · Product Engineer",
+  title: "Musa Chughtai · Sales Automation Guru",
   description: DESCRIPTION,
-  authors: [{ name: "Muhammad Musa Chughtai" }],
-  keywords: ["Musa Chughtai", "product engineer", "full-stack engineer", "graph8", "Sequencer", "sales engagement", "AI"],
+  authors: [{ name: "Musa Chughtai" }],
+  keywords: ["Musa Chughtai", "product engineer", "full-stack engineer", "graph8", "Sequencer", "sales engagement", "AI", "Sales automation"],
   openGraph: {
     type: "profile",
-    title: "Musa Chughtai · Product Engineer",
+    title: "Musa Chughtai · Sales Automation Guru",
     description: DESCRIPTION,
     siteName: "Musa Chughtai",
     locale: "en_US",
   },
-  twitter: { card: "summary_large_image", title: "Musa Chughtai · Product Engineer", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "Musa Chughtai · Sales Automation Guru", description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
