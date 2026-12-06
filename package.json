@@ -1,5 +1,5 @@
 {
-  "name": "musachughtai-portfolio",
+  "name": "mmc.portfolio",
   "private": true,
   "scripts": {
     "dev": "next dev",
