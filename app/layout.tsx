@@ -35,7 +35,7 @@ const FONT_VARIABLE_CLASSES = [bricolage, plexMono, spaceGrotesk, jetbrainsMono,
   .join(" ");
 
 const DESCRIPTION =
-  "Musa Chughtai is a product engineer who imagines products and ships them end to end: multi-channel sales outreach built for 100M a month, products used by 100+ organizations on graph8, LinkedIn automation and AI recruiting search.";
+  "Musa Chughtai is a product engineer who imagines products and ships them end to end: multi-channel sales outreach that sent 105M messages in its peak month, products used by 118 organizations on graph8, LinkedIn automation and AI recruiting search.";
 
 // Icons and the social preview image come from app/icon.png, app/apple-icon.png and app/opengraph-image.jpg.
 // On Vercel, Next fills in the site's own URL for them.

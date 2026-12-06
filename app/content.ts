@@ -8,7 +8,7 @@ export const SHOW_THEME_PICKER = false;
 export const PRODUCTS_BELT = [
   { name: "Sequencer", what: "every channel, one plan" },
   { name: "Netrion Labs", what: "LinkedIn seats, one roof" },
-  { name: "Newsletter", what: "100+ organizations on graph8" },
+  { name: "Newsletter", what: "118 organizations on graph8" },
   { name: "Qlu.ai search", what: "60M+ profiles in seconds" },
   { name: "Yoto.ai", what: "built solo, became the platform" },
   { name: "Yori.ai", what: "+400% signups" },
@@ -16,10 +16,10 @@ export const PRODUCTS_BELT = [
 ];
 
 export const HEADLINE_STATS = [
-  { value: "100M", label: "outreaches a month Sequencer is built for" },
-  { value: "100+", label: "organizations on graph8 run on features I built" },
+  { value: "105M", label: "outreaches Sequencer sent in its peak month" },
+  { value: "118", label: "organizations on graph8 run on features I built" },
   { value: "60M+", label: "profiles searched in under a minute" },
-  { value: "20M+", label: "users on my feature-flag service" },
+  { value: "34M", label: "users on my feature-flag service" },
 ];
 
 // How I build: the six steps on the wheel, clockwise. Each name has a drawing in components/how/BuildWheel.tsx.
@@ -83,7 +83,7 @@ export const CAREER: CareerCard[] = [
     roles: ["Full-stack engineer"],
     moves: [
       { did: "Built Sequencer: six outreach channels on one schedule", number: "100K+", unit: "events a week" },
-      { did: "Shipped Newsletter end to end, editor to delivery", number: "100+", unit: "organizations" },
+      { did: "Shipped Newsletter end to end, editor to delivery", number: "118", unit: "organizations" },
       { did: "Built Netrion Labs: every Sales Navigator seat behind one API" },
       { did: "Built deliverability: double opt-in, mailbox health, opt-outs on every channel" },
     ],
@@ -98,7 +98,7 @@ export const CAREER: CareerCard[] = [
     roles: ["Full-stack engineer"],
     moves: [
       { did: "Built the payments and reconciliation dashboard in Go and Next.js", number: "4x", unit: "faster disputes" },
-      { did: "Built a feature-flag service that keeps user state in sync", number: "20M+", unit: "users" },
+      { did: "Built a feature-flag service that keeps user state in sync", number: "34M", unit: "users" },
       { did: "Reworked the TypeScript and Python SDKs, adding new commercial APIs", number: "1,000+", unit: "enterprise customers" },
     ],
   },

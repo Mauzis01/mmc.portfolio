@@ -59,7 +59,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     dates: GRAPH8_DATES,
     externalUrl: "https://graph8.com",
     atAGlance: [
-      { value: "100M", label: "outreaches a month it is built for" },
+      { value: "105M", label: "outreaches in its peak month" },
       { value: "100K+", label: "events handled every week" },
       { value: "6", label: "channels run from one plan" },
     ],
@@ -107,7 +107,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       whatIOwned:
         "I built Sequencer, graph8's core product: the plan, the schedule, the worker that sends, and what happens when someone answers.",
       constraints: [
-        "Built for 100M outreaches a month",
+        "105M outreaches in its peak month, about 3.5M a day",
         "A daily limit for every inbox and seat",
         "New inboxes ramp up slowly",
         "Only inside the team's send windows",
@@ -192,7 +192,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         { before: "Follow-ups after someone answered", after: "The plan stops on the reply" },
         { before: "Unsubscribes handled tool by tool", after: "One unsubscribe counts everywhere" },
       ],
-      outcomes: ["graph8's core product", "Built for 100M outreaches a month", "100K+ events handled every week"],
+      outcomes: ["graph8's core product", "105M outreaches in its peak month, about 3.5M a day", "100K+ events handled every week"],
     },
     builtWith: ["Python", "FastAPI", "DynamoDB", "PostgreSQL", "Redis", "Gmail API", "SMTP", "Twilio", "Next.js", "React"],
     todo: ["Real funnel numbers: reply rate, meetings booked, deals", "Exact months I worked on Sequencer"],
@@ -206,7 +206,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     dates: GRAPH8_DATES,
     externalUrl: "https://graph8.com",
     atAGlance: [
-      { value: "100+", label: "organizations on graph8 send with it" },
+      { value: "118", label: "organizations on graph8 send with it" },
       { value: "End to end", label: "editor, subscribers and sending, built by me" },
       { value: "1", label: "suppression list shared with every channel" },
     ],
@@ -297,7 +297,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         { before: "Unsubscribes tracked tool by tool", after: "One suppression list for every channel" },
         { before: "Bad addresses found after sending", after: "The list is verified before the send" },
       ],
-      outcomes: ["Used by 100+ organizations on graph8, built to scale with them", "Built end to end: editor, subscribers, scheduling and sending"],
+      outcomes: ["Used by 118 organizations on graph8, built to scale with them", "Built end to end: editor, subscribers, scheduling and sending"],
     },
     builtWith: ["Amazon SES", "Python", "FastAPI", "PostgreSQL", "Redis", "Next.js", "React"],
     todo: ["Real send volume and open rates", "Keep or drop the graph8 link"],
@@ -421,7 +421,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: "imagine",
     name: "Imagine SDKs",
-    oneLiner: "Turning a consumer AI app with millions of users into something businesses can buy and build on.",
+    oneLiner: "Turning a consumer AI app with 34M users into something businesses can buy and build on.",
     company: "imagine.art",
     role: "Full-stack engineer",
     dates: "Jun 2024 – Feb 2025",
@@ -429,7 +429,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { value: "1,000+", label: "enterprise customers on the SDKs" },
       { value: "4x", label: "faster dispute resolution" },
       { value: "30%", label: "less time spent debugging" },
-      { value: "20M+", label: "users kept in sync by feature flags" },
+      { value: "34M", label: "users kept in sync by feature flags" },
     ],
     situation: {
       customer: "Companies that wanted Imagine's GenAI inside their own products, and the team running the platform.",
@@ -437,13 +437,13 @@ export const CASE_STUDIES: CaseStudy[] = [
     },
     task: {
       whatIOwned: "Reworking the TypeScript and Python SDKs, a payments dashboard, tracing across services and a feature-flag service.",
-      constraints: ["1,000+ enterprise customers", "20M+ users", "Many microservices"],
+      constraints: ["1,000+ enterprise customers", "34M users", "Many microservices"],
     },
     actionSteps: [
       { title: "SDKs", detail: "Reworked the TypeScript and Python SDKs and added new features and commercial APIs they did not have before." },
       { title: "Payments", detail: "A payments dashboard that made resolving customer disputes four times faster." },
       { title: "Tracing", detail: "OpenTelemetry and Tempo follow a request across every service." },
-      { title: "Feature flags", detail: "Per-user flag state stays in sync for 20M+ users." },
+      { title: "Feature flags", detail: "Per-user flag state stays in sync for 34M users." },
     ],
     decisions: [],
     result: {
@@ -451,7 +451,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         { before: "Slow payment disputes", after: "Resolved 4x faster" },
         { before: "Debugging across services by hand", after: "30% less time, with one trace per request" },
       ],
-      outcomes: ["SDKs sold to 1,000+ enterprise customers", "Flags in sync for 20M+ users"],
+      outcomes: ["SDKs sold to 1,000+ enterprise customers", "Flags in sync for 34M users"],
     },
     builtWith: ["TypeScript", "Python", "OpenTelemetry", "Grafana Tempo", "Stripe", "CleverTap", "Mixpanel"],
     todo: ["Decisions (2-4)", "Step graphics", "Situation detail from the team"],

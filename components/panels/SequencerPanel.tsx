@@ -15,7 +15,7 @@ const STEPS: (BeltStep & { focus: SequencerFocus })[] = [
 ];
 
 const HIGHLIGHTS: Highlight[] = [
-  { value: "100M", label: "outreaches a month it is built for" },
+  { value: "105M", label: "outreaches in its peak month" },
   { value: "100K+", label: "events a week" },
   { value: "6", label: "channels, one plan" },
 ];

@@ -26,7 +26,7 @@ const STEPS: (BeltStep & { result: string; resultLabel: string })[] = [
   {
     pill: "Flags",
     caption: "Every user gets the right version.",
-    result: "20M+",
+    result: "34M",
     resultLabel: "users kept in sync",
   },
 ];

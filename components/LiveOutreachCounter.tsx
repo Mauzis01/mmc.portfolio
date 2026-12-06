@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-const OUTREACHES_PER_MONTH = 100_000_000;
+// Peak month: about 3.5M a day.
+const OUTREACHES_PER_MONTH = 105_000_000;
 const SECONDS_PER_MONTH = 30 * 24 * 60 * 60;
-const OUTREACHES_PER_SECOND = OUTREACHES_PER_MONTH / SECONDS_PER_MONTH; // ≈ 38.6
+const OUTREACHES_PER_SECOND = OUTREACHES_PER_MONTH / SECONDS_PER_MONTH; // ≈ 40.5
 
 function outreachesSoFarThisMonth(now: Date) {
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -12,7 +13,7 @@ function outreachesSoFarThisMonth(now: Date) {
   return Math.floor(secondsElapsed * OUTREACHES_PER_SECOND);
 }
 
-// What 100M a month looks like in real time: the number keeps climbing while you read.
+// What 105M a month looks like in real time: the number keeps climbing while you read.
 export default function LiveOutreachCounter() {
   const [count, setCount] = useState<number | null>(null);
 
