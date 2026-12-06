@@ -30,11 +30,6 @@
     radial-gradient(42% 38% at 68% 72%, color-mix(in srgb, var(--card-secondary) 30%, transparent), transparent 72%);
 }
 
-.scroll-cue { position: relative; display: grid; justify-items: center; gap: 4px; width: fit-content; margin: 8px auto; padding: 8px 12px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); transition: color .2s; }
-.scroll-cue:hover { color: var(--text); }
-.scroll-cue svg { color: var(--brand); animation: cue-bob 1.8s ease-in-out infinite alternate; }
-@keyframes cue-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
-
 .hero-live { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 32px; font-size: 13px; }
 .live-counter { color: var(--brand); font-size: 15px; font-variant-numeric: tabular-nums; min-width: 12ch; }
 .pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
@@ -46,6 +41,23 @@
 .stat:first-child { border-left: 0; }
 .stat dt { font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.04em; }
 .stat dd { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* Laptops and up: the nav (60px + 1px border) and the hero fill exactly one screen. The photo, title, lede and stats
+   scale with the screen's height so everything fits from about 700px tall.
+   Phones keep their natural height: the lede alone is a third of a phone screen. */
+@media (min-width: 901px) {
+  .hero { display: flex; flex-direction: column; min-height: calc(100svh - 61px); padding-top: clamp(16px, 4svh, 44px); }
+  /* Spare height is split above and below the content, so a tall screen never leaves one empty band. */
+  .hero > .wrap { width: 100%; margin-block: auto; }
+  .hero .marquee { margin-top: clamp(12px, 2svh, 24px); }
+  .hero-photo { width: auto; }
+  .hero-photo img { width: auto; height: clamp(300px, 100svh - 360px, 562px); }
+  .hero-title { font-size: clamp(32px, min(4.4vw, 6svh), 54px); margin-block: clamp(8px, 1.6svh, 16px) clamp(10px, 2svh, 20px); }
+  .hero-lede { font-size: clamp(15px, 1.9svh, 17px); }
+  .hero-live { margin-top: clamp(12px, 3svh, 32px); }
+  .stat { padding-block: clamp(10px, 2svh, 20px); }
+  .stat dt { font-size: clamp(26px, 4.4svh, 40px); }
+}
 
 /* What I've built: the big product panels, stacked */
 .chapter { display: grid; gap: 20px; }

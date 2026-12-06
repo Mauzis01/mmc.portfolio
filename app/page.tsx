@@ -97,12 +97,6 @@ export default function Home() {
             </dl>
           </div>
           <ProductsMarquee />
-          <a className="scroll-cue mono" href="#how">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 9l7 7 7-7" />
-            </svg>
-            Scroll to begin
-          </a>
         </header>
 
         <section id="how">
