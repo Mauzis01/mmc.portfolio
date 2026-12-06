@@ -65,7 +65,7 @@ export default function Home() {
           <div className="wrap">
             <div className="hero-top">
               <div className="hero-intro">
-                <p className="label">Musa Chughtai · Product engineer</p>
+                <p className="label">Musa Chughtai · Sales Automation Guru</p>
                 <h1 className="hero-title">
                   I turn rough ideas into <span className="mark">products people use.</span>
                 </h1>
