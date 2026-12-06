@@ -19,8 +19,8 @@
 .hero-intro { padding-bottom: 24px; }
 .hero-title { font-family: var(--font-display); font-size: clamp(32px, 4.4vw, 54px); line-height: 1.12; letter-spacing: -0.05em; font-weight: 600; margin: 16px 0 20px; }
 .hero-lede { font-size: 17px; color: var(--muted); max-width: 620px; }
-/* shortcut: the cut-out file is 370x555, so it is shown at no more than 320px wide; raise this when a larger original lands. */
-.hero-photo { position: relative; isolation: isolate; width: 320px; }
+.hero-lede b { color: var(--text); font-weight: 600; }
+.hero-photo { position: relative; isolation: isolate; width: 420px; }
 .hero-photo img { display: block; width: 100%; height: auto; }
 /* Soft light behind him. On the desk --secondary is shifted to mint to stay readable, so the violet comes from the card's violet. */
 .hero-photo::before {
@@ -101,7 +101,7 @@
   .hero-top { grid-template-columns: 1fr; gap: 28px; }
   .hero-intro { padding-bottom: 0; }
   .hero-photo { order: -1; width: auto; border-bottom: 1px solid var(--line-strong); }
-  .hero-photo img { width: 170px; margin-left: 8px; }
+  .hero-photo img { width: 220px; margin-left: 8px; }
   .hero-photo::before { inset: -12% 30% 0 -20%; }
   .stats { margin-top: 20px; }
 }

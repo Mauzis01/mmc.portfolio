@@ -7,9 +7,11 @@ k = cutout.width / 768
 def box(left, top, right, bottom): return tuple(round(value * k) for value in (left, top, right, bottom))
 OLIVE, MINT, CREAM = (58, 68, 36), (69, 227, 200), (246, 243, 223)
 
-# Hero: head to just below the hips, transparent around him.
-hero = cutout.crop(box(160, 345, 530, 900))
-hero.save(f"{public}/musa-cutout.webp", quality=90)
+# Hero: head to just below the jacket hem, transparent around him.
+hero = cutout.crop(box(160, 345, 530, 840))
+# Shown up to 420px wide: keep 2x that for retina screens, never upscale.
+hero_file = hero.resize((880, round(hero.height * 880 / hero.width)), Image.LANCZOS) if hero.width > 880 else hero
+hero_file.save(f"{public}/musa-cutout.webp", quality=90)
 
 # Favicon: his face (no background) on an olive disc inside a mint ring.
 def face_icon(size):

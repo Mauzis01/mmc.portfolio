@@ -90,13 +90,13 @@ export default function Home() {
                 <h1 className="hero-title">
                   I turn rough ideas into <span className="mark">products people use.</span>
                 </h1>
-                {/* Placeholder about-me: Musa will write his own. */}
                 <p className="hero-lede">
-                  I&apos;m Musa, a product engineer. I trained as a mechanical engineer at GIKI, followed my
-                  curiosity into software, and never looked back. Since then I&apos;ve built products for sales
-                  teams and recruiters, and AI apps used by millions, from multi-channel outreach to AI search.
-                  My favourite part is the start: finding the real problem and shaping it into something people
-                  will pay for. The reward is watching it get built and seeing people use it.
+                  Hi, I am Musa. Let me tell you a little about myself. I am a <b>product engineer</b> who has spent my
+                  whole career in <b>B2B SaaS</b>, and I love turning ideas into products that people use and rely on
+                  for their daily work. I have worked with <b>recruitment executives, GTM engineers and SMB owners</b>,
+                  learned how their days actually run, and built <b>AI products</b> around them that make their
+                  workflows faster. The biggest one so far is <b>Sequencer</b>, which automated cold outreach at a huge
+                  scale. Scroll down to take a look :)
                 </p>
                 <div className="hero-live mono">
                   <span className="pulse" aria-hidden="true" />
@@ -105,7 +105,7 @@ export default function Home() {
                 </div>
               </div>
               <figure className="hero-photo">
-                <img src="/musa-cutout.webp" width={370} height={555} alt="Musa, smiling, hands in his jacket pockets" fetchPriority="high" />
+                <img src="/musa-cutout.webp" width={880} height={1178} alt="Musa, smiling, hands in his jacket pockets" fetchPriority="high" />
               </figure>
             </div>
 
