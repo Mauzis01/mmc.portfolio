@@ -15,7 +15,7 @@ const STEPS: (BeltStep & { focus: NewsletterFocus })[] = [
 ];
 
 const HIGHLIGHTS: Highlight[] = [
-  { value: "100+", label: "organizations on graph8 send with it" },
+  { value: "100+", label: "organizations send with it" },
   { value: "Solo", label: "built end to end" },
 ];
 
@@ -24,7 +24,7 @@ export default function NewsletterPanel() {
   return (
     <PanelFrame
       accent="secondary"
-      company="graph8 · Newsletter"
+      name="Newsletter"
       title="Write it, check it, send it to everyone"
       pitch="Editor, scheduling, one send to everyone and a list that stays clean."
       slug="newsletter"

@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { useBelt } from "@/components/belt/useBelt";
-import { PanelFrame, SceneStack, riseOrder, type BeltStep, type Highlight } from "./PanelFrame";
+import { PanelFrame, SceneStack, riseOrder, type BeltStep } from "./PanelFrame";
 
 const STEPS: BeltStep[] = [
   { pill: "Ask", caption: "Type it the way you would say it." },
@@ -10,12 +10,6 @@ const STEPS: BeltStep[] = [
   { pill: "Rank", caption: "LLMs score every match. The best rise." },
   { pill: "Enrich", caption: "The top 200 get contact details." },
   { pill: "Collaborate", caption: "Save the shortlist, work it as a team." },
-];
-
-const HIGHLIGHTS: Highlight[] = [
-  { value: "60M+", label: "profiles, searched in plain English" },
-  { value: "< 60s", label: "to a ranked shortlist" },
-  { value: "3", label: "engineers, led by me" },
 ];
 
 const QUERY = "VP Engineering, fintech, New York, ex-Stripe";
@@ -146,12 +140,11 @@ export default function QluSearchPanel() {
   return (
     <PanelFrame
       accent="voice"
-      isHeadline
-      company="Qlu.ai · AI executive search"
+      isCompact
+      name="AI executive search"
       title="Describe the person. Get a ranked shortlist."
       pitch="Recruiter research that took days now takes under a minute."
       slug="qlu-search"
-      highlights={HIGHLIGHTS}
       steps={STEPS}
       belt={belt}
     >

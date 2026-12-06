@@ -9,8 +9,10 @@ export type Highlight = { value: string; label: string };
 type PanelFrameProps = {
   /** Which theme colour this product owns. */
   accent: "brand" | "secondary" | "voice" | "dialer";
-  isHeadline?: boolean;
-  company: string;
+  /** A smaller card for the "Other things I've built" rail: no scroll reveal (the rail moves it). */
+  isCompact?: boolean;
+  /** The product's own name. Never the company: companies live on the Experience cards. */
+  name: string;
   title: string;
   /** One line, 20 words at most. The longer story lives in the case-study modal. */
   pitch: string;
@@ -46,11 +48,15 @@ export function SceneStack({ activeIndex, scenes }: { activeIndex: number; scene
 export function PanelFrame(props: PanelFrameProps) {
   const { belt, steps } = props;
   return (
-    <article className="card reveal pn-panel belt-zone" data-accent={props.accent} data-headline={props.isHeadline}>
+    <article
+      className={props.isCompact ? "card pn-panel belt-zone" : "card reveal pn-panel belt-zone"}
+      data-accent={props.accent}
+      data-compact={props.isCompact}
+    >
       <div className="pn-layout" data-layout={props.isLiveDiagram ? "stacked" : "split"}>
         <div className="pn-intro">
           <div className="pn-head">
-            <span className="pn-company">{props.company}</span>
+            <span className="pn-name">{props.name}</span>
           </div>
           <h3 className="pn-title">{props.title}</h3>
           <p className="pn-pitch">{props.pitch}</p>

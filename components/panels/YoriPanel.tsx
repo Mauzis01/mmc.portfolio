@@ -2,19 +2,14 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { useBelt } from "@/components/belt/useBelt";
-import { PanelFrame, SceneStack, riseOrder, type BeltStep, type Highlight } from "./PanelFrame";
+import { PanelFrame, SceneStack, riseOrder, type BeltStep } from "./PanelFrame";
 
 const STEPS: BeltStep[] = [
   { pill: "Summarize", caption: "One click, one readable summary." },
   { pill: "Share", caption: "Every shared summary introduces Yori." },
   { pill: "Refer", caption: "Every new user gets an invite link." },
   { pill: "Reward", caption: "Friends who join unlock a reward." },
-  { pill: "Grow", caption: "Signups up 400%, feeding Qlu." },
-];
-
-const HIGHLIGHTS: Highlight[] = [
-  { value: "+400%", label: "signups from the referral loop" },
-  { value: "250", label: "users, funnelled into Qlu" },
+  { pill: "Grow", caption: "Signups up 400%, feeding the main product." },
 ];
 
 const STRENGTHS = [
@@ -120,11 +115,11 @@ export default function YoriPanel() {
   return (
     <PanelFrame
       accent="dialer"
-      company="Qlu.ai · Yori.ai Chrome extension"
+      isCompact
+      name="Yori"
       title="Any LinkedIn profile, summed up in one click"
       pitch="A Chrome extension that grew through its own referral loop."
       slug="yori"
-      highlights={HIGHLIGHTS}
       steps={STEPS}
       belt={belt}
     >

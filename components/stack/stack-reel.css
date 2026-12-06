@@ -42,11 +42,18 @@
 /* Laptops and desktops: the whole section is exactly one screen tall, and the stage takes whatever the heading leaves.
    The arc, slabs, dock and tools scale with that height, so nothing is clipped on a short screen or lost on a tall one. */
 @media (min-width: 1100px) {
-  section:has(> .reel) { display: flex; flex-direction: column; height: 100svh; min-height: 620px; padding-block: 36px 20px; }
-  section:has(> .reel) > .wrap { flex: none; width: 100%; }
-  section:has(> .reel) .h2 { font-size: clamp(30px, 6svh, 52px); margin-block: 8px 10px; }
-  section:has(> .reel) .intro { margin-bottom: 16px; }
+  section:has(> .stack-pin) { padding-block: 0; }
+  .stack-pin { display: flex; flex-direction: column; height: 100svh; min-height: 620px; padding-block: 36px 20px; }
+  .stack-pin > .wrap { flex: none; width: 100%; }
+  .stack-pin .h2 { font-size: clamp(30px, 6svh, 52px); margin-block: 8px 10px; }
+  .stack-pin .intro { margin-bottom: 16px; }
   .reel { --u: min(calc(100cqh / 720), 1.1px); flex: 1; min-height: 0; width: 100%; height: auto; container-type: size; }
+}
+
+/* Tall enough screens: the stack holds still for 40svh of scroll so there is time to pick a product. */
+@media (min-width: 1100px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  section:has(> .stack-pin) { height: 140svh; padding: 0; }
+  .stack-pin { position: sticky; top: 0; }
 }
 
 /* A seat is a point on the line, turned to face outward. Its slab leans most of the way back so every name is easy to read. */

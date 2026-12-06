@@ -22,7 +22,7 @@ export default function NetrionPanel() {
   return (
     <PanelFrame
       accent="secondary"
-      company="Netrion Labs · netrionlabs.com"
+      name="Netrion Labs"
       title="Bring LinkedIn into any system"
       pitch="Every LinkedIn and Sales Navigator seat under one roof, open to your tools."
       slug="netrion"

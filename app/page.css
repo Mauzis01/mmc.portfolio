@@ -47,10 +47,9 @@
 .stat dt { font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.04em; }
 .stat dd { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
-/* Chapters: one per company, panels stacked */
+/* What I've built: the big product panels, stacked */
 .chapter { display: grid; gap: 20px; }
 .chapter-head .intro { margin-bottom: 20px; }
-.mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px; }
 
 /* Products marquee: a belt that drifts on its own (transform only), paused on hover */
 .marquee { display: flex; overflow: hidden; margin-top: 24px; border-block: 1px solid var(--line); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
@@ -65,15 +64,6 @@
 
 /* How I build */
 .split { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: end; margin-bottom: 40px; }
-.steps { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 20px; }
-.steps li { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 4px; font-size: 13px; position: relative; }
-.steps li::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 1px solid var(--brand); background: var(--brand-dim); opacity: 0; pointer-events: none; animation: step-active 7.2s infinite; animation-delay: inherit; }
-.steps li .mono { font-size: 11px; color: var(--muted); }
-.steps li b { font-size: 16px; }
-@keyframes step-active { 0%, 14% { opacity: 1; } 18%, 100% { opacity: 0; } }
-
-/* Domains */
-.mini-grid .chips { margin-top: 16px; }
 
 /* Contact */
 .contact { text-align: center; }
@@ -90,8 +80,7 @@
 .footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 
 @media (max-width: 900px) {
-  .mini-grid, .split { grid-template-columns: 1fr; }
-  .steps { grid-template-columns: repeat(2, 1fr); }
+  .split { grid-template-columns: 1fr; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat:nth-child(3) { border-left: 0; }
   .stat:nth-child(n + 3) { border-top: 1px solid var(--line); }

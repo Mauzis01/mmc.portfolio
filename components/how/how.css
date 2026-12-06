@@ -1,0 +1,110 @@
+/* How I build: a wheel of six segments read clockwise. One loop is six slots; in a step's slot the pointer sits on its
+   segment, its drawing lifts, the hub names it and its label fills. Every drawing plays once per slot, so they all stay
+   in step. Only transform and opacity move. With reduced motion the wheel rests on step 1, every drawing finished. */
+.bw { --bw-slot: 2.5s; --bw-loop: calc(var(--bw-slot) * 6); display: grid; gap: 28px; }
+
+.bw-wheel { position: relative; width: min(100%, 420px); aspect-ratio: 1; margin-inline: auto; container-type: inline-size; }
+.bw-disc, .bw-segments, .bw-pointer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bw-segments path { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+.bw-pointer { animation: bw-turn var(--bw-loop) ease-in-out infinite; }
+.bw-pointer path { fill: var(--brand-dim); stroke: var(--brand); stroke-width: 2.5; }
+/* Hold on a segment, then swing to the next one at the end of the slot. */
+@keyframes bw-turn {
+  0%, 13.67% { transform: rotate(0deg); }
+  16.67%, 30.33% { transform: rotate(60deg); }
+  33.33%, 47% { transform: rotate(120deg); }
+  50%, 63.67% { transform: rotate(180deg); }
+  66.67%, 80.33% { transform: rotate(240deg); }
+  83.33%, 97% { transform: rotate(300deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.bw-number { position: absolute; translate: -50% -50%; font-size: max(12px, 3.4cqi); font-weight: 600; line-height: 1; color: var(--muted); }
+
+/* The drawings. Negative delays put every step mid-loop from the first frame, so nothing waits for its turn unstyled. */
+.bw-art {
+  position: absolute; width: 15.5%; height: 15.5%; translate: -50% -50%; overflow: visible;
+  fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+  animation: bw-art-turn var(--bw-loop) infinite; animation-delay: calc((var(--step) - 6) * var(--bw-slot));
+}
+.bw-art * { transform-box: fill-box; transform-origin: center; }
+.bw-accent { stroke: var(--brand); }
+.bw-fill { fill: var(--brand); }
+@keyframes bw-art-turn { 0%, 19%, 100% { opacity: 0.74; transform: scale(1); } 2.5%, 16.67% { opacity: 1; transform: scale(1.16); } }
+
+.bw-voice { animation: bw-voice calc(var(--bw-slot) / 5) ease-in-out infinite alternate; animation-delay: calc(var(--part) * -0.17s); }
+@keyframes bw-voice { from { transform: scaleY(0.3); } }
+
+.bw-rays { transform-origin: bottom; animation: bw-rays var(--bw-slot) ease-out infinite; }
+.bw-glow { stroke: none; animation: bw-glow var(--bw-slot) ease-out infinite; }
+@keyframes bw-rays { 0%, 20% { opacity: 0; transform: scale(0.7); } 45%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
+@keyframes bw-glow { 0%, 15% { opacity: 0; transform: scale(0.4); } 40%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+
+.bw-cut { transform: translate(4px, -9px); animation: bw-cut var(--bw-slot) ease-in-out infinite; }
+@keyframes bw-cut { 0%, 20%, 100% { transform: translate(0, 0); } 50%, 80% { transform: translate(4px, -9px); } }
+
+.bw-rocket { animation: bw-rocket var(--bw-slot) ease-in-out infinite; }
+.bw-flame { transform-origin: top; animation: bw-flame calc(var(--bw-slot) / 10) ease-in-out infinite alternate; }
+.bw-streak { animation: bw-streak calc(var(--bw-slot) / 4) linear infinite; animation-delay: calc(var(--part) * -0.3s); }
+@keyframes bw-rocket { 0%, 100% { transform: translateY(5px); } 50% { transform: translateY(-4px); } }
+@keyframes bw-flame { from { transform: scaleY(0.55); } }
+@keyframes bw-streak { from { opacity: 0; transform: translateY(-8px); } 30% { opacity: 1; } to { opacity: 0; transform: translateY(26px); } }
+
+/* The signal walks the trace corner by corner; the stops are spaced by the length of each stretch. */
+.bw-signal { stroke: none; transform: translate(37px, 28px); animation: bw-signal var(--bw-slot) linear infinite; }
+@keyframes bw-signal {
+  0% { opacity: 0; transform: translate(11px, 34px); }
+  5% { opacity: 1; transform: translate(11px, 34px); }
+  14% { transform: translate(20px, 34px); }
+  25.5% { transform: translate(25px, 24px); }
+  47% { transform: translate(31px, 44px); }
+  64.5% { transform: translate(37px, 28px); }
+  72% { transform: translate(41px, 34px); }
+  85% { opacity: 1; transform: translate(53px, 34px); }
+  95%, 100% { opacity: 0; transform: translate(53px, 34px); }
+}
+
+.bw-bar { stroke: none; transform-origin: bottom; animation: bw-bar var(--bw-slot) ease-out infinite; animation-delay: calc(var(--part) * 0.14s - var(--bw-slot)); }
+@keyframes bw-bar { 0%, 100% { transform: scaleY(0.2); } 45%, 85% { transform: scaleY(1); } }
+
+/* Hub: names the step the pointer is on. A dashed ring turns clockwise around it. */
+.bw-hub { position: absolute; inset: 31%; display: grid; place-items: center; }
+.bw-hub::before { content: ""; position: absolute; inset: 0; border: 1px dashed var(--line-strong); border-radius: 50%; animation: bw-ring 40s linear infinite; }
+@keyframes bw-ring { to { transform: rotate(360deg); } }
+.bw-hub-step { grid-area: 1 / 1; display: grid; justify-items: center; gap: 0.6cqi; opacity: 0; animation: bw-on var(--bw-loop) infinite; animation-delay: calc((var(--step) - 6) * var(--bw-slot)); }
+.bw-hub-step:first-child { opacity: 1; }
+.bw-hub-step .mono { font-size: max(11px, 2.8cqi); color: var(--brand); }
+.bw-hub-step b { font: 600 max(14px, 4.4cqi)/1.1 var(--font-display); letter-spacing: -0.02em; }
+@keyframes bw-on { 0%, 16.67%, 100% { opacity: 0; } 2%, 14.5% { opacity: 1; } }
+
+/* The six labels. Text never dims: a step's turn is shown by a tint behind it and a line that fills for the slot. */
+.bw-steps { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bw-steps li { position: relative; isolation: isolate; display: grid; align-content: start; gap: 2px; padding: 12px 12px 14px; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+.bw-steps .mono { font-size: 12px; color: var(--brand); }
+.bw-steps b { font: 600 19px/1.2 var(--font-display); letter-spacing: -0.02em; color: var(--text); }
+.bw-steps li::before, .bw-steps li::after { content: ""; position: absolute; z-index: -1; opacity: 0; animation: var(--bw-loop) infinite; animation-delay: calc((var(--step) - 6) * var(--bw-slot)); }
+.bw-steps li:first-child::before { opacity: 1; }
+.bw-steps li::before { inset: 0; border-radius: 12px; background: var(--brand-dim); animation-name: bw-on; }
+.bw-steps li::after { inset: auto 12px 0; height: 2px; border-radius: 2px; background: var(--brand); transform-origin: left; animation-name: bw-fill; animation-timing-function: linear; }
+@keyframes bw-fill { 0% { opacity: 1; transform: scaleX(0); } 14.5% { opacity: 1; } 16.67% { opacity: 0; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+
+@media (min-width: 640px) {
+  .bw-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Wide screens: the labels stand around the wheel, each beside its own segment (1-3 down the right, 4-6 up the left). */
+@media (min-width: 1000px) {
+  .bw { gap: 0; }
+  .bw-wheel, .bw-steps { grid-area: 1 / 1; }
+  .bw-wheel { width: 460px; }
+  .bw-steps { grid-template-columns: minmax(0, 1fr) 460px minmax(0, 1fr); grid-template-rows: repeat(3, 1fr); gap: 0 28px; }
+  .bw-steps li { align-self: center; justify-self: start; max-width: 280px; padding: 14px 18px 16px; font-size: 15px; }
+  .bw-steps b { font-size: 24px; }
+  .bw-steps li::after { inset-inline: 18px; }
+  .bw-steps li:nth-child(-n + 3) { grid-column: 3; }
+  .bw-steps li:nth-child(n + 4) { grid-column: 1; justify-self: end; justify-items: end; text-align: right; }
+  .bw-steps li:nth-child(n + 4)::after { transform-origin: right; }
+  .bw-steps li:nth-child(1), .bw-steps li:nth-child(6) { grid-row: 1; }
+  .bw-steps li:nth-child(2), .bw-steps li:nth-child(5) { grid-row: 2; }
+  .bw-steps li:nth-child(3), .bw-steps li:nth-child(4) { grid-row: 3; }
+}

@@ -31,7 +31,7 @@ const STEPS: (BeltStep & { result: string; resultLabel: string })[] = [
   },
 ];
 
-const SDK_LINES = ["const image = await imagine.generate({", '  prompt: "a lighthouse at dawn",', "});"];
+const SDK_LINES = ["const image = await client.generate({", '  prompt: "a lighthouse at dawn",', "});"];
 
 const DISPUTES = [
   { customer: "Order 4821", status: "Resolved", tone: "success" },
@@ -102,7 +102,8 @@ export default function ImaginePanel() {
   return (
     <PanelFrame
       accent="brand"
-      company="imagine.art"
+      isCompact
+      name="Enterprise AI platform"
       title="Consumer GenAI, made ready to sell to enterprises"
       pitch="Reworked the SDKs with new commercial APIs, and built the tools the team runs on."
       slug="imagine"

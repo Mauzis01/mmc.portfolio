@@ -1,19 +1,16 @@
 import "./page.css";
 import Ambient from "@/components/Ambient";
 import ExperienceDeck from "@/components/experience/ExperienceDeck";
+import BuildWheel from "@/components/how/BuildWheel";
 import LiveOutreachCounter from "@/components/LiveOutreachCounter";
-import ImaginePanel from "@/components/panels/ImaginePanel";
 import NetrionPanel from "@/components/panels/NetrionPanel";
 import NewsletterPanel from "@/components/panels/NewsletterPanel";
-import QluSearchPanel from "@/components/panels/QluSearchPanel";
+import OtherWorkRail from "@/components/panels/OtherWorkRail";
 import SequencerPanel from "@/components/panels/SequencerPanel";
 import StackReel from "@/components/stack/StackReel";
-import YoriPanel from "@/components/panels/YoriPanel";
 import ThemePicker from "@/components/theme/ThemePicker";
 import CaseStudyModal from "@/components/case-study/CaseStudyModal";
 import {
-  BUILD_STEPS,
-  DOMAINS,
   EMAIL,
   GITHUB_URL,
   HEADLINE_STATS,
@@ -23,20 +20,11 @@ import {
 } from "./content";
 
 const NAV_LINKS = [
-  { href: "#graph8", label: "graph8" },
-  { href: "#qlu", label: "Qlu.ai" },
   { href: "#how", label: "How I build" },
+  { href: "#work", label: "Work" },
   { href: "#stack", label: "Stack" },
   { href: "#experience", label: "Experience" },
 ];
-
-function Chips({ items }: { items: string[] }) {
-  return (
-    <div className="chips">
-      {items.map((item) => <span key={item} className="chip">{item}</span>)}
-    </div>
-  );
-}
 
 // Two copies of the list side by side so the CSS loop is seamless; the copy is hidden from screen readers.
 function ProductsMarquee() {
@@ -56,20 +44,10 @@ function ProductsMarquee() {
   );
 }
 
-function ChapterHeading({ id, number, company, title, intro }: { id: string; number: string; company: string; title: string; intro: string }) {
-  return (
-    <div className="chapter-head" id={id}>
-      <p className="label">{number} / {company}</p>
-      <h2 className="h2">{title}</h2>
-      <p className="intro">{intro}</p>
-    </div>
-  );
-}
-
 export default function Home() {
   return (
     <>
-      <a className="skip" href="#graph8">Skip to work</a>
+      <a className="skip" href="#how">Skip to content</a>
       <Ambient />
 
       <nav className="nav" aria-label="Main">
@@ -119,7 +97,7 @@ export default function Home() {
             </dl>
           </div>
           <ProductsMarquee />
-          <a className="scroll-cue mono" href="#graph8">
+          <a className="scroll-cue mono" href="#how">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 9l7 7 7-7" />
             </svg>
@@ -127,92 +105,48 @@ export default function Home() {
           </a>
         </header>
 
-        <section>
+        <section id="how">
+          <div className="wrap">
+            <div className="split">
+              <div>
+                <p className="label">01 / How I build</p>
+                <h2 className="h2">From a sentence a customer said to a product that scales.</h2>
+              </div>
+              <p className="muted">The same six steps every time. What I learn at scale is the next thing I listen to.</p>
+            </div>
+            <BuildWheel />
+          </div>
+        </section>
+
+        <section id="work">
           <div className="wrap chapter">
-            <ChapterHeading
-              id="graph8"
-              number="01"
-              company="graph8"
-              title="Everything a sales team needs to reach people, in one place."
-              intro="The products that replace a sales team's stack of tools."
-            />
+            <div className="chapter-head">
+              <p className="label">02 / What I&apos;ve built</p>
+              <h2 className="h2">I don&apos;t ship features. I build the whole product.</h2>
+              <p className="intro">Three I took from a customer&apos;s problem to production. Each runs below as a simulation.</p>
+            </div>
             <SequencerPanel />
             <NewsletterPanel />
             <NetrionPanel />
           </div>
         </section>
 
-        <section>
-          <div className="wrap chapter">
-            <ChapterHeading
-              id="qlu"
-              number="02"
-              company="Qlu.ai"
-              title="Recruiting research, from days to seconds."
-              intro="From QA to founding engineer: AI search, and the loop that grew it."
-            />
-            <QluSearchPanel />
-            <YoriPanel />
-          </div>
-        </section>
-
-        <section>
-          <div className="wrap chapter">
-            <ChapterHeading
-              id="vyro"
-              number="03"
-              company="imagine.art"
-              title="Taking a consumer AI app to enterprise."
-              intro="Millions of users already. I made it something businesses could buy."
-            />
-            <ImaginePanel />
-          </div>
-        </section>
-
-        <section id="how">
-          <div className="wrap">
-            <div className="split">
-              <div>
-                <p className="label">04 / How I build</p>
-                <h2 className="h2">From a sentence a customer said to a product that scales.</h2>
-              </div>
-              <p className="muted">
-                I talk to customers, ship the smallest proof, then build in the limits that let it grow.
-              </p>
-            </div>
-            <ol className="steps card reveal">
-              {BUILD_STEPS.map((step, index) => (
-                <li key={step.name} style={{ animationDelay: `${index * 1.2}s` }}>
-                  <span className="mono">0{index + 1}</span>
-                  <b>{step.name}</b>
-                  <span className="muted">{step.detail}</span>
-                </li>
-              ))}
-            </ol>
-            <div className="mini-grid">
-              {DOMAINS.map((domain) => (
-                <article key={domain.name} className="card reveal">
-                  <span className="label">{domain.company}</span>
-                  <h3>{domain.name}</h3>
-                  <Chips items={domain.points} />
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        <OtherWorkRail />
 
         <section id="stack">
-          <div className="wrap">
-            <p className="label">05 / Stack</p>
-            <h2 className="h2">Every tool, tied to what it built.</h2>
-            <p className="intro">Pick a product on the line to reel in the tools it was built with.</p>
+          <div className="stack-pin">
+            <div className="wrap">
+              <p className="label">03 / Stack</p>
+              <h2 className="h2">Every tool, tied to what it built.</h2>
+              <p className="intro">Pick a product on the line to reel in the tools it was built with.</p>
+            </div>
+            <StackReel />
           </div>
-          <StackReel />
         </section>
 
         <section id="experience">
           <div className="wrap">
-            <p className="label">06 / Experience</p>
+            <p className="label">04 / Experience</p>
             <h2 className="h2">I imagine it, then I ship it.</h2>
             <p className="intro">Three companies, one card each: the role and what I shipped there.</p>
             <ExperienceDeck />
@@ -221,7 +155,7 @@ export default function Home() {
 
         <section id="contact" className="contact">
           <div className="wrap">
-            <p className="label">07 / Contact</p>
+            <p className="label">05 / Contact</p>
             <h2 className="h2">Have an idea? <span className="mark">Let&apos;s build it.</span></h2>
             <p className="intro">I&apos;m looking for teams where engineers own the product. Remote, worldwide.</p>
             <a className="btn btn-primary" href={`mailto:${EMAIL}`}>Email me</a>

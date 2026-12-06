@@ -22,26 +22,14 @@ export const HEADLINE_STATS = [
   { value: "20M+", label: "users on my feature-flag service" },
 ];
 
+// How I build: the six steps on the wheel, clockwise. Each name has a drawing in components/how/BuildWheel.tsx.
 export const BUILD_STEPS = [
-  { name: "Listen", detail: "Problem straight from the customer" },
-  { name: "Imagine", detail: "The product, not the ticket" },
-  { name: "Slice", detail: "Smallest version that proves it" },
-  { name: "Ship", detail: "Full stack, end to end" },
-  { name: "Observe", detail: "Traces, health, analytics" },
-  { name: "Scale", detail: "Limits and safety built in" },
-];
-
-export const DOMAINS = [
-  {
-    name: "Go-to-market & sales",
-    company: "graph8",
-    points: ["Multi-channel sequencing", "Mailboxes, warm-up, deliverability", "LinkedIn & Sales Navigator", "Dialers and AI voice agents", "Suppression and compliance"],
-  },
-  {
-    name: "Recruitment",
-    company: "Qlu.ai",
-    points: ["Executive search and sourcing", "Contact enrichment at scale", "AI profile analysis", "Recruiter collaboration", "Extensions as a growth channel"],
-  },
+  { name: "Listen", detail: "The problem, straight from the customer." },
+  { name: "Imagine", detail: "The product, not the ticket." },
+  { name: "Slice", detail: "The smallest version that proves it." },
+  { name: "Ship", detail: "Full stack, end to end." },
+  { name: "Observe", detail: "Traces, health, analytics." },
+  { name: "Scale", detail: "Limits and safety built in." },
 ];
 
 // Stack: every tool sits in one layer, and each product lists the tools it was built with.
@@ -91,7 +79,7 @@ export const CAREER: CareerCard[] = [
     site: "https://graph8.com",
     company: "graph8",
     when: "Mar 2025 – now",
-    industry: "GTM AI · sales platform",
+    industry: "Go-to-market & sales",
     roles: ["Full-stack engineer"],
     moves: [
       { did: "Built Sequencer: six outreach channels on one schedule", number: "100K+", unit: "events a week" },
@@ -119,7 +107,7 @@ export const CAREER: CareerCard[] = [
     site: "https://qlu.ai",
     company: "Qlu.ai",
     when: "Jun 2022 – Jun 2024",
-    industry: "AI recruitment",
+    industry: "Recruitment",
     roles: ["QA engineer", "Full-stack engineer", "Founding engineer"],
     moves: [
       { did: "Built plain-English AI search with Node, Postgres and LLMs", number: "60M+", unit: "profiles" },
