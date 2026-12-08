@@ -24,6 +24,7 @@ export const FONT_PAIRS: FontPair[] = [
   { id: "unbounded", name: "Unbounded + Inter · JetBrains Mono", display: "--font-unbounded", body: "--font-inter", mono: "--font-jetbrains-mono" },
   { id: "chakra", name: "Chakra Petch · IBM Plex Mono", display: "--font-chakra", body: "--font-chakra", mono: "--font-plex-mono" },
   { id: "geist", name: "Geist · Geist Mono", display: "--font-geist", body: "--font-geist", mono: "--font-geist-mono" },
+  { id: "sora-dm-sans", name: "Sora + DM Sans · IBM Plex Mono", display: "--font-sora", body: "--font-dm-sans", mono: "--font-plex-mono" },
 ];
 
 /** backgroundShade runs from -60 (page much darker) to 60 (much lighter); 0 is the palette as designed. */
@@ -218,7 +219,7 @@ export const DEFAULT_CHOICE: ThemeChoice = {
   paletteId: "olive-mint",
   primary: 0,
   secondary: 2,
-  fontPairId: "unbounded",
+  fontPairId: "sora-dm-sans",
   backgroundShade: 15,
 };
 

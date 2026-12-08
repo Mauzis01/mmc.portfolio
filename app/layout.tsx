@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import {
   Bricolage_Grotesque,
   Chakra_Petch,
+  DM_Sans,
   Geist,
   Geist_Mono,
   IBM_Plex_Mono,
@@ -16,21 +17,22 @@ import SmoothScroll from "@/components/SmoothScroll";
 import { APPLY_SAVED_THEME_SCRIPT, DEFAULT_CHOICE, themeVariables } from "@/components/theme/palettes";
 import "./globals.css";
 
-// The default pair (DEFAULT_CHOICE: Unbounded + Inter with JetBrains Mono) is preloaded. The others only declare their font-face, so the browser
+// The default pair (DEFAULT_CHOICE: Sora + DM Sans with IBM Plex Mono) is preloaded. The others only declare their font-face, so the browser
 // downloads their files when the picker switches to them and not before.
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", preload: false });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", preload: false });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", preload: false });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora", preload: false });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono", preload: false });
+const sora = Sora({ subsets: ["latin"], variable: "--font-sora" });
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 const spaceMono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-space-mono", preload: false });
-const unbounded = Unbounded({ subsets: ["latin"], variable: "--font-unbounded" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const unbounded = Unbounded({ subsets: ["latin"], variable: "--font-unbounded", preload: false });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", preload: false });
 const chakraPetch = Chakra_Petch({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-chakra", preload: false });
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", preload: false });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
 
-const FONT_VARIABLE_CLASSES = [bricolage, plexMono, spaceGrotesk, jetbrainsMono, sora, spaceMono, unbounded, inter, chakraPetch, geist, geistMono]
+const FONT_VARIABLE_CLASSES = [bricolage, plexMono, spaceGrotesk, jetbrainsMono, sora, dmSans, spaceMono, unbounded, inter, chakraPetch, geist, geistMono]
   .map((font) => font.variable)
   .join(" ");
 
