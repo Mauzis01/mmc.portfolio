@@ -41,30 +41,30 @@ const CONNECTORS: { id: ConnectorId; name: string }[] = [
 ];
 
 // Wide: LinkedIn, seats, Netrion, your systems, left to right. Narrow: your systems on top, LinkedIn at the bottom.
-// Each seat and each system has its own straight lane into Netrion.
-const SEAT_LANES = [spot(12, 8, 14, 103), spot(12, 14, 38, 103), spot(12, 20, 62, 103), spot(12, 26, 86, 103)];
+// Each seat and each system has its own straight lane into Netrion. Tokens stop on open line, clear of boxes and labels.
+const SEAT_LANES = [spot(12, 8, 14, 138.5), spot(12, 14, 38, 138.5), spot(12, 20, 62, 138.5), spot(12, 26, 86, 138.5)];
 const SYSTEM_LANES = [spot(76, 9, 15.5, 18), spot(76, 17, 50, 18), spot(76, 25, 84.5, 18)];
-const HUB = { wide: { x: 36, y: 4, width: 28, height: 26 }, narrow: { x: 0, y: 29, width: 100, height: 62 } } satisfies Box;
-const LINKEDIN = { wide: { x: 0, y: 5, width: 5, height: 24 }, narrow: { x: 0, y: 122, width: 100, height: 8 } } satisfies Box;
+const HUB = { wide: { x: 34, y: 4, width: 26, height: 26 }, narrow: { x: 0, y: 42, width: 100, height: 76 } } satisfies Box;
+const LINKEDIN = { wide: { x: 0, y: 5, width: 5, height: 24 }, narrow: { x: 0, y: 173, width: 100, height: 9 } } satisfies Box;
 
 const LAYOUT = {
   height: 31,
-  narrowHeight: 137,
-  linkedInLabel: spot(0, 2, 0, 134.5),
-  seatsLabel: spot(10, 2, 0, 95.5),
-  systemsLabel: spot(76, 2, 0, 1.5),
+  narrowHeight: 193,
+  linkedInLabel: spot(0, 2, 0, 188),
+  seatsLabel: spot(10, 2, 0, 122.5),
+  systemsLabel: spot(76, 2, 0, 2),
   seats: SEAT_LANES.map((lane) => ({
     avatar: lane,
-    note: spot(14.8, lane.wide.y + 0.7, lane.narrow.x, 112.5),
-    lane: { wide: { x: 5, y: lane.wide.y, width: 31, height: 0 }, narrow: { x: lane.narrow.x, y: 91, width: 0, height: 31 } } satisfies Box,
-    hubSide: spot(36, lane.wide.y, lane.narrow.x, 91),
-    linkedIn: spot(3.5, lane.wide.y, lane.narrow.x, 126),
+    note: spot(14.8, lane.wide.y + 0.7, lane.narrow.x, 151.5),
+    lane: { wide: { x: 5, y: lane.wide.y, width: 29, height: 0 }, narrow: { x: lane.narrow.x, y: 118, width: 0, height: 55 } } satisfies Box,
+    hubSide: spot(30.5, lane.wide.y, lane.narrow.x, 130),
+    linkedIn: spot(8.5, lane.wide.y, lane.narrow.x, 167),
   })),
   systems: SYSTEM_LANES.map((lane) => ({
-    card: { wide: { x: 76, y: lane.wide.y - 3, width: 24, height: 6 }, narrow: { x: lane.narrow.x - 15.5, y: 6, width: 31, height: 12 } } satisfies Box,
-    lane: { wide: { x: 64, y: lane.wide.y, width: 12, height: 0 }, narrow: { x: lane.narrow.x, y: 18, width: 0, height: 11 } } satisfies Box,
-    door: spot(74, lane.wide.y, lane.narrow.x, 19.5),
-    hubSide: spot(64, lane.wide.y, lane.narrow.x, 29),
+    card: { wide: { x: 76, y: lane.wide.y - 3, width: 24, height: 6 }, narrow: { x: lane.narrow.x - 15.5, y: 7, width: 31, height: 15 } } satisfies Box,
+    lane: { wide: { x: 60, y: lane.wide.y, width: 16, height: 0 }, narrow: { x: lane.narrow.x, y: 22, width: 0, height: 20 } } satisfies Box,
+    door: spot(72, lane.wide.y, lane.narrow.x, 27),
+    hubSide: spot(64, lane.wide.y, lane.narrow.x, 37),
   })),
 };
 

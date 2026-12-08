@@ -30,27 +30,27 @@ const GRID_COLUMNS = 6;
 const SUBSCRIBER_SPOTS = Array.from({ length: SUBSCRIBER_COUNT }, (_, index) => {
   const column = index % GRID_COLUMNS;
   const row = Math.floor(index / GRID_COLUMNS);
-  return spot(61 + column * 4.9, 9 + row * 6, 8 + column * 16.8, 87 + row * 12.5);
+  return spot(61 + column * 4.9, 9 + row * 6, 8 + column * 16.8, 122 + row * 14);
 });
 
 // Wide: left to right. Editor, schedule, Amazon SES, the list. Narrow: the same story top to bottom.
 const LAYOUT = {
   height: 31,
-  narrowHeight: 149,
-  editor: { wide: { x: 0, y: 1, width: 33, height: 29 }, narrow: { x: 0, y: 0, width: 100, height: 48 } } satisfies Box,
-  editorToSchedule: { wide: { x: 33, y: 14, width: 8.5, height: 0 }, narrow: { x: 27, y: 48, width: 0, height: 13 } } satisfies Box,
-  scheduleToSender: { wide: { x: 41.5, y: 14, width: 10.5, height: 0 }, narrow: { x: 27, y: 61, width: 46, height: 0 } } satisfies Box,
-  senderToList: { wide: { x: 53.5, y: 14, width: 5.5, height: 0 }, narrow: { x: 73, y: 63, width: 0, height: 13 } } satisfies Box,
-  issueStart: spot(33, 14, 27, 48),
-  schedule: spot(41.5, 14, 27, 61),
-  sender: spot(52, 14, 73, 61),
-  senderLabel: spot(52, 19.5, 73, 70),
-  subscribersLabel: spot(59, 3, 0, 78),
-  suppressionLabel: spot(59, 28, 0, 128),
-  suppressionSlots: [spot(74, 28, 47, 128), spot(78.9, 28, 60, 128)],
-  everyChannelLabel: spot(82.5, 28, 69, 128),
-  optInLabel: spot(100, 3, 0, 143),
-  doors: [spot(95.5, 9, 47, 143), spot(95.5, 15, 60, 143)],
+  narrowHeight: 204,
+  editor: { wide: { x: 0, y: 1, width: 33, height: 29 }, narrow: { x: 0, y: 0, width: 100, height: 62 } } satisfies Box,
+  editorToSchedule: { wide: { x: 33, y: 14, width: 8.5, height: 0 }, narrow: { x: 27, y: 62, width: 0, height: 18 } } satisfies Box,
+  scheduleToSender: { wide: { x: 41.5, y: 14, width: 10.5, height: 0 }, narrow: { x: 27, y: 80, width: 46, height: 0 } } satisfies Box,
+  senderToList: { wide: { x: 53.5, y: 14, width: 5.5, height: 0 }, narrow: { x: 73, y: 93, width: 0, height: 14 } } satisfies Box,
+  issueStart: spot(33, 14, 27, 62),
+  schedule: spot(41.5, 14, 27, 80),
+  sender: spot(52, 14, 73, 80),
+  senderLabel: spot(52, 19.5, 73, 89),
+  subscribersLabel: spot(59, 3, 0, 113),
+  suppressionLabel: spot(59, 28, 0, 165),
+  suppressionSlots: [spot(74, 28, 45, 165), spot(78.9, 28, 57, 165)],
+  everyChannelLabel: spot(82.5, 28, 40, 173.5),
+  optInLabel: spot(99, 3, 0, 192),
+  doors: [spot(95.5, 9, 54, 192), spot(95.5, 15, 67, 192)],
 };
 
 const CODE_LINES = ["<h1>March news</h1>", "<p>3 updates</p>", "<a>Read more</a>"];

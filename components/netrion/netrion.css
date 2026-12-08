@@ -64,10 +64,10 @@
 
 /* Narrow: your systems on top, LinkedIn at the bottom */
 @container lv (max-width: 599px) {
-  .nt-seat-note { flex-direction: column; gap: 4px; padding: 3px 2px; transform: translate(-50%, -50%); background: var(--surface); font-size: 9.5px; }
-  .nt-hub { gap: 8px; padding: 10px; }
-    .nt-connectors { grid-template-columns: repeat(4, auto); gap: 4px; }
-  .nt-connectors li { padding: 4px 5px; font-size: 9.5px; }
+  .nt-seat-note { flex-direction: column; gap: 4px; width: 23cqw; padding: 3px 0; transform: translate(-50%, -50%); background: var(--surface); font-size: var(--fs-sim); line-height: 1.2; text-align: center; white-space: normal; }
+  .nt-hub { gap: 8px; padding: 10px 8px; }
+  .nt-connectors { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 3px; }
+  .nt-connectors li { padding: 4px 3px; font-size: var(--fs-sim); }
   .nt-system { justify-items: center; gap: 2px; padding: 0 4px; }
   .nt-system b { font-size: var(--fs-sim); }
   .nt-system small { font-size: var(--fs-sim); }

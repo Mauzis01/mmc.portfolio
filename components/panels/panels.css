@@ -267,6 +267,13 @@
   /* The card is the frame now, so a live graphic drops its own. */
   .pn-panel:not([data-compact="true"]) .pn-stage > :is(.sq-root, .lv-root) { margin-top: 0; padding: 0; border: 0; background: none; }
   .pn-panel:not([data-compact="true"]) .pn-illustrative { margin-top: 8px; }
+  /* What it replaces: the six groups in two columns, smaller logos, so the list stays about one screen tall. */
+  .pn-panel:not([data-compact="true"]) .pn-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; }
+  .pn-panel:not([data-compact="true"]) .pn-stack li { gap: 6px; }
+  .pn-panel:not([data-compact="true"]) .pn-logos { gap: 4px; }
+  .pn-panel:not([data-compact="true"]) .pn-stack-tool { min-width: 48px; gap: 4px; }
+  .pn-panel:not([data-compact="true"]) .pn-logo { width: 32px; height: 32px; padding: 4px; }
+  .pn-panel:not([data-compact="true"]) .pn-funnel { height: 32px; margin-top: 8px; }
   /* No room on one phone screen for the Sequencer key; every moving part stays. */
   .pn-panel:not([data-compact="true"]) .pn-stage .sq-legend { display: none; }
 }
