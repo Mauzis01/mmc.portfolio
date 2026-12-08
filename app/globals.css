@@ -71,6 +71,18 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
+/* Dot paper: one screen-sized sheet of dots pinned behind the page. It drifts up 160px over the whole scroll,
+   far slower than the content, so the page has depth without anything looping. CSS only. */
+body::before {
+  content: ""; position: fixed; z-index: -1; inset: 0 0 auto; height: calc(100lvh + 160px); pointer-events: none;
+  background-image: radial-gradient(circle, var(--line-strong) 1px, transparent 1.5px); background-size: 28px 28px; opacity: 0.45;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body::before { animation: dot-paper-drift linear both; animation-timeline: scroll(root); }
+  }
+}
+@keyframes dot-paper-drift { to { translate: 0 -160px; } }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
