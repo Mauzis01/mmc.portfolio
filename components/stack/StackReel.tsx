@@ -241,7 +241,7 @@ export default function StackReel() {
     <div className="reel" ref={stageRef} onKeyDown={(event) => event.key === "Escape" && setSelection(null)}>
       <div className="reel-arc" aria-hidden="true" />
       <i className="reel-emitter" aria-hidden="true" />
-      <p className="reel-dock mono" aria-hidden="true">Select a project to view the stack</p>
+      <p className="reel-dock" aria-hidden="true">Select a project to view the stack</p>
 
       <div className="reel-lasers" aria-hidden="true" data-reeled-in={selection?.isReeledIn} onAnimationEnd={reelToolsIn}>
         {selection?.links.map((link, order) => (
@@ -265,7 +265,7 @@ export default function StackReel() {
           >
             <button type="button" className="reel-slab on-surface" aria-pressed={product.name === selection?.product.name} onClick={(event) => pickOrRelease(product, event.currentTarget)}>
               <b>{product.name}</b>
-              <span className="mono">{product.company}</span>
+              <span>{product.company}</span>
               <i className="reel-slab-tip" />
             </button>
           </li>

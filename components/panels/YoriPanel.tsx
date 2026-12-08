@@ -114,7 +114,6 @@ export default function YoriPanel() {
   const belt = useBelt(STEPS.length);
   return (
     <PanelFrame
-      accent="dialer"
       isCompact
       name="Yori"
       title="Any LinkedIn profile, summed up in one click"

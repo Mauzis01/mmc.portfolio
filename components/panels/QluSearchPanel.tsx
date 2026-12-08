@@ -139,7 +139,6 @@ export default function QluSearchPanel() {
   const belt = useBelt(STEPS.length);
   return (
     <PanelFrame
-      accent="voice"
       isCompact
       name="AI executive search"
       title="Describe the person. Get a ranked shortlist."

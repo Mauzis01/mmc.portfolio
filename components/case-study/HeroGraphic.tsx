@@ -14,7 +14,7 @@ export default function HeroGraphic({ slug }: { slug: string }) {
   const Graphic = HERO_GRAPHICS[slug];
   if (!Graphic) return null;
   return (
-    <div className="card cs-hero-graphic">
+    <div className="on-surface cs-hero-graphic">
       <Graphic />
       <span className="cs-illustrative">simulation · illustrative numbers</span>
     </div>

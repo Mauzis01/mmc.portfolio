@@ -12,7 +12,7 @@
   --chip: clamp(34px, calc(44 * var(--u)), 44px);
   --arc-step: 7deg;
   --slab-width: 252px;
-  --slab-name-size: 14px;
+  --slab-name-size: var(--fs-ui);
   --dock-left: 408px;
   --dock-width: 290px;
   --dock-columns: 2;
@@ -27,7 +27,7 @@
   position: relative; max-width: 1400px; margin: 0 auto;
 }
 @media (max-width: 1399px) {
-  .reel { --arc-centre-x: calc(-420 * var(--u)); --slab-width: 236px; --slab-name-size: 13px; --dock-left: 372px; --dock-width: 212px; --cloud-left: 596px; --drift-reach: 10px; }
+  .reel { --arc-centre-x: calc(-420 * var(--u)); --slab-width: 236px; --slab-name-size: var(--fs-ui); --dock-left: 372px; --dock-width: 212px; --cloud-left: 596px; --drift-reach: 10px; }
 }
 
 /* The line: one big circle whose centre is off screen to the left, clipped to the stage and faded at both ends. */
@@ -45,7 +45,7 @@
   section:has(> .stack-pin) { padding-block: 0; }
   .stack-pin { display: flex; flex-direction: column; height: 100svh; min-height: 620px; padding-block: 36px 20px; }
   .stack-pin > .wrap { flex: none; width: 100%; }
-  .stack-pin .h2 { font-size: clamp(30px, 6svh, 52px); margin-block: 8px 10px; }
+  .stack-pin .h2 { font-size: clamp(28px, 4svh, var(--fs-section)); margin-block: 8px 10px; }
   .stack-pin .intro { margin-bottom: 16px; }
   .reel { --u: min(calc(100cqh / 720), 1.1px); flex: 1; min-height: 0; width: 100%; height: auto; container-type: size; }
 }
@@ -73,12 +73,12 @@
   --slab-out: translateX(14px) var(--slab-rest);
   position: absolute; left: 18px; top: calc(var(--slab-height) / -2); width: var(--slab-width); height: var(--slab-height); padding: 0 12px 0 14px;
   display: flex; align-items: center; justify-content: space-between; gap: 10px; white-space: nowrap;
-  border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface);
   transform-origin: 0 50%; transform: var(--slab-rest);
   transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-.reel-slab b { font-weight: 600; font-size: clamp(11.5px, calc(14 * var(--u)), var(--slab-name-size)); }
-.reel-slab .mono { font-size: 11px; color: var(--muted); }
+.reel-slab b { font-weight: 600; font-size: clamp(var(--fs-caption), calc(14 * var(--u)), var(--slab-name-size)); }
+.reel-slab span { font-size: var(--fs-caption); color: var(--muted); }
 /* The picked slab keeps its surface (the page itself may be the brand colour) and takes the accent as a ring and name. */
 .reel-slab[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
 .reel-slab[aria-pressed="true"] b { color: var(--brand); }
@@ -96,7 +96,7 @@
 /* The dock: where picked tools gather. Empty, it says so; the words leave once a product is picked. */
 .reel-dock {
   position: absolute; left: var(--dock-left); width: var(--dock-width); top: calc(44 * var(--u)); bottom: calc(60 * var(--u)); padding: 0 24px;
-  display: grid; place-items: center; text-align: center; font-size: 11px; color: var(--muted); pointer-events: none;
+  display: grid; place-items: center; text-align: center; font-size: var(--fs-caption); color: var(--muted); pointer-events: none;
   transition: opacity 0.3s;
 }
 .reel:has(.reel-slab[aria-pressed="true"]) .reel-dock { opacity: 0; }
@@ -115,7 +115,7 @@
 .reel-tool-body {
   --drift-beat: 6.5s;
   position: absolute; left: 0; top: 0; width: max-content; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  font-size: clamp(11px, calc(12.5 * var(--u)), 12.5px); line-height: 1.3; text-align: center;
+  font-size: clamp(var(--fs-caption), calc(12.5 * var(--u)), var(--fs-caption)); line-height: 1.3; text-align: center;
   transform-origin: 0 0; transform: translate(-50%, calc(var(--chip) / -2));
   transition: scale 0.3s cubic-bezier(0.3, 1.5, 0.5, 1), --drift-reach 0.4s, --drift-lift 0.4s;
   animation:
@@ -141,7 +141,7 @@
 }
 /* Names carry the page colour behind them so a laser passing underneath never strikes through the text.
    A long name wraps once the cloud's columns get narrower than it. */
-.reel-tool-name { max-width: max(19cqw, 78px); padding: 0 5px; border-radius: 4px; background: var(--bg); transition: color 0.3s; }
+.reel-tool-name { max-width: max(19cqw, 78px); padding: 0 5px; border-radius: var(--radius-control); background: var(--bg); transition: color 0.3s; }
 
 /* Picked tools: lit and still while the laser aims (their travel must not animate yet), then reeled in one after another.
    Their drift shrinks to nothing but keeps its beat, so a released tool falls back in step with its neighbours. */
@@ -205,10 +205,10 @@
     flex-direction: column; align-items: flex-start; justify-content: center; gap: 0;
   }
 
-  .reel-dock { inset: 104px 16px auto; width: auto; max-width: 520px; height: 320px; margin: 0 auto; border: 1px dashed var(--line-strong); border-radius: 16px; }
+  .reel-dock { inset: 104px 16px auto; width: auto; max-width: 520px; height: 320px; margin: 0 auto; align-content: start; }
   .reel-cloud { inset: 448px 16px 8px; }
   .reel-tool { left: var(--narrow-spot-x); top: var(--narrow-spot-y); }
-  .reel-tool-body { --drift-delay: var(--narrow-drift-delay); font-size: 11px; }
+  .reel-tool-body { --drift-delay: var(--narrow-drift-delay); }
 }
 /* Where the browser can tie motion to the strip's own scroll, each slab dips and leans as it rides the arc away from the top. */
 @media (max-width: 1099px) {

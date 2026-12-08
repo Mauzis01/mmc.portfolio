@@ -21,7 +21,6 @@ export default function NetrionPanel() {
   const belt = useBelt(STEPS.length);
   return (
     <PanelFrame
-      accent="secondary"
       name="Netrion Labs"
       title="Bring LinkedIn into any system"
       pitch="Every LinkedIn and Sales Navigator seat under one roof, open to your tools."

@@ -17,12 +17,12 @@ export default function ExperienceDeck() {
               <div className="deck-face">
                 <header className="deck-name">
                   <h3 id={`deck-${card.brand}`}>{card.company}</h3>
-                  <span className="mono">{card.when}</span>
+                  <span>{card.when}</span>
                 </header>
                 <div className="deck-art">
                   <img src={`/logos/companies/${card.brand}.svg`} alt="" width={56} height={56} loading="lazy" />
                 </div>
-                <p className="deck-type mono">{card.industry}</p>
+                <p className="deck-type">{card.industry}</p>
                 <p className="deck-roles">
                   {card.roles.map((role, roleIndex) => (
                     <span key={role}>
@@ -37,7 +37,7 @@ export default function ExperienceDeck() {
                     <li key={move.did}>
                       <span>{move.did}</span>
                       {move.number && (
-                        <span className="deck-stat mono">
+                        <span className="deck-stat">
                           <b>
                             {move.icon && <StatIcon kind={move.icon} />}
                             {move.number}
@@ -48,7 +48,7 @@ export default function ExperienceDeck() {
                     </li>
                   ))}
                 </ul>
-                <footer className="deck-foot mono">
+                <footer className="deck-foot">
                   <span>
                     {card.location && `${card.location} · `}
                     <a className="deck-site" href={card.site} target="_blank" rel="noopener">

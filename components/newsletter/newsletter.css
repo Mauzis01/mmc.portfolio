@@ -3,27 +3,27 @@
 .nl-root { --nl-accent: var(--pn-accent, var(--secondary)); --lv-flow-colour: var(--email); --lv-flow-seconds: 0.45s; }
 
 /* Issue header: status and counters */
-.nl-issue { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.nl-issue { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-bottom: 20px; }
 .nl-issue-name { display: grid; gap: 6px; }
-.nl-status { display: inline-flex; align-items: center; gap: 6px; min-width: 96px; font: 500 13px var(--font-sans); color: var(--text); white-space: nowrap; }
+.nl-status { display: inline-flex; align-items: center; gap: 6px; min-width: 96px; font: 500 var(--fs-ui) var(--font-sans); color: var(--text); white-space: nowrap; }
 .nl-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
 .nl-status[data-status="Scheduled"]::before { background: var(--warning); }
 .nl-status[data-status="Sending"]::before { background: var(--email); }
 .nl-status[data-status="Sent"]::before { background: var(--success); }
 .nl-counters { display: grid; grid-template-columns: repeat(4, auto); gap: 6px 22px; margin-left: auto; }
-.nl-counters dt { font-size: 10px; letter-spacing: 0.04em; }
-.nl-counters dd { margin-top: 3px; min-width: 3ch; font: 500 20px/1.1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
+.nl-counters dt { font-size: var(--fs-sim); letter-spacing: 0.04em; }
+.nl-counters dd { margin-top: 3px; min-width: 3ch; font: 500 var(--fs-body)/1.1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
 .nl-counters [data-tone="clicked"] dd { color: var(--success); }
 
 /* Editor: code on the left, the live preview on the right */
-.nl-editor { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); }
-.nl-editor-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
-.nl-devices { display: inline-flex; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 7px; font-size: 10px; color: var(--text); }
+.nl-editor { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface-2); }
+.nl-editor-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; }
+.nl-devices { display: inline-flex; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-control); font-size: var(--fs-sim); color: var(--text); }
 .nl-devices span { padding: 3px 8px; }
 .nl-root[data-device="desktop"] .nl-devices [data-shows="desktop"],
 .nl-root[data-device="phone"] .nl-devices [data-shows="phone"] { background: color-mix(in srgb, var(--nl-accent) 32%, transparent); }
 .nl-editor-panes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.nl-code { display: grid; align-content: start; gap: 6px; padding: 12px 10px; border-right: 1px solid var(--line); font: 10.5px/1.5 var(--font-mono); color: var(--text); }
+.nl-code { display: grid; align-content: start; gap: 6px; padding: 12px 10px; font: var(--fs-sim)/1.5 var(--font-mono); color: var(--text); }
 .nl-code-line { position: relative; overflow: hidden; white-space: nowrap; }
 /* Typing without touching layout: a cover the colour of the pane slides off the line one character at a time. */
 .nl-code-line i { position: absolute; inset: 0; background: var(--surface-2); }
@@ -34,10 +34,10 @@
 .nl-preview { position: relative; }
 .nl-screen {
   position: absolute; inset: 12px 10px; display: grid; align-content: start; justify-items: start; gap: 9px; padding: 12px 10px;
-  border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface);
   transition: opacity 0.35s, transform 0.35s;
 }
-.nl-screen[data-shows="phone"] { inset: 8px 27%; padding: 14px 7px; border: 2px solid var(--text); border-radius: 12px; }
+.nl-screen[data-shows="phone"] { inset: 8px 27%; padding: 14px 7px; border: 2px solid var(--text); border-radius: var(--radius-control); }
 .nl-root[data-device="desktop"] .nl-screen[data-shows="phone"],
 .nl-root[data-device="phone"] .nl-screen[data-shows="desktop"] { opacity: 0; transform: scale(0.9); }
 /* Each line of code shows up in the preview as it is typed. */
@@ -45,24 +45,24 @@
 .nl-root[data-typed="1"] .nl-block:nth-child(-n + 1),
 .nl-root[data-typed="2"] .nl-block:nth-child(-n + 2),
 .nl-root[data-typed="3"] .nl-block { opacity: 1; transition: opacity 0.3s 0.45s; }
-.nl-screen b { font: 600 12px/1.2 var(--font-sans); color: var(--text); }
-.nl-screen[data-shows="phone"] b { font-size: 10px; }
+.nl-screen b { font: 600 var(--fs-caption)/1.2 var(--font-sans); color: var(--text); }
+.nl-screen[data-shows="phone"] b { font-size: var(--fs-sim); }
 .nl-text-lines { display: grid; gap: 5px; width: 100%; }
 .nl-text-lines i { height: 5px; border-radius: 3px; background: var(--line-strong); }
 .nl-text-lines i:last-child { width: 68%; }
-.nl-read-more { padding: 3px 8px; border-radius: 5px; background: var(--nl-accent); font: 600 9px var(--font-sans); color: var(--surface); white-space: nowrap; }
+.nl-read-more { padding: 3px 8px; border-radius: 4px; background: var(--nl-accent); font: 600 var(--fs-sim) var(--font-sans); color: var(--surface); white-space: nowrap; }
 
 /* Schedule and sender */
 .nl-schedule {
-  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; transform: translate(-50%, -50%);
-  border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface); font: 500 11px var(--font-mono); color: var(--text); white-space: nowrap;
+  z-index: 1; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; transform: translate(-50%, -50%);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); font: 500 var(--fs-sim) var(--font-mono); color: var(--text); white-space: nowrap;
 }
 .nl-schedule .lv-glyph { flex: none; width: 13px; height: 13px; color: var(--nl-accent); }
 .nl-sender {
-  width: calc(var(--lv-token) * 1.5); height: calc(var(--lv-token) * 1.5); padding: calc(var(--lv-token) * 0.34); transform: translate(-50%, -50%);
+  z-index: 1; width: calc(var(--lv-token) * 1.5); height: calc(var(--lv-token) * 1.5); padding: calc(var(--lv-token) * 0.34); transform: translate(-50%, -50%);
   border-radius: 28%; background: var(--email); color: var(--surface);
 }
-.nl-sender-name { transform: translate(-50%, -50%); font: 500 11px var(--font-sans); color: var(--text); white-space: nowrap; }
+.nl-sender-name { transform: translate(-50%, -50%); font: 500 var(--fs-sim) var(--font-sans); color: var(--text); white-space: nowrap; }
 .nl-opt-in-label { transform: translate(-100%, -50%); }
 .nl-suppression-slot { border-color: color-mix(in srgb, var(--error) 70%, transparent); }
 
@@ -109,7 +109,7 @@
 .nl-root [data-glyph="pointer"] { fill: currentColor; stroke: none; }
 
 /* Legend */
-.nl-legend { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.nl-legend { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; margin-top: 20px; }
 .nl-legend li { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 .nl-legend .nl-token { flex: none; width: 16px; height: 16px; margin: 0; }
 
@@ -130,7 +130,7 @@
   .nl-code { padding: 10px 8px; font-size: 9.5px; }
   .nl-screen { inset: 10px 8px; padding: 10px 8px; }
   .nl-screen[data-shows="phone"] { inset: 6px 20%; padding: 12px 6px; }
-  .nl-screen[data-shows="phone"] b { font-size: 9px; }
+  .nl-screen[data-shows="phone"] b { font-size: var(--fs-sim); }
   .nl-opt-in-label { transform: translateY(-50%); }
 }
 

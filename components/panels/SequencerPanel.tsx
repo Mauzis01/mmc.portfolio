@@ -100,7 +100,7 @@ const REPLACES_ROW = (
         </svg>
       </span>
       <p className="pn-punchline">
-        Their whole stack. <span className="mark">One plan.</span>
+        Their whole stack. One plan.
       </p>
       <p className="pn-stack-count">{REPLACED_TOOL_COUNT} tools → 1 Sequencer</p>
     </div>
@@ -111,7 +111,6 @@ export default function SequencerPanel() {
   const belt = useBelt(STEPS.length);
   return (
     <PanelFrame
-      accent="brand"
       name="Sequencer"
       title="One plan, every channel, thousands of people"
       pitch="One plan reaches each person by email, LinkedIn, WhatsApp, SMS and calls, then stops the moment they reply."

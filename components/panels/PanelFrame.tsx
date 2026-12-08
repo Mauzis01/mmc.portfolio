@@ -8,8 +8,6 @@ export type BeltStep = { pill: string; caption: string };
 export type Highlight = { value: string; label: string; icon: StatKind };
 
 type PanelFrameProps = {
-  /** Which theme colour this product owns. */
-  accent: "brand" | "secondary" | "voice" | "dialer";
   /** A smaller card for the "Other things I've built" rail: no scroll reveal (the rail moves it). */
   isCompact?: boolean;
   /** The product's own name. Never the company: companies live on the Experience cards. */
@@ -51,7 +49,6 @@ export function PanelFrame(props: PanelFrameProps) {
   return (
     <article
       className={props.isCompact ? "card pn-panel belt-zone" : "card reveal pn-panel belt-zone"}
-      data-accent={props.accent}
       data-compact={props.isCompact}
     >
       <div className="pn-layout" data-layout={props.isLiveDiagram ? "stacked" : "split"}>

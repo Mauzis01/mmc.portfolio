@@ -23,7 +23,6 @@ export default function NewsletterPanel() {
   const belt = useBelt(STEPS.length);
   return (
     <PanelFrame
-      accent="secondary"
       name="Newsletter"
       title="Write it, check it, send it to everyone"
       pitch="Editor, scheduling, one send to everyone and a list that stays clean."

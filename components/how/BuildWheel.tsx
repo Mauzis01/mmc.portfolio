@@ -7,8 +7,7 @@ const CENTRE = 200;
 const OUTER_RADIUS = 198;
 const INNER_RADIUS = 80;
 const HALF_GAP = 3;
-const ART_RADIUS = 124;
-const NUMBER_RADIUS = 177;
+const ART_RADIUS = 140;
 
 function pointOnWheel(radius: number, degrees: number) {
   const radians = (degrees * Math.PI) / 180;
@@ -34,7 +33,7 @@ function placeInSegment(stepIndex: number, radius: number): CSSProperties {
   return { left: `${(spot.x / 4).toFixed(2)}%`, top: `${(spot.y / 4).toFixed(2)}%` };
 }
 
-// One small drawing per step, in a 64-unit box. Each is drawn as its finished frame; how.css moves the parts.
+// One small drawing per step, in a 64-unit box. Each is drawn as its finished frame; how.css moves the parts during the step's turn.
 const STEP_ART: Record<string, ReactNode> = {
   // A speech bubble with the voice inside it.
   Listen: (
@@ -69,7 +68,7 @@ const STEP_ART: Record<string, ReactNode> = {
       <g className="bw-rocket">
         <path d="M32 6c7 6 9 14 9 23v11H23V29c0-9 2-17 9-23zM23 31l-7 11h7M41 31l7 11h-7" />
         <circle className="bw-accent" cx="32" cy="23" r="3.5" />
-        <path className="bw-fill bw-accent bw-flame" d="M27 44h10c0 6-5 8-5 14 0-6-5-8-5-14z" />
+        <path className="bw-fill bw-accent" d="M27 44h10c0 6-5 8-5 14 0-6-5-8-5-14z" />
       </g>
     </>
   ),
@@ -84,17 +83,13 @@ const STEP_ART: Record<string, ReactNode> = {
   // Load grows, and always stops under the limit line.
   Scale: (
     <>
-      <path d="M6 12h52" strokeDasharray="5 5" />
+      <path d="M6 12h52" />
       {[14, 22, 30, 37].map((height, bar) => (
         <rect key={bar} className="bw-fill bw-accent bw-bar" style={{ "--part": bar } as CSSProperties} x={9 + bar * 13} y={56 - height} width="7" height={height} rx="2" />
       ))}
     </>
   ),
 };
-
-function stepNumber(index: number) {
-  return `0${index + 1}`;
-}
 
 export default function BuildWheel() {
   return (
@@ -110,9 +105,6 @@ export default function BuildWheel() {
             <path d={SEGMENT_PATH} />
           </svg>
           {BUILD_STEPS.map((step, index) => (
-            <span key={step.name} className="bw-number mono" style={placeInSegment(index, NUMBER_RADIUS)}>{index + 1}</span>
-          ))}
-          {BUILD_STEPS.map((step, index) => (
             <svg key={step.name} className={`bw-art bw-art-${step.name.toLowerCase()}`} viewBox="0 0 64 64" style={{ "--step": index, ...placeInSegment(index, ART_RADIUS) } as CSSProperties}>
               {STEP_ART[step.name]}
             </svg>
@@ -120,10 +112,7 @@ export default function BuildWheel() {
         </div>
         <div className="bw-hub">
           {BUILD_STEPS.map((step, index) => (
-            <span key={step.name} className="bw-hub-step" style={{ "--step": index } as CSSProperties}>
-              <span className="mono">{stepNumber(index)}</span>
-              <b>{step.name}</b>
-            </span>
+            <b key={step.name} style={{ "--step": index } as CSSProperties}>{step.name}</b>
           ))}
         </div>
       </div>
@@ -131,7 +120,7 @@ export default function BuildWheel() {
       <ol className="bw-steps">
         {BUILD_STEPS.map((step, index) => (
           <li key={step.name} style={{ "--step": index } as CSSProperties}>
-            <span className="mono">{stepNumber(index)}</span>
+            <span className="bw-order">{index + 1}</span>
             <b>{step.name}</b>
             <span>{step.detail}</span>
           </li>

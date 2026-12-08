@@ -61,11 +61,11 @@ function Situation({ study }: { study: CaseStudy }) {
       <p>{pain}</p>
       {toolsTheyJuggled && (
         <>
-          <p className="cs-kicker mono">The tools they juggled</p>
+          <p className="cs-kicker">The tools they juggled</p>
           <ul className="cs-tools">
             {toolsTheyJuggled.map((group) => (
               <li key={group.job}>
-                <span className="cs-tools-job mono">{group.job}</span>
+                <span className="cs-tools-job">{group.job}</span>
                 <span className="chips">
                   {group.tools.map((tool) => (
                     <span key={tool.name} className="chip">
@@ -88,7 +88,7 @@ function Task({ study }: { study: CaseStudy }) {
     <section className="card cs-brief">
       <h2 className="label">Task</h2>
       <h3>{study.task.whatIOwned}</h3>
-      <p className="cs-kicker mono">Constraints</p>
+      <p className="cs-kicker">Constraints</p>
       <ul className="cs-ticks">
         {study.task.constraints.map((constraint) => <li key={constraint}>{constraint}</li>)}
       </ul>
@@ -102,7 +102,7 @@ function Action({ study }: { study: CaseStudy }) {
       <div className="cs-section-head">
         <h2 className="label">Action</h2>
         <p className="cs-section-title">How it works, step by step.</p>
-        {study.actionNote && <p className="cs-note mono">{study.actionNote}</p>}
+        {study.actionNote && <p className="cs-note">{study.actionNote}</p>}
       </div>
       <ActionStepper steps={study.actionSteps} />
     </section>
@@ -121,8 +121,8 @@ function Decisions({ study }: { study: CaseStudy }) {
         {study.decisions.map((decision) => (
           <article key={decision.chose} className="card cs-decision">
             <h3>{decision.chose}</h3>
-            <p className="cs-over"><span className="mono">over</span> {decision.over}</p>
-            <p><span className="mono cs-because">because</span> {decision.because}</p>
+            <p className="cs-over"><span className="cs-tag">over</span> {decision.over}</p>
+            <p><span className="cs-tag">because</span> {decision.because}</p>
           </article>
         ))}
       </div>
@@ -143,9 +143,9 @@ function Result({ study }: { study: CaseStudy }) {
         <ul className="cs-before-after">
           {beforeAfter.map((change) => (
             <li key={change.before}>
-              <span className="cs-before"><span className="mono">Before</span>{change.before}</span>
+              <span className="cs-before"><span className="cs-tag">Before</span>{change.before}</span>
               <span className="cs-arrow" aria-hidden="true">→</span>
-              <span className="cs-after"><span className="mono">After</span>{change.after}</span>
+              <span className="cs-after"><span className="cs-tag">After</span>{change.after}</span>
             </li>
           ))}
         </ul>

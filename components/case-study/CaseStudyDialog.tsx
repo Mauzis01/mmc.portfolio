@@ -93,10 +93,10 @@ export default function CaseStudyDialog({ slug, onClose, onShowStudy }: CaseStud
       {/* The panel is the dialog and the only thing that scrolls. */}
       <div ref={dialogRef} className="cs-panel" role="dialog" aria-modal="true" aria-labelledby={TITLE_ID} tabIndex={-1}>
         <div className="cs-bar">
-          <p className="cs-bar-title mono">
+          <p className="cs-bar-title">
             Case study / {shownStudy.company} / <b>{shownStudy.name}</b>
           </p>
-          <kbd className="mono" aria-hidden="true">Esc</kbd>
+          <kbd aria-hidden="true">Esc</kbd>
           <button type="button" className="cs-close" aria-label="Close" onClick={onClose}>
             <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
               <path d="M3 3l10 10M13 3L3 13" />

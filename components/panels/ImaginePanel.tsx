@@ -109,7 +109,6 @@ export default function ImaginePanel() {
   const belt = useBelt(STEPS.length);
   return (
     <PanelFrame
-      accent="brand"
       isCompact
       name="Enterprise AI platform"
       title="Consumer GenAI, made ready to sell to enterprises"

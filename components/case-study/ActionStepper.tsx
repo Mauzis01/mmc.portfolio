@@ -14,7 +14,7 @@ function StepCards({ steps }: { steps: ActionStep[] }) {
     <ol className="cs-step-cards">
       {steps.map((step, index) => (
         <li key={step.title} className="on-surface">
-          <span className="cs-step-number mono">{twoDigits(index + 1)}</span>
+          <span className="cs-step-number">{twoDigits(index + 1)}</span>
           <h3>{step.title}</h3>
           <p>{step.detail}</p>
         </li>
@@ -73,7 +73,7 @@ function ScrollingSteps({ steps }: { steps: ActionStep[] }) {
   return (
     <div className="cs-action">
       <nav className="cs-queue on-surface" aria-label="Steps">
-        <p className="cs-queue-heading mono">
+        <p className="cs-queue-heading">
           <span>Queue</span>
           <span>{twoDigits(readingIndex + 1)} / {twoDigits(steps.length)}</span>
         </p>
@@ -89,7 +89,7 @@ function ScrollingSteps({ steps }: { steps: ActionStep[] }) {
                 aria-current={index === readingIndex ? "step" : undefined}
                 onClick={() => scrollToStep(index)}
               >
-                <span className="mono">{twoDigits(index + 1)}</span>
+                <span>{twoDigits(index + 1)}</span>
                 {step.title}
               </button>
             </li>
@@ -105,7 +105,7 @@ function ScrollingSteps({ steps }: { steps: ActionStep[] }) {
                 <StepGraphic name={step.graphic} />
               </div>
             )}
-            <span className="cs-step-number mono">{twoDigits(index + 1)}</span>
+            <span className="cs-step-number">{twoDigits(index + 1)}</span>
             <h3>{step.title}</h3>
             <p>{step.detail}</p>
           </li>

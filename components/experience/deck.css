@@ -29,25 +29,24 @@
 
 /* The card is the coloured frame; the face inside carries the content. */
 .deck-card {
-  position: relative; height: 100%; padding: 5px; border-radius: 18px; overflow: hidden;
+  position: relative; height: 100%; padding: 5px; border-radius: var(--radius-card); overflow: hidden;
   background: linear-gradient(135deg, var(--co-one), var(--co-two), var(--co-three));
   box-shadow: 0 18px 36px -22px oklch(from var(--bg) 0.1 0.02 h);
   transition: transform 0.3s;
 }
-.deck-card:focus-visible { outline-offset: 4px; border-radius: 18px; }
+.deck-card:focus-visible { outline-offset: 4px; border-radius: var(--radius-card); }
 .deck-face {
-  display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 12px 12px 10px; border-radius: 13px;
-  background: var(--co-bg); color: var(--co-text); font-size: 13px; line-height: 1.35;
+  display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 12px 12px 10px; border-radius: var(--radius-control);
+  background: var(--co-bg); color: var(--co-text); font-size: var(--fs-ui); line-height: 1.35;
 }
 
 .deck-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.deck-name h3 { font: 600 22px/1.1 var(--font-display); letter-spacing: -0.02em; }
-.deck-name span { font-size: 11px; color: var(--co-muted); white-space: nowrap; }
+.deck-name h3 { font: 600 var(--fs-title)/1.1 var(--font-display); letter-spacing: var(--tracking-display); }
+.deck-name span { font-size: var(--fs-caption); color: var(--co-muted); white-space: nowrap; }
 
 .deck-art {
   /* The art window takes the slack, so a card with fewer moves gets a taller picture. */
-  display: grid; place-items: center; flex: 1 0 84px; border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--co-text) 16%, transparent);
+  display: grid; place-items: center; flex: 1 0 84px; border-radius: var(--radius-control);
   background:
     radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--co-one) 45%, transparent), transparent 60%),
     radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--co-three) 45%, transparent), transparent 60%),
@@ -55,7 +54,7 @@
 }
 .deck-art img { width: 52px; height: 52px; object-fit: contain; }
 
-.deck-type { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--co-accent); }
+.deck-type { font-size: var(--fs-caption); text-transform: uppercase; letter-spacing: 0.06em; color: var(--co-accent); }
 .deck-roles { font-weight: 600; text-wrap: balance; }
 .deck-roles > span:not(:last-child) { font-weight: 400; color: var(--co-muted); }
 .deck-roles i { font-style: normal; }
@@ -63,17 +62,15 @@
 
 .deck-moves { list-style: none; }
 .deck-moves li {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 5px 0;
-  border-top: 1px solid color-mix(in srgb, var(--co-text) 14%, transparent); color: var(--co-muted);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 5px 0; color: var(--co-muted);
 }
 .deck-stat { flex: 0 0 86px; text-align: right; color: var(--co-text); }
-.deck-stat b { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 16px; line-height: 1.1; }
+.deck-stat b { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: var(--fs-body); line-height: 1.1; }
 .deck-stat .stat-icon { width: 0.85em; height: 0.85em; }
-.deck-stat small { display: block; font-size: 10.5px; line-height: 1.2; color: var(--co-muted); }
+.deck-stat small { display: block; font-size: var(--fs-caption); line-height: 1.2; color: var(--co-muted); }
 
 .deck-foot {
-  display: flex; justify-content: space-between; padding-top: 8px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em;
-  border-top: 1px solid color-mix(in srgb, var(--co-text) 14%, transparent); color: var(--co-muted);
+  display: flex; justify-content: space-between; padding-top: 8px; font-size: var(--fs-caption); text-transform: uppercase; letter-spacing: 0.06em; color: var(--co-muted);
 }
 
 /* The company's own site, in its accent; a tall hit area for thumbs without growing the footer. */

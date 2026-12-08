@@ -1,8 +1,7 @@
 import "./page.css";
-import Ambient from "@/components/Ambient";
+import PauseOffscreenAnimations from "@/components/PauseOffscreenAnimations";
 import ExperienceDeck from "@/components/experience/ExperienceDeck";
 import BuildWheel from "@/components/how/BuildWheel";
-import LiveOutreachCounter from "@/components/LiveOutreachCounter";
 import NetrionPanel from "@/components/panels/NetrionPanel";
 import NewsletterPanel from "@/components/panels/NewsletterPanel";
 import OtherWorkRail from "@/components/panels/OtherWorkRail";
@@ -49,7 +48,7 @@ export default function Home() {
   return (
     <>
       <a className="skip" href="#how">Skip to content</a>
-      <Ambient />
+      <PauseOffscreenAnimations />
 
       <nav className="nav" aria-label="Main">
         <div className="wrap">
@@ -61,7 +60,6 @@ export default function Home() {
 
       <main>
         <header className="hero">
-          <div className="hero-grid" aria-hidden="true" />
           <div className="wrap">
             <div className="hero-top">
               <div className="hero-intro">
@@ -77,11 +75,6 @@ export default function Home() {
                   workflows faster. The biggest one so far is <b>Sequencer</b>, which automated cold outreach at a huge
                   scale. Scroll down to take a look :)
                 </p>
-                <div className="hero-live mono">
-                  <span className="pulse" aria-hidden="true" />
-                  <LiveOutreachCounter />
-                  <span className="muted">outreaches this month at Sequencer scale</span>
-                </div>
               </div>
               <figure className="hero-photo">
                 <img src="/musa-cutout.webp" width={880} height={1178} alt="Musa, smiling, hands in his jacket pockets" fetchPriority="high" />
@@ -107,7 +100,7 @@ export default function Home() {
           <div className="wrap">
             <div className="split">
               <div>
-                <p className="label">01 / How I build</p>
+                <p className="label">How I build</p>
                 <h2 className="h2">From a sentence a customer said to a product that scales.</h2>
               </div>
               <p className="muted">The same six steps every time. What I learn at scale is the next thing I listen to.</p>
@@ -134,7 +127,7 @@ export default function Home() {
         <section id="stack">
           <div className="stack-pin">
             <div className="wrap">
-              <p className="label">03 / Stack</p>
+              <p className="label">Stack</p>
               <h2 className="h2">Every tool, tied to what it built.</h2>
               <p className="intro">Pick a product on the line to reel in the tools it was built with.</p>
             </div>
@@ -144,7 +137,7 @@ export default function Home() {
 
         <section id="experience">
           <div className="wrap">
-            <p className="label">04 / Experience</p>
+            <p className="label">Experience</p>
             <h2 className="h2">I imagine it, then I ship it.</h2>
             <p className="intro">Three companies, one card each: the role and what I shipped there.</p>
             <ExperienceDeck />
@@ -166,7 +159,7 @@ export default function Home() {
       </main>
 
       <footer className="footer">
-        <div className="wrap"><span>© 2026 Musa Chughtai</span><span className="mono">Next.js · static · ~0 runtime cost</span></div>
+        <div className="wrap"><span>© 2026 Musa Chughtai</span><span>Next.js · static · ~0 runtime cost</span></div>
       </footer>
       <CaseStudyModal />
       {SHOW_THEME_PICKER && <ThemePicker />}
