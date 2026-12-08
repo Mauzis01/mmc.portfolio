@@ -56,24 +56,28 @@ export function PanelFrame(props: PanelFrameProps) {
           <div className="pn-head">
             <span className="pn-name">{props.name}</span>
           </div>
-          <h3 className="pn-title">{props.title}</h3>
-          <p className="pn-pitch">{props.pitch}</p>
-          {props.highlights && (
-            <ul className="pn-highlights">
-              {props.highlights.map((highlight) => (
-                <li key={highlight.label}>
-                  <strong>
-                    <StatIcon kind={highlight.icon} />
-                    {highlight.value}
-                  </strong>
-                  <span>{highlight.label}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <a className="pn-more" href={`#work/${props.slug}`} aria-haspopup="dialog" aria-label={`See how it works: ${props.title}`}>
-            See how it works <span aria-hidden="true">→</span>
-          </a>
+          <div className="pn-story">
+            <h3 className="pn-title">{props.title}</h3>
+            <p className="pn-pitch">{props.pitch}</p>
+          </div>
+          <div className="pn-side">
+            {props.highlights && (
+              <ul className="pn-highlights">
+                {props.highlights.map((highlight) => (
+                  <li key={highlight.label}>
+                    <strong>
+                      <StatIcon kind={highlight.icon} />
+                      {highlight.value}
+                    </strong>
+                    <span>{highlight.label}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a className="pn-more" href={`#work/${props.slug}`} aria-haspopup="dialog" aria-label={`See how it works: ${props.title}`}>
+              See how it works <span aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
 
         <div className="pn-demo">

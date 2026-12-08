@@ -18,15 +18,29 @@
 
 /* Intro: who it was for, what it is, what came of it */
 .pn-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
-/* The product's own name, highlighted as a pill in its accent colour. */
-.pn-name {
-  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px;
-  font: 600 14px var(--font-display); color: var(--text);
-  background: color-mix(in srgb, var(--pn-accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--pn-accent) 40%, transparent);
-}
-.pn-name::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pn-accent); flex: none; }
-.pn-panel .pn-title { font-size: 26px; line-height: 1.15; margin: 14px 0 10px; text-wrap: balance; }
+/* The product's own name: plain text above the title. */
+.pn-name { font-size: var(--fs-ui); font-weight: 600; color: var(--muted); }
+.pn-panel .pn-title { font-size: var(--fs-title); line-height: 1.15; margin: 14px 0 10px; text-wrap: balance; }
 .pn-panel .pn-pitch { max-width: 62ch; }
+
+/* Big panels use the "Magazine" layout picked in /test: the product name is a masthead as wide as the card,
+   the title and pitch sit on the left, the numbers and the link on the right. Compact rail cards keep the plain stack. */
+.pn-panel:not([data-compact="true"]) .pn-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 64px; }
+.pn-panel:not([data-compact="true"]) .pn-head { grid-column: 1 / -1; min-height: 0; margin-bottom: 8px; }
+/* Sized by the card's width so the longest name ("Newsletter") still fits on one line. */
+.pn-panel:not([data-compact="true"]) .pn-name {
+  font: 600 clamp(36px, 8.5cqi, 104px) / 0.95 var(--font-display); letter-spacing: var(--tracking-display); color: var(--text); overflow-wrap: anywhere;
+}
+.pn-story { display: grid; gap: 10px; align-content: start; }
+.pn-panel:not([data-compact="true"]) .pn-title { margin: 0; font-size: var(--fs-headline); line-height: 1.12; }
+.pn-panel:not([data-compact="true"]) .pn-pitch { font-size: var(--fs-lede); }
+.pn-panel:not([data-compact="true"]) .pn-side { display: grid; gap: 24px; align-content: space-between; justify-items: start; }
+.pn-panel:not([data-compact="true"]) .pn-highlights { margin-top: 0; }
+.pn-panel:not([data-compact="true"]) .pn-highlights strong { font-size: var(--fs-stat); }
+.pn-panel:not([data-compact="true"]) .pn-more { margin-top: 0; }
+@media (max-width: 700px) {
+  .pn-panel:not([data-compact="true"]) .pn-intro { grid-template-columns: minmax(0, 1fr); }
+}
 
 .pn-highlights { display: flex; flex-wrap: wrap; gap: 20px 36px; margin-top: 24px; list-style: none; }
 .pn-highlights li { display: grid; gap: 4px; max-width: 220px; }
