@@ -271,14 +271,12 @@
   .pn-panel:not([data-compact="true"]) .pn-stage .sq-legend { display: none; }
 }
 
-/* Compact cards (the "Other things I've built" rail): a fixed-height card, so the stage takes what is left and clips. */
-.pn-panel[data-compact="true"] { display: flex; flex-direction: column; }
+/* Compact cards (the "Other things I've built" bento): cards in one row share a height, so the stage takes what is left. */
+.pn-panel[data-compact="true"] { display: flex; flex-direction: column; overflow: clip; }
 .pn-panel[data-compact="true"] .pn-layout { flex: 1; min-height: 0; }
-.pn-panel[data-compact="true"] .pn-name { padding: 4px 10px; font-size: 12px; }
-.pn-panel[data-compact="true"] .pn-title { font-size: 22px; }
-.pn-panel[data-compact="true"] .pn-pitch { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.pn-panel[data-compact="true"] .pn-title { font-size: var(--fs-title); }
 @container (min-width: 840px) {
-  .pn-panel[data-compact="true"] .pn-layout[data-layout="split"] { height: 100%; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); }
+  .pn-panel[data-compact="true"] .pn-layout[data-layout="split"] { height: 100%; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); align-items: start; }
 }
 @container (max-width: 839px) {
   .pn-panel[data-compact="true"] .pn-layout,

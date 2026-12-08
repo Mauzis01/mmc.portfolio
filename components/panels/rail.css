@@ -1,54 +1,28 @@
-/* "Other things I've built". Default (no scroll timelines, reduced motion, short screens): a plain sideways scroller.
-   Pinned: the section is taller than the screen, the inner part sticks, and the visitor's own scroll slides the track.
-   The timeline is named on the tall section, because the pinned track itself never moves through the viewport. */
-.rail { padding: 80px 0; border-top: 0; }
-.rail-head { width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 24px; }
-.rail-title { font: 600 clamp(24px, 3vw, 32px)/1.15 var(--font-display); letter-spacing: -0.03em; }
-.rail-hint { font-size: 12px; color: var(--muted); }
-.rail-hint[data-layout="pinned"] { display: none; }
-.rail-progress { display: none; }
-
-.rail-track {
-  --rail-edge: max(24px, calc((100vw - 1140px) / 2 + 24px));
-  display: flex; gap: 32px; list-style: none; padding: 4px var(--rail-edge) 16px;
-  overflow-x: auto;
-}
-.rail-track > li { flex: none; width: min(1040px, 100vw - 160px); }
+/* "Other things I've built": a bento, lighter than the full-width panels above it. One wide card over two; phones stack all three. */
+.rail { padding: 80px 0; }
+.rail-title { margin-bottom: 24px; font: 600 clamp(var(--fs-title), 3vw, var(--fs-section))/1.15 var(--font-display); letter-spacing: var(--tracking-display); }
+.rail-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; list-style: none; }
+.rail-track > li { min-width: 0; }
+.rail-track > li:first-child { grid-column: 1 / -1; }
 .rail-track > li > .pn-panel { height: 100%; }
+@media (max-width: 900px) {
+  .rail-track { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
 
+/* Each tile slides in from its own side as it enters: the wide one grows in, the two below meet from left and right. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-height: 561px) {
-    .rail-hint[data-layout="pinned"] { display: inline; }
-    .rail-hint[data-layout="scroller"] { display: none; }
-    /* 80svh of scroll per card after the first; --cards comes from OtherWorkRail.tsx. */
-    .rail { height: calc(100svh + (var(--cards) - 1) * 80svh); padding: 0; view-timeline-name: --rail; }
-    /* clip, not hidden: a hidden box can be scrolled sideways by focus, a clipped one cannot. */
-    .rail-pin {
-      position: sticky; top: 0; height: 100svh; overflow: clip; container-type: inline-size;
-      display: flex; flex-direction: column; justify-content: center;
+  @media (prefers-reduced-motion: no-preference) {
+    .rail-track > li { animation: rail-from-left linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    .rail-track > li:nth-child(3) { animation-name: rail-from-right; }
+    @media (min-width: 901px) {
+      .rail-track > li:first-child { animation-name: rail-grow; }
     }
-    .rail-progress {
-      display: block; flex-basis: 100%; height: 2px; border-radius: 2px; background: var(--brand); transform-origin: left;
-      animation: rail-progress linear both; animation-timeline: --rail; animation-range: contain 8% contain 92%;
-    }
-    .rail-track {
-      --rail-edge: max(24px, calc((100cqi - 1140px) / 2 + 24px));
-      width: max-content; overflow: visible; padding-block: 4px 0;
-      animation: rail-slide linear both; animation-timeline: --rail; animation-range: contain 8% contain 92%;
-    }
-    .rail-track > li { width: min(1040px, 100cqi - 160px); height: min(600px, 100svh - 190px); }
-  }
-}
-@keyframes rail-slide { to { transform: translateX(calc(-100% + 100cqi)); } }
-@keyframes rail-progress { from { transform: scaleX(0); } }
-
-/* Phones: one card per screen, the next one peeking. */
-@media (max-width: 700px) {
-  .rail-track { gap: 12px; }
-  .rail-track > li { width: calc(100vw - 48px); }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-height: 561px) {
-      .rail-track > li { width: calc(100cqi - 48px); height: calc(100svh - 150px); }
+    @media (max-width: 900px) {
+      .rail-track > li:nth-child(2) { animation-name: rail-from-right; }
+      .rail-track > li:nth-child(3) { animation-name: rail-from-left; }
     }
   }
 }
+@keyframes rail-grow { from { opacity: 0; transform: scale(0.94); } }
+@keyframes rail-from-left { from { opacity: 0; transform: translateX(-72px); } }
+@keyframes rail-from-right { from { opacity: 0; transform: translateX(72px); } }
