@@ -1,6 +1,6 @@
 // Self-check for the campaign model. Run: node components/sequencer/simulation.check.mjs
 import assert from "node:assert/strict";
-import { CHANNELS, QUEUE_SLOTS, advanceSimulation, channelOf, createSimulation, journeyOfFeatured } from "./simulation.ts";
+import { CHANNELS, PHONE_QUEUE_SLOTS, QUEUE_SLOTS, advanceSimulation, channelOf, createSimulation, journeyOfFeatured } from "./simulation.ts";
 
 // Seeded so a failure can be replayed.
 function createSeededRandom(seed) {
@@ -51,4 +51,21 @@ const { sent, replies, positive, meetings } = simulation.totals;
 assert.ok(sent > replies && replies > positive && positive >= meetings && meetings > 0, "the funnel should narrow");
 assert.ok(mostChannelsBusyAtOnce >= 4, "several channels should be busy at the same moment");
 assert.ok(featuredEndings.deal > featuredEndings.stopped && featuredEndings.stopped > 0, "most featured stories end in a deal, some stop");
+
+// The phone campaign: only a few people in play at once, and the story still gets told.
+let phoneSimulation = createSimulation(PHONE_QUEUE_SLOTS);
+let phoneStoriesTold = 0;
+for (let frame = 0; frame < 60_000; frame += 1) {
+  const storyBefore = phoneSimulation.featured?.storyNumber;
+  phoneSimulation = advanceSimulation(phoneSimulation, 0.01 + random() * 0.09, random);
+  if (phoneSimulation.featured?.storyNumber !== storyBefore) phoneStoriesTold += 1;
+  const inPlay = phoneSimulation.people.filter((person) => ["toQueue", "queued", "toSeat", "seated", "backToQueue"].includes(person.stage));
+  assert.ok(inPlay.length <= PHONE_QUEUE_SLOTS, "more people in play on the phone than it has queue slots");
+  assert.ok(inPlay.every((person) => person.queueSlot < PHONE_QUEUE_SLOTS), "a person stands outside the phone queue");
+  for (const channel of CHANNELS) {
+    assert.ok(phoneSimulation.sentTodayByChannel[channel.id] <= channel.dailyLimit, `${channel.id} went over its daily limit on the phone`);
+  }
+}
+assert.ok(phoneSimulation.totals.meetings > 0 && phoneStoriesTold > 20, "the phone campaign should still tell stories and book meetings");
+console.log("phone ok", phoneSimulation.totals, "stories", phoneStoriesTold);
 console.log("simulation ok", simulation.totals, "days", simulation.dayIndex, "busiest", mostChannelsBusyAtOnce, "featured", featuredEndings);

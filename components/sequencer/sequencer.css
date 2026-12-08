@@ -195,26 +195,32 @@
 .sq-root:is([data-focus="email"], [data-focus="linkedin"], [data-focus="whatsapp"], [data-focus="sms"], [data-focus="voice"], [data-focus="dialer"])
   :is([data-part~="audience"], [data-part~="schedule"], [data-part~="worker"], [data-part~="reply"], [data-part~="deal"]) { --sq-dim: 1; }
 
-/* Phone: the same story top to bottom */
-.sq-root[data-narrow="true"] .sq-lane-name { font-size: 11px; gap: 4px; }
-.sq-root[data-narrow="true"] .sq-lane-name .sq-glyph { width: 11px; height: 11px; }
-.sq-root[data-narrow="true"] .sq-lane-head { gap: 6px; transform: translateY(calc(-100% - 5px)); }
+/* Phone: the same story top to bottom, told calmly. Half speed and three people in play (SequencerViz.tsx);
+   the followed person is larger and at full strength, the rest of the crowd steps back a little. */
+.sq-root[data-narrow="true"] .sq-mover[data-featured="false"] { --sq-dim: 0.7; }
+.sq-root[data-narrow="true"] .sq-face { transition: opacity 0.3s, transform 0.3s; }
+.sq-root[data-narrow="true"] .sq-person[data-featured="true"] .sq-face { transform: scale(1.25); }
+/* The running totals repeat the outcomes row, and only the followed person's plan dots are big enough to read. */
+.sq-root[data-narrow="true"] :is(.sq-counters, .sq-person[data-featured="false"] .sq-steps) { display: none; }
+/* Twelve people stand in one row; smaller rings keep neighbours from touching. */
+.sq-root[data-narrow="true"] .sq-spot[data-part~="audience"] { transform: scale(0.88); }
+.sq-root[data-narrow="true"] .sq-lane-name { gap: 5px; }
+.sq-root[data-narrow="true"] .sq-lane-head { gap: 6px; }
 .sq-root[data-narrow="true"] .sq-gauge i { width: 5px; height: 5px; }
-.sq-root[data-narrow="true"] .sq-outcome-word { font-size: 10px; transform: translate(-100%, calc(-100% - 5px)); }
-.sq-root[data-narrow="true"] .sq-station-name { transform: translate(-50%, -50%); font-size: 11px; }
+.sq-root[data-narrow="true"] .sq-outcome-word { font-size: var(--fs-sim); }
+.sq-root[data-narrow="true"] .sq-station-name { transform: translate(-50%, -50%); }
 .sq-root[data-narrow="true"] .sq-steps i { width: 3px; height: 3px; }
 .sq-root[data-narrow="true"] .sq-name-tag { top: calc(100% + 8px); }
-.sq-root[data-narrow="true"] .sq-campaign { gap: 8px 12px; padding-bottom: 8px; }
-.sq-root[data-narrow="true"] .sq-counters { margin-left: 0; width: 100%; grid-template-columns: repeat(4, 1fr); gap: 6px 10px; }
-.sq-root[data-narrow="true"] .sq-counters dd { margin-top: 1px; font-size: 15px; }
+.sq-root[data-narrow="true"] .sq-campaign { gap: 8px 12px; padding-bottom: 12px; }
 .sq-root[data-narrow="true"] .sq-schedule { flex-basis: 150px; max-width: none; }
 /* Kept short so the whole graphic fits one phone screen: the status sits beside the week, and the sentence above the plan already says the day. */
 .sq-root[data-narrow="true"] :is(.sq-wide-only, .sq-campaign-name .sq-heading, .sq-journey-day) { display: none; }
-.sq-root[data-narrow="true"] .sq-worker-name { font-size: 11px; gap: 5px; }
-.sq-root[data-narrow="true"] .sq-journey { gap: 8px; padding: 8px 0; }
+.sq-root[data-narrow="true"] .sq-worker-name { font-size: var(--fs-caption); gap: 5px; }
+.sq-root[data-narrow="true"] .sq-journey { gap: 8px; padding: 0 0 12px; }
 .sq-root[data-narrow="true"] .sq-journey-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-.sq-root[data-narrow="true"] .sq-journey-steps li { padding: 4px 8px; }
-.sq-root[data-narrow="true"] .sq-journey-line { min-height: 2.8em; font-size: 12px; }
+.sq-root[data-narrow="true"] .sq-journey-steps li { padding: 4px 6px; }
+.sq-root[data-narrow="true"] .sq-journey-steps b { gap: 4px; }
+.sq-root[data-narrow="true"] .sq-journey-line { min-height: 2.8em; font-size: var(--fs-caption); }
 .sq-root[data-narrow="true"] .sq-stage { margin-top: 10px; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -85,6 +85,8 @@ export type Simulation = {
   secondsUntilNextPoll: number;
   nextAudienceIndex: number;
   nextSignalId: number;
+  // How many people can be inside the sequence at once.
+  queueSlots: number;
   people: Person[];
   signals: Signal[];
   featured: FeaturedStory | null;
@@ -94,6 +96,8 @@ export type Simulation = {
 
 export const AUDIENCE_SIZE = 12;
 export const QUEUE_SLOTS = 8;
+// On a phone only a few people are in play at once, so each one can be followed by eye.
+export const PHONE_QUEUE_SLOTS = 3;
 export const SIGNAL_SECONDS = 1.1;
 // One working day plays in DAY_SECONDS; the strip shows 08:00 to 18:00 and sends only go out 09:00 to 17:00.
 export const DAY_SECONDS = 24;
@@ -123,8 +127,9 @@ const IN_SEQUENCE_STAGES: Stage[] = ["toQueue", "queued", "toSeat", "seated", "b
 const REPLIED_STAGES: Stage[] = ["qualified", "meeting", "deal", "stopped"];
 const NOTHING_SENT: Record<ChannelId, number> = { email: 0, linkedin: 0, whatsapp: 0, sms: 0, voice: 0, dialer: 0 };
 
-export function createSimulation(): Simulation {
+export function createSimulation(queueSlots: number = QUEUE_SLOTS): Simulation {
   return {
+    queueSlots,
     clockSeconds: 0,
     dayIndex: 0,
     secondsIntoDay: 0,
@@ -336,7 +341,7 @@ function releaseQueuedPeople(simulation: Simulation): Simulation {
 
 function firstFreeQueueSlot(simulation: Simulation): number | undefined {
   const takenSlots = simulation.people.filter(isInSequence).map((person) => person.queueSlot);
-  return Array.from({ length: QUEUE_SLOTS }, (_, slot) => slot).find((slot) => !takenSlots.includes(slot));
+  return Array.from({ length: simulation.queueSlots }, (_, slot) => slot).find((slot) => !takenSlots.includes(slot));
 }
 
 function isFeaturedStoryOver(simulation: Simulation): boolean {

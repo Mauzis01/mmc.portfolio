@@ -6,7 +6,7 @@ import {
   CHANNELS,
   DAY_SECONDS,
   PERSONAS,
-  QUEUE_SLOTS,
+  PHONE_QUEUE_SLOTS,
   SIGNAL_SECONDS,
   STAGE_SECONDS,
   advanceSimulation,
@@ -95,12 +95,13 @@ function createWideLayout(): Layout {
 }
 
 // Phone: top to bottom. Audience, the Sequencer, a rail down the left that feeds one row per channel, then outcomes.
-// Rows are packed as close as the tokens allow, so the whole graphic fits on one phone screen.
+// Rows leave room above each line for its label, so a person walking the line never covers the text.
+// The audience stands in one row and the queue holds only a few people, so there is little to take in at once.
 function createNarrowLayout(): Layout {
-  const laneYs = [47, 55.5, 64, 72.5, 81, 89.5];
+  const laneYs = [58, 73.5, 89, 104.5, 120, 135.5];
   const railX = 3;
-  const cardTop = 21.5;
-  const cardBottom = 34;
+  const cardTop = 18;
+  const cardBottom = 37;
   const onEachLane = (x: number) => laneYs.map((y) => ({ x, y }));
   const stationXs = { qualified: 8, meeting: 34, deal: 60, stopped: 87 };
   const onEachStation = (xOffset: number, y: number) => ({
@@ -110,26 +111,26 @@ function createNarrowLayout(): Layout {
     stopped: { x: stationXs.stopped + xOffset, y },
   });
   return {
-    height: 115,
+    height: 184,
     audienceLabel: { x: 0, y: 2 },
-    channelsLabel: { x: 9, y: 37.5 },
-    outcomesLabel: { x: 0, y: 95 },
-    poolSpots: gridSpots(6, 2, { x: 7, y: 8.5 }, { x: 15.5, y: 7 }),
+    channelsLabel: { x: 11, y: 43 },
+    outcomesLabel: { x: 0, y: 148 },
+    poolSpots: gridSpots(12, 1, { x: 5.4, y: 10.5 }, { x: 8.1, y: 0 }),
     workerCard: { x: 0, y: cardTop, width: 100, height: cardBottom - cardTop },
-    workerLabel: { x: 3, y: 25.3 },
-    queueLabel: { x: 3, y: 30.2 },
-    queueSpots: gridSpots(QUEUE_SLOTS, 1, { x: 35.5, y: 27.75 }, { x: 8.5, y: 0 }),
+    workerLabel: { x: 3, y: 22.5 },
+    queueLabel: { x: 3, y: 30 },
+    queueSpots: gridSpots(PHONE_QUEUE_SLOTS, 1, { x: 62, y: 27.5 }, { x: 12, y: 0 }),
     laneGates: laneYs.map(() => ({ x: railX, y: cardBottom })),
     rail: { from: { x: railX, y: cardBottom }, to: { x: railX, y: laneYs[laneYs.length - 1] } },
     laneStarts: onEachLane(railX),
-    laneHeads: onEachLane(9),
+    laneHeads: onEachLane(11),
     signalStarts: onEachLane(7),
     signalEnds: onEachLane(85.5),
     seats: onEachLane(93.5),
     outcomeWords: onEachLane(86.5),
-    stations: onEachStation(0, 106),
-    stationLabels: onEachStation(2.4, 100),
-    stationStackStep: 1.6,
+    stations: onEachStation(0, 168),
+    stationLabels: onEachStation(2.4, 158),
+    stationStackStep: 2,
   };
 }
 
@@ -147,6 +148,8 @@ const LONGEST_FRAME_SECONDS = 0.1;
 const MIN_FRAME_MS = 1000 / 30;
 const FADE_SECONDS = 0.5;
 const ARRIVE_SECONDS = 0.7;
+// The phone plays the campaign at half speed: a touch crosses the screen slowly enough to follow.
+const NARROW_PACE = 0.5;
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const STATIONS: { id: Station; label: string }[] = [
   { id: "qualified", label: "Qualified" },
@@ -311,7 +314,7 @@ function motionOfSignal(signal: Signal | undefined, laneIndex: number, layout: L
 
 type Playing = Map<Element, string>;
 
-type Painter = { playing: Playing; isStill: boolean };
+type Painter = { playing: Playing; isStill: boolean; pace: number };
 
 // The browser runs each move on its own; we only speak up when something starts a new move.
 function playOnce(
@@ -327,6 +330,7 @@ function playOnce(
   for (const previous of element.getAnimations()) previous.cancel();
   const animation = element.animate(keyframes, { duration: Math.max(seconds, 0.001) * 1000, fill: "both" });
   animation.currentTime = Math.min(Math.max(secondsIn, 0), seconds) * 1000;
+  animation.playbackRate = painter.pace;
   if (painter.isStill) animation.pause();
 }
 
@@ -441,6 +445,7 @@ function paintLanes(painter: Painter, elements: DiagramElements, simulation: Sim
     const outcome = hasDeparted(signal) ? signal.outcome : null;
     setData(signalElement, "kind", outcome ?? "sent");
     setData(signalElement, "part", outcome ? `reply ${channel.id}` : channel.id);
+    setData(signalElement, "featured", String(hasDeparted(signal) && signal.personIndex === simulation.featured?.personIndex));
 
     const word = elements.outcomeWords[laneIndex];
     setData(word, "shown", String(outcome !== null));
@@ -479,9 +484,9 @@ function paintSimulation(painter: Painter, elements: DiagramElements, simulation
 }
 
 // Runs ahead until the featured person is a few steps into their plan, so the opening frame has a story in it.
-function createBusySimulation(): Simulation {
+function createBusySimulation(queueSlots: number): Simulation {
   const stepSeconds = 0.05;
-  let simulation = fastForward(createSimulation(), WARM_START_SECONDS, Math.random);
+  let simulation = fastForward(createSimulation(queueSlots), WARM_START_SECONDS, Math.random);
   for (let waited = 0; waited < LONGEST_WAIT_FOR_A_STORY_SECONDS; waited += stepSeconds) {
     const featuredPerson = simulation.featured ? simulation.people[simulation.featured.personIndex] : null;
     if (featuredPerson?.stage === "seated" && featuredPerson.planStep >= 1) break;
@@ -560,9 +565,12 @@ export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
     const root = rootRef.current;
     if (!root) return;
     const elements = collectElements(root);
-    const painter: Painter = { playing: new Map(), isStill: prefersReducedMotion };
-    if (!simulationRef.current) {
-      simulationRef.current = createBusySimulation();
+    const pace = layout === NARROW_LAYOUT ? NARROW_PACE : 1;
+    const painter: Painter = { playing: new Map(), isStill: prefersReducedMotion, pace };
+    // Each layout has its own queue size, so switching layout starts a fresh campaign.
+    const queueSlots = layout.queueSpots.length;
+    if (simulationRef.current?.queueSlots !== queueSlots) {
+      simulationRef.current = createBusySimulation(queueSlots);
     }
     paintSimulation(painter, elements, simulationRef.current, layout);
     if (prefersReducedMotion) return;
@@ -574,9 +582,9 @@ export default function SequencerViz({ focus }: { focus?: SequencerFocus }) {
     const drawFrame = (now: number) => {
       frameRequest = requestAnimationFrame(drawFrame);
       if (now - lastFrameAt < MIN_FRAME_MS) return;
-      const elapsedSeconds = Math.min(Math.max(0, now - lastFrameAt) / 1000, LONGEST_FRAME_SECONDS);
+      const elapsedSeconds = Math.min(Math.max(0, now - lastFrameAt) / 1000, LONGEST_FRAME_SECONDS) * pace;
       lastFrameAt = now;
-      const advanced = advanceSimulation(simulationRef.current ?? createSimulation(), elapsedSeconds, Math.random);
+      const advanced = advanceSimulation(simulationRef.current ?? createSimulation(queueSlots), elapsedSeconds, Math.random);
       simulationRef.current = advanced;
       paintSimulation(painter, elements, advanced, layout);
     };
