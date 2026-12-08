@@ -112,9 +112,9 @@ export default function Home() {
         <section id="work">
           <div className="wrap chapter">
             <div className="chapter-head">
-              <p className="label">02 / What I&apos;ve built</p>
-              <h2 className="h2">I don&apos;t ship features. I build the whole product.</h2>
-              <p className="intro">Three I took from a customer&apos;s problem to production. Each runs below as a simulation.</p>
+              <p className="label">What I&apos;ve built</p>
+              <h2 className="h2">Take a look at everything that I have built.</h2>
+              <p className="intro">My three best. People use them every day. Here&apos;s how they work.</p>
             </div>
             <SequencerPanel />
             <NewsletterPanel />
@@ -129,7 +129,7 @@ export default function Home() {
             <div className="wrap">
               <p className="label">Stack</p>
               <h2 className="h2">Every tool, tied to what it built.</h2>
-              <p className="intro">Pick a product on the line to reel in the tools it was built with.</p>
+              <p className="intro">Pick a product to see what it was built with.</p>
             </div>
             <StackReel />
           </div>
@@ -146,9 +146,9 @@ export default function Home() {
 
         <section id="contact" className="contact">
           <div className="wrap">
-            <p className="label">05 / Contact</p>
-            <h2 className="h2">Have an idea? <span className="mark">Let&apos;s build it.</span></h2>
-            <p className="intro">I&apos;m looking for teams where engineers own the product. Remote, worldwide.</p>
+            <p className="label">Contact</p>
+            <h2 className="h2">Lets build something together.</h2>
+            <p className="intro">You scrolled this far. Lets have a call.</p>
             <a className="btn btn-primary" href={`mailto:${EMAIL}`}>Email me</a>
             <ul className="social" aria-label="Find me on">
               <li><a className="social-linkedin" href={LINKEDIN_URL} rel="noopener" target="_blank">LinkedIn</a></li>

@@ -24,8 +24,8 @@ export default function NewsletterPanel() {
   return (
     <PanelFrame
       name="Newsletter"
-      title="Write it, check it, send it to everyone"
-      pitch="Editor, scheduling, one send to everyone and a list that stays clean."
+      title="Your own digest. Visualize, write and edit or let agents do what you like"
+      pitch="Send your updates to everyone. All in your control: try out different styles, visualize what you want, and manage who sees it."
       slug="newsletter"
       highlights={HIGHLIGHTS}
       steps={STEPS}

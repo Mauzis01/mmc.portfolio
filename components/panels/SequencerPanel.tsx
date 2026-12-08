@@ -112,8 +112,8 @@ export default function SequencerPanel() {
   return (
     <PanelFrame
       name="Sequencer"
-      title="One plan, every channel, thousands of people"
-      pitch="One plan reaches each person by email, LinkedIn, WhatsApp, SMS and calls, then stops the moment they reply."
+      title="Multi-channel outreach, thousands of people, one plan"
+      pitch="Reach out to thousands of potential ICPs. Use email, LinkedIn, WhatsApp, SMS and calls. Your rules, your pace."
       slug="sequencer"
       highlights={HIGHLIGHTS}
       steps={STEPS}

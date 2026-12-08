@@ -201,7 +201,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: "newsletter",
     name: "Newsletter",
-    oneLiner: "Write it, check it, send it to everyone: a complete newsletter product, built end to end.",
+    oneLiner: "Your own digest. Visualize, write and edit or let agents do what you like: a complete newsletter product, built end to end.",
     company: "graph8",
     role: "Full-stack engineer",
     dates: GRAPH8_DATES,
@@ -306,7 +306,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: "netrion",
     name: "Netrion Labs",
-    oneLiner: "LinkedIn and Sales Navigator as a service any system can plug into, Sequencer included.",
+    oneLiner: "Your LinkedIn account, automate your activity or respond to who interacts with you.",
     company: "graph8",
     role: "Full-stack engineer",
     dates: GRAPH8_DATES,

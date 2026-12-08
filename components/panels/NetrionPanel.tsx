@@ -22,8 +22,8 @@ export default function NetrionPanel() {
   return (
     <PanelFrame
       name="Netrion Labs"
-      title="Bring LinkedIn into any system"
-      pitch="Every LinkedIn and Sales Navigator seat under one roof, open to your tools."
+      title="Integrate LinkedIn into your system?"
+      pitch="Connection requests, follows, writing a post, or the best outreach tool, Sales Navigator, all in your control through APIs and webhooks. Automate how you want."
       slug="netrion"
       highlights={HIGHLIGHTS}
       steps={STEPS}
