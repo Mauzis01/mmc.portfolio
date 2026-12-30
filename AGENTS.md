@@ -1,3 +1,10 @@
+## Photos and Vercel
+
+- **Keep `images: { unoptimized: true }` in `next.config.ts`.** Vercel's free plan makes 5,000 photo sizes a month for
+  all our sites together; past that, photos go missing. Every site on the account needs this setting, new ones too.
+- **Shrink every photo before adding it**, because visitors download the file exactly as it is: `.webp`, at most
+  1280px wide (portraits 1000px), aim for under 150 KB and never over 250 KB. Logos: at most 480px.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
